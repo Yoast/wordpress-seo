@@ -5,7 +5,6 @@ import { __, sprintf } from "@wordpress/i18n";
 import { Checkbox } from "@yoast/components";
 import { getDirectionalStyle, makeOutboundLink } from "@yoast/helpers";
 import { difference, filter, isEmpty, orderBy, without } from "lodash";
-import PropTypes from "prop-types";
 import styled from "styled-components";
 import { handleAPIResponse } from "../helpers/api";
 import { getKeyphrases, trackKeyphrases, untrackKeyphrase } from "../helpers/wincherEndpoints";
