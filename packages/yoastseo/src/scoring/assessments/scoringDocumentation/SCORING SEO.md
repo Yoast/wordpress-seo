@@ -452,6 +452,8 @@ An empty alt attribute (`alt=""`) or an alt text of only whitespace counts as mi
 
 **Call to action URL**: https://yoa.st/33d (link placement is in bold in the feedback strings)
 
+Shopify store posts and pages use https://yoa.st/shopify40 and https://yoa.st/shopify41 instead.
+
 | Traffic light | Score | Criterion                                 | Feedback                                                                                                 |
 |---------------|-------|-------------------------------------------|----------------------------------------------------------------------------------------------------------|
 | Red           | 3     | No images                                 | **Image alt attributes**: This page does not have images with alt attributes. **Add some!**              |

@@ -350,10 +350,13 @@ export function checkUrls( assessor, isECommerceAssessor = false ) {
 	test( "ImageAltTags", () => {
 		const assessment = assessor.getAssessment( "imageAltTags" );
 
+		const urlTitle = isECommerceAssessor ? "https://yoa.st/shopify40" : "https://yoa.st/33c";
+		const urlCallToAction = isECommerceAssessor ? "https://yoa.st/shopify41" : "https://yoa.st/33d";
+
 		// This assessment builds the anchor tag itself, so its config holds plain URLs.
 		if ( assessment ) {
-			expect( assessment._config.urlTitle ).toBe( "https://yoa.st/33c" );
-			expect( assessment._config.urlCallToAction ).toBe( "https://yoa.st/33d" );
+			expect( assessment._config.urlTitle ).toBe( urlTitle );
+			expect( assessment._config.urlCallToAction ).toBe( urlCallToAction );
 		}
 	} );
 

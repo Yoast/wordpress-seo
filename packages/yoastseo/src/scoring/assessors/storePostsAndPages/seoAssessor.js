@@ -69,7 +69,11 @@ export default class StorePostsAndPagesSEOAssessor extends SEOAssessor {
 				urlTitle: createAnchorOpeningTag( "https://yoa.st/shopify20" ),
 				urlCallToAction: createAnchorOpeningTag( "https://yoa.st/shopify21" ),
 			} ),
-			new ImageAltTagsAssessment(),
+			// This assessment builds the anchor tag itself, so it takes plain URLs.
+			new ImageAltTagsAssessment( {
+				urlTitle: "https://yoa.st/shopify40",
+				urlCallToAction: "https://yoa.st/shopify41",
+			} ),
 			new AltTextLengthAssessment( {
 				urlTitle: createAnchorOpeningTag( "https://yoa.st/shopify-alt-text-length" ),
 				urlCallToAction: createAnchorOpeningTag( "https://yoa.st/shopify-alt-text-length-cta" ),
