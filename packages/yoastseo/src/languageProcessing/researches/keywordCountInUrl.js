@@ -4,7 +4,19 @@ import { findTopicFormsInString } from "../helpers/match/findKeywordFormsInStrin
 import { cloneDeep } from "lodash";
 
 /**
- * Matches the keyword in the slug. Replaces all dashes and underscores with whitespaces and uses whitespace as word boundary.
+ * Replaces escaped periods in keyphrase forms with a space, to match the slug after `parseSlug` (e.g. "26.04" → "26 04").
+ * Returns new arrays, so the cached morphology research is not changed.
+ *
+ * @param {string[][]} keyphraseForms The keyphrase forms, in the shape [ [ form1, form2, ... ], [ form1, form2, ... ] ].
+ *
+ * @returns {string[][]} The keyphrase forms with periods replaced by spaces.
+ */
+function replacePeriodsInForms( keyphraseForms ) {
+	return keyphraseForms.map( forms => forms.map( form => form.replace( /\\\./g, " " ) ) );
+}
+
+/**
+ * Matches the keyword in the slug. Replaces all dashes, underscores and periods with whitespaces and uses whitespace as word boundary.
  *
  * @param {Paper} paper the Paper object to use in this count.
  * @param {Researcher} researcher The Researcher object containing all available researches.
@@ -24,7 +36,8 @@ function keywordCountInSlug( paper, researcher ) {
 	const parsedSlug = parseSlug( paper.getSlug() );
 	const locale = paper.getLocale();
 
-	const keyphraseInSlug = findTopicFormsInString( topicForms, parsedSlug, false, locale, false );
+	const slugTopicForms = { ...topicForms, keyphraseForms: replacePeriodsInForms( topicForms.keyphraseForms ) };
+	const keyphraseInSlug = findTopicFormsInString( slugTopicForms, parsedSlug, false, locale, false );
 
 	return {
 		keyphraseLength: topicForms.keyphraseForms.length,
