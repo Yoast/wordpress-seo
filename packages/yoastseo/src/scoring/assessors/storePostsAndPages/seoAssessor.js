@@ -8,6 +8,7 @@ import SubheadingsKeywordAssessment from "../../assessments/seo/SubHeadingsKeywo
 import TextCompetingLinksAssessment from "../../assessments/seo/TextCompetingLinksAssessment.js";
 import FunctionWordsInKeyphraseAssessment from "../../assessments/seo/FunctionWordsInKeyphraseAssessment.js";
 import ImageCountAssessment from "../../assessments/seo/ImageCountAssessment.js";
+import ImageAltTagsAssessment from "../../assessments/seo/ImageAltTagsAssessment.js";
 import AltTextLengthAssessment from "../../assessments/seo/AltTextLengthAssessment.js";
 import DuplicateAltTextAssessment from "../../assessments/seo/DuplicateAltTextAssessment.js";
 import RedundantPhraseInAltTextAssessment from "../../assessments/seo/RedundantPhraseInAltTextAssessment.js";
@@ -68,6 +69,7 @@ export default class StorePostsAndPagesSEOAssessor extends SEOAssessor {
 				urlTitle: createAnchorOpeningTag( "https://yoa.st/shopify20" ),
 				urlCallToAction: createAnchorOpeningTag( "https://yoa.st/shopify21" ),
 			} ),
+			new ImageAltTagsAssessment(),
 			new AltTextLengthAssessment( {
 				urlTitle: createAnchorOpeningTag( "https://yoa.st/shopify-alt-text-length" ),
 				urlCallToAction: createAnchorOpeningTag( "https://yoa.st/shopify-alt-text-length-cta" ),
