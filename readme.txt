@@ -267,14 +267,14 @@ Release date: 2026-12-02
 
 #### Enhancements
 
-* Adds an "Edit in bulk" call-to-action button to the "Improve default meta descriptions" task in the task list, linking directly to the bulk editor.
-* Adds the `wpseo_disable_metabox_in_block_editor` filter, which lets the block editor sidebar save post meta via the REST API instead of the metabox hidden fields.
+* Adds a sidebar-only mode for the block editor, so Yoast SEO can save your SEO data without the metabox below your content. It’s off by default, and developers can turn it on with the `wpseo_disable_metabox_in_block_editor` filter. Learn how to turn it on [in our developer portal](https://developer.yoast.com/customization/yoast-seo/filters/disable-metabox-in-block-editor-filter/).
+* Introduces two new Yoast abilities that let agents get and set SEO data for specific author archives.
 * Improves how Yoast abilities explain their responses, settings and limitations to agents.
 * Improves the way we describe post titles and term names to agents to cover cases where custom breadcrumb titles are set.
 * Improves the way we describe to agents how to use permalinks to get and set SEO data of specific posts and terms.
-* Introduces two new Yoast abilities that let agents get and set SEO data for specific author archives.
 * Makes the MyYoast connection available on all sites.
 * Styles the XML sitemaps with a CSS stylesheet.
+* Adds an "Edit in bulk" call-to-action button to the "Improve default meta descriptions" task in the task list, linking directly to the bulk editor.
 
 #### Bugfixes
 
