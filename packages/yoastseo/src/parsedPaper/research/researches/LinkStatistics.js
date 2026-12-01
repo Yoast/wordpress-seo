@@ -1,7 +1,7 @@
 import parseUrl from "../../../languageProcessing/helpers/url/parseUrl.js";
 
 /* Internal dependencies */
-import Research from "./Research";
+import Research from "./Research.js";
 
 /**
  * Calculates link statistics.
