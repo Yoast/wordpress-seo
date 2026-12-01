@@ -265,6 +265,8 @@ Your question has most likely been answered on our help center: [yoast.com/help/
 
 Release date: 2026-12-02
 
+Yoast SEO 29.0 brings more enhancements and bugfixes. [Find more information about our software releases and updates here](https://yoa.st/releases).
+
 #### Enhancements
 
 * Adds a sidebar-only mode for the block editor, so Yoast SEO can save your SEO data without the metabox below your content. It’s off by default, and developers can turn it on with the `wpseo_disable_metabox_in_block_editor` filter. Learn how to turn it on [in our developer portal](https://developer.yoast.com/customization/yoast-seo/filters/disable-metabox-in-block-editor-filter/).
