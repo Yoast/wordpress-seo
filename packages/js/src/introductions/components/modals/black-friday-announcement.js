@@ -8,7 +8,7 @@ import { Modal } from "../modal";
 import { get } from "lodash";
 
 /**
- * @param {Object} thumbnail The thumbnail: img props.
+ * @param {Object} [thumbnail] The thumbnail: img props. No image is shown when it is not set.
  * @param {string} buttonLink The button link.
  * @param {Boolean} isWooEnabled Whether WooCommerce is enabled.
  * @returns {JSX.Element} The element.
@@ -72,13 +72,13 @@ const BlackFridayAnnouncementContent = ( {
 	return (
 		<>
 			<div className={ `yst-px-10 yst-pt-10 yst-text-center ${introductionClass}` }>
-				<img
+				{ thumbnail && <img
 					className="yst-w-full yst-h-auto yst-rounded-md yst-drop-shadow-md"
 					alt={ __( "Thumbnail for the Black Friday announcement", "wordpress-seo" ) }
 					loading="lazy"
 					decoding="async"
 					{ ...thumbnail }
-				/>
+				/> }
 				<div className="yst-mt-6 yst-text-xs yst-font-medium yst-flex yst-flex-col yst-items-center">
 					<span className="yst-introduction-modal-uppercase yst-flex yst-gap-2 yst-items-center">
 						<span className={ iconClass } />
@@ -135,22 +135,14 @@ const BlackFridayAnnouncementContent = ( {
  * @returns {JSX.Element} The element.
  */
 export const BlackFridayAnnouncement = () => {
-	const imageLink = useSelect( select => select( STORE_NAME_INTRODUCTIONS ).selectImageLink( "black-friday-introduction.gif" ), [] );
 	const isWooEnabled = useMemo( () => Boolean( get( window, "wpseoIntroductions.isWooEnabled", false ) ), [] );
 	const buttonPremiumLink = useSelect( select => select( STORE_NAME_INTRODUCTIONS ).selectLink( "https://yoa.st/black-friday-modal-premium/" ), [] );
 	const buttonWooLink = useSelect( select => select( STORE_NAME_INTRODUCTIONS ).selectLink( "https://yoa.st/black-friday-modal-ecommerce/" ), [] );
-
-	const thumbnail = useMemo( () => ( {
-		src: imageLink,
-		width: "432",
-		height: "243",
-	} ), [ imageLink ] );
 
 	return (
 		<Modal>
 			<BlackFridayAnnouncementContent
 				buttonLink={ isWooEnabled ? buttonWooLink : buttonPremiumLink }
-				thumbnail={ thumbnail }
 				isWooEnabled={ isWooEnabled }
 			/>
 		</Modal>
