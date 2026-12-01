@@ -1,8 +1,7 @@
 import { isNaN } from "lodash";
 import { languageProcessing } from "yoastseo";
 
-import { normalize as normalizeQuotes } from "../../../../helpers/sanitize/quotes.js";
-const { SentenceTokenizer } = languageProcessing;
+const { SentenceTokenizer, normalizeQuotes } = languageProcessing;
 
 /*
  * \u2026 - ellipsis.

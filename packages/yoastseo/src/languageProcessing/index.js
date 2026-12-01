@@ -31,7 +31,7 @@ import countMetaDescriptionLength from "./helpers/word/countMetaDescriptionLengt
 import getLanguage from "./helpers/language/getLanguage.js";
 import getSentences from "./helpers/sentence/getSentences.js";
 import { getFieldsToMark } from "./helpers/html/getFieldsToMark.js";
-import { normalizeSingle } from "./helpers/sanitize/quotes.js";
+import { normalizeSingle, normalize as normalizeQuotes } from "./helpers/sanitize/quotes.js";
 import parseSynonyms from "./helpers/sanitize/parseSynonyms.js";
 import { mergeListItems } from "./helpers/sanitize/mergeListItems.js";
 import { findWordFormsInString } from "./helpers/match/findKeywordFormsInString.js";
@@ -81,6 +81,7 @@ export {
 	normalizeHTML,
 	collectMarkingsInSentence,
 	normalizeSingle,
+	normalizeQuotes,
 	parseSynonyms,
 	mergeListItems,
 	findWordFormsInString,
