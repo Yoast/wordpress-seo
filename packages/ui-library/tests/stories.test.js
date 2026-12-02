@@ -27,10 +27,13 @@ describe.each( storyFiles )( "%s", ( file ) => {
 		expect( stories.length ).toBeGreaterThan( 0 );
 	} );
 
-	it.each( stories )( "renders %s", ( name, Story ) => {
-		const { unmount } = render( <Story /> );
-		unmount();
-	} );
+	// Jest throws on an empty `.each` table, which would hide the assertion above.
+	if ( stories.length > 0 ) {
+		it.each( stories )( "renders %s", ( name, Story ) => {
+			const { unmount } = render( <Story /> );
+			unmount();
+		} );
+	}
 } );
 
 it( "finds the story files", () => {
