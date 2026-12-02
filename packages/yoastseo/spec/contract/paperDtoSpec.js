@@ -42,6 +42,23 @@ describe( "the Paper input contract (PaperDto)", function() {
 			expect( paper.getWritingDirection() ).toBe( "RTL" );
 		} );
 
+		it( "maps server-rendered content onto the Paper", function() {
+			const paper = toPaper( { text: "<!-- wp:custom/dynamic /-->", renderedContent: "<p><a href='https://example.com'>Link</a></p>" } );
+
+			expect( paper.getRenderedContent() ).toBe( "<p><a href='https://example.com'>Link</a></p>" );
+			expect( paper.getText() ).toBe( "<!-- wp:custom/dynamic /-->" );
+		} );
+
+		it( "leaves absent rendered content to Paper's default empty string", function() {
+			const paper = toPaper( { text: "Only text provided." } );
+
+			expect( paper.getRenderedContent() ).toBe( "" );
+		} );
+
+		it( "type-checks the rendered content (must be a string)", function() {
+			expect( () => toPaper( { text: "x", renderedContent: [ "<p>not a string</p>" ] } ) ).toThrow();
+		} );
+
 		it( "leaves absent optional fields to Paper's defaults, without throwing", function() {
 			const paper = toPaper( { text: "Only text provided." } );
 

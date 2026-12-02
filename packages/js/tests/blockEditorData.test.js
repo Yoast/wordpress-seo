@@ -13,16 +13,30 @@ const store = {
 // Mocks the getEditedPostAttribute/getBlocks functions.
 const mockGetEditedPostAttribute = jest.fn().mockImplementation( value => value );
 const mockGetEditorBlocks = jest.fn().mockImplementation( value => value );
+// Mocks the selectors that provide the saved, server-rendered content.
+const mockIsEditedPostNew = jest.fn().mockReturnValue( false );
+const mockIsEditedPostDirty = jest.fn().mockReturnValue( false );
+const mockGetCurrentPostId = jest.fn().mockReturnValue( 123 );
+const mockGetCurrentPostType = jest.fn().mockReturnValue( "post" );
+const mockGetEntityRecord = jest.fn().mockReturnValue( { content: { rendered: "<p>rendered content</p>" } } );
 
 jest.mock( "@wordpress/data", () => {
 	return {
-		select: () => {
+		select: storeName => {
+			if ( storeName === "core" ) {
+				return {
+					getEntityRecord: mockGetEntityRecord,
+				};
+			}
 			return {
 				getEditedPostAttribute: mockGetEditedPostAttribute,
 				getEditedPostContent: jest.fn().mockReturnValue( "test block test" ),
 				getActiveMarker: () => null,
 				getPermalinkParts: jest.fn().mockReturnValue( { prefix: "https://www.yoast.com/", postName: "", suffix: "/" } ),
-				isEditedPostNew: jest.fn().mockReturnValue( false ),
+				isEditedPostNew: mockIsEditedPostNew,
+				isEditedPostDirty: mockIsEditedPostDirty,
+				getCurrentPostId: mockGetCurrentPostId,
+				getCurrentPostType: mockGetCurrentPostType,
 				getEditorBlocks: mockGetEditorBlocks,
 			};
 		},
@@ -38,6 +52,14 @@ jest.mock( "@wordpress/blocks", () => {
 } );
 
 const data = new BlockEditorData( refresh, store );
+
+beforeEach( () => {
+	mockIsEditedPostNew.mockReturnValue( false );
+	mockIsEditedPostDirty.mockReturnValue( false );
+	mockGetCurrentPostId.mockReturnValue( 123 );
+	mockGetCurrentPostType.mockReturnValue( "post" );
+	mockGetEntityRecord.mockReturnValue( { content: { rendered: "<p>rendered content</p>" } } );
+} );
 
 describe( "setRefresh", () => {
 	it( "sets the refresh function", () => {
@@ -101,6 +123,7 @@ describe( "collectGutenbergData", () => {
 	it( "collects the GutenbergData", () => {
 		const expected = {
 			content: "test block test",
+			renderedContent: "<p>rendered content</p>",
 			contentImage: "",
 			title: "title",
 			slug: "slug",
@@ -124,6 +147,7 @@ describe( "collectGutenbergData", () => {
 	it( "collects the GutenbergData when the post has been converted from the Classic editor", () => {
 		const expected = {
 			content: "test classic test",
+			renderedContent: "<p>rendered content</p>",
 			contentImage: "",
 			title: "title",
 			slug: "slug",
@@ -166,6 +190,86 @@ describe( "refreshYoastSEO", () => {
 		data._refresh = mockRefresh2;
 		data.refreshYoastSEO();
 		expect( mockRefresh2 ).not.toBeCalled();
+	} );
+} );
+
+describe( "getRenderedPostContent", () => {
+	beforeEach( () => mockGetEntityRecord.mockClear() );
+
+	it( "returns the saved rendered content for a clean, saved post", () => {
+		const actual = data.getRenderedPostContent();
+		expect( actual ).toBe( "<p>rendered content</p>" );
+		expect( mockGetEntityRecord ).toBeCalledWith( "postType", "post", 123 );
+	} );
+
+	it( "returns an empty string for a new post", () => {
+		mockIsEditedPostNew.mockReturnValueOnce( true );
+		expect( data.getRenderedPostContent() ).toBe( "" );
+		expect( mockGetEntityRecord ).not.toBeCalled();
+	} );
+
+	it( "returns an empty string while the post has unsaved changes", () => {
+		mockIsEditedPostDirty.mockReturnValueOnce( true );
+		expect( data.getRenderedPostContent() ).toBe( "" );
+		expect( mockGetEntityRecord ).not.toBeCalled();
+	} );
+
+	it( "returns an empty string when the saved record has not been resolved yet", () => {
+		mockGetEntityRecord.mockReturnValueOnce( undefined );
+		expect( data.getRenderedPostContent() ).toBe( "" );
+	} );
+
+	it( "returns an empty string when the saved record has no rendered content", () => {
+		mockGetEntityRecord.mockReturnValueOnce( { content: {} } );
+		expect( data.getRenderedPostContent() ).toBe( "" );
+	} );
+
+	it( "returns an empty string for entities with a non-numeric identifier", () => {
+		mockGetCurrentPostId.mockReturnValueOnce( "wp_template//theme//index" );
+		expect( data.getRenderedPostContent() ).toBe( "" );
+		expect( mockGetEntityRecord ).not.toBeCalled();
+	} );
+
+	it( "returns an empty string when no post type is available", () => {
+		mockGetCurrentPostType.mockReturnValueOnce( undefined );
+		expect( data.getRenderedPostContent() ).toBe( "" );
+		expect( mockGetEntityRecord ).not.toBeCalled();
+	} );
+} );
+
+describe( "refreshYoastSEO with rendered content", () => {
+	it( "refreshes when only the saved rendered content changes", () => {
+		const localData = new BlockEditorData( refresh, store );
+		localData.getFeaturedImage = jest.fn().mockReturnValue( "" );
+		const mockRefresh = jest.fn();
+		localData._refresh = mockRefresh;
+
+		mockGetEditorBlocks.mockReturnValueOnce( [ { name: "core/paragraph" } ] );
+		localData.refreshYoastSEO();
+		expect( mockRefresh ).toBeCalledTimes( 1 );
+		expect( localData.getData().renderedContent ).toBe( "<p>rendered content</p>" );
+
+		mockGetEntityRecord.mockReturnValueOnce( { content: { rendered: "<p>updated rendered content</p>" } } );
+		mockGetEditorBlocks.mockReturnValueOnce( [ { name: "core/paragraph" } ] );
+		localData.refreshYoastSEO();
+
+		expect( mockRefresh ).toBeCalledTimes( 2 );
+		expect( localData.getData().renderedContent ).toBe( "<p>updated rendered content</p>" );
+	} );
+
+	it( "does not refresh when the saved rendered content stays the same", () => {
+		const localData = new BlockEditorData( refresh, store );
+		localData.getFeaturedImage = jest.fn().mockReturnValue( "" );
+		const mockRefresh = jest.fn();
+		localData._refresh = mockRefresh;
+
+		mockGetEditorBlocks.mockReturnValueOnce( [ { name: "core/paragraph" } ] );
+		localData.refreshYoastSEO();
+		expect( mockRefresh ).toBeCalledTimes( 1 );
+
+		mockGetEditorBlocks.mockReturnValueOnce( [ { name: "core/paragraph" } ] );
+		localData.refreshYoastSEO();
+		expect( mockRefresh ).toBeCalledTimes( 1 );
 	} );
 } );
 
