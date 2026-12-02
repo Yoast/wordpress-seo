@@ -2,7 +2,7 @@
 /* global wpseoAdminL10n */
 import { Fragment, useEffect } from "@wordpress/element";
 import { __, sprintf } from "@wordpress/i18n";
-import { Alert, MultiSelect, RadioButtonGroup, Select, TextInput } from "@yoast/components";
+import { Alert, MultiSelect, RadioButtonGroup, SingleSelect, TextInput } from "@yoast/components";
 import { LocationConsumer } from "@yoast/externals/contexts";
 import { join } from "@yoast/helpers";
 import { noop } from "lodash";
@@ -78,6 +78,9 @@ const MetaRobotsNoIndex = ( {
 
 	return <LocationConsumer>
 		{ location => {
+			const id = join( [ "yoast-meta-robots-noindex", location ] );
+			const inputId = `${ id }-input`;
+
 			return <Fragment>
 				{
 					isPrivateBlog &&
@@ -88,15 +91,17 @@ const MetaRobotsNoIndex = ( {
 						) }
 					</Alert>
 				}
-				<Select
+				<SingleSelect
 					label={ __( "Allow search engines to show this content in search results?", "wordpress-seo" ) }
 					onChange={ onNoIndexChange }
-					id={ join( [ "yoast-meta-robots-noindex", location ] ) }
+					id={ id }
+					inputId={ inputId }
 					options={ metaRobotsNoIndexOptions }
 					selected={ noIndex }
 					linkTo={ wpseoAdminL10n[ "shortlinks.advanced.allow_search_engines" ] }
-					/* translators: Hidden accessibility text. */
-					linkText={ __( "Learn more about the no-index setting on our help page.", "wordpress-seo" ) }
+					linkText={
+						/* translators: Hidden accessibility text. */
+						__( "Learn more about the no-index setting on our help page.", "wordpress-seo" ) }
 				/>
 			</Fragment>;
 		} }
@@ -131,8 +136,9 @@ const MetaRobotsNoFollow = ( { noFollow, onNoFollowChange } ) => {
 				onChange={ onNoFollowChange }
 				selected={ noFollow }
 				linkTo={ wpseoAdminL10n[ "shortlinks.advanced.follow_links" ] }
-				/* translators: Hidden accessibility text. */
-				linkText={ __( "Learn more about the no-follow setting on our help page.", "wordpress-seo" ) }
+				linkText={
+					/* translators: Hidden accessibility text. */
+					__( "Learn more about the no-follow setting on our help page.", "wordpress-seo" ) }
 			/>;
 		} }
 	</LocationConsumer>;
@@ -169,8 +175,9 @@ const MetaRobotsAdvanced = ( { advanced, onAdvancedChange } ) => {
 				] }
 				selected={ advanced }
 				linkTo={ wpseoAdminL10n[ "shortlinks.advanced.meta_robots" ] }
-				/* translators: Hidden accessibility text. */
-				linkText={ __( "Learn more about advanced meta robots settings on our help page.", "wordpress-seo" ) }
+				linkText={
+					/* translators: Hidden accessibility text. */
+					__( "Learn more about advanced meta robots settings on our help page.", "wordpress-seo" ) }
 			/>;
 		} }
 	</LocationConsumer>;
@@ -199,8 +206,9 @@ const BreadcrumbsTitle = ( { breadcrumbsTitle, onBreadcrumbsTitleChange } ) => {
 					onChange={ onBreadcrumbsTitleChange }
 					value={ breadcrumbsTitle }
 					linkTo={ wpseoAdminL10n[ "shortlinks.advanced.breadcrumbs_title" ] }
-					/* translators: Hidden accessibility text. */
-					linkText={ __( "Learn more about the breadcrumbs title setting on our help page.", "wordpress-seo" ) }
+					linkText={
+						/* translators: Hidden accessibility text. */
+						__( "Learn more about the breadcrumbs title setting on our help page.", "wordpress-seo" ) }
 				/>;
 			}
 		}
@@ -230,8 +238,9 @@ const CanonicalURL = ( { canonical, onCanonicalChange } ) => {
 					onChange={ onCanonicalChange }
 					value={ canonical }
 					linkTo={ "https://yoa.st/canonical-url" }
-					/* translators: Hidden accessibility text. */
-					linkText={ __( "Learn more about canonical URLs on our help page.", "wordpress-seo" ) }
+					linkText={
+						/* translators: Hidden accessibility text. */
+						__( "Learn more about canonical URLs on our help page.", "wordpress-seo" ) }
 				/>;
 			}
 		}
