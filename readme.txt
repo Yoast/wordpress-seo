@@ -261,6 +261,27 @@ Your question has most likely been answered on our help center: [yoast.com/help/
 
 == Changelog ==
 
+= 29.1 =
+
+Release date: 2026-12-15
+
+#### Enhancements
+
+* Improves Yoast abilities that enable features to better inform users and agents when said features are disabled programmatically.
+* Introduces a new Yoast ability that lets agents read author Schema data.
+* Introduces a new Yoast Ability to allow agents to read Site representation settings.
+* Introduces a Yoast ability that lets agents get the status of Yoast SEO data optimization.
+* Introduces a Yoast ability to get the status of features like the llms.txt feature or the XML sitemap feature.
+
+#### Bugfixes
+
+* Fixes a bug where the keyphrase in slug assessment showed a false negative when the focus keyphrase contained a period. Props to @ikamal7.
+* Fixes a bug where the post editor logged a `wp.compose.pure` deprecation warning on WordPress 7.1. Props to  [faisalahammad](https://github.com/faisalahammad).
+
+#### Other
+
+* Aligns the `yoast-seo/update-post-seo-data` ability with the settings UI for WooCommerce products.
+
 = 29.0 =
 
 Release date: 2026-12-02
@@ -295,29 +316,6 @@ Yoast SEO 29.0 brings more enhancements and bugfixes. [Find more information abo
 
 * Sets the _WordPress tested up to_ version to 7.2.
 * Deprecates `WPSEO_Sitemaps::register_xsl()`, `WPSEO_Sitemaps::xsl_output()` and the `wpseo_xsl_<type>` action.
-
-= 28.9 =
-
-Release date: 2026-11-18
-
-Yoast SEO 28.9 brings five new assessments that show whether your image alt text describes the image, plus more abilities and a security fix. [Read the release post here](https://yoa.st/58b). 
-
-#### Enhancements
-
-* Adds five new image alt text SEO assessments (alt text length, duplicate alt text, redundant phrase in alt text, non-descriptive alt text, and keyphrase stuffing in alt text), removes the _Keyphrase in image alt attributes_ assessment, and extends the bulk editor with image alt text filters.
-* Introduces a new Yoast ability that lets agents update author Schema data.
-* Introduces two new Yoast abilities that let agents get and set SEO data for specific terms.
-* Introduces two new Yoast abilities that let agents get and set SEO settings for archives, special pages and non-static homepages.
-
-#### Bugfixes
-
-* Fixes a bug where the abilities to read and write the SEO data of posts could not find a static homepage by its URL.
-* Fixes a bug where the head REST endpoints exposed the content of private posts and pages to visitors who could not read them.
-
-#### Other
-
-* Removes the _keyphrase in image alt attributes_ assessment, which is replaced by the alt text quality assessments.
-* Removes the stylesheet from the XML sitemaps as browsers drop XSLT support.
 
 = Earlier versions =
 For the changelog of earlier versions, please refer to [the changelog on yoast.com](https://yoa.st/yoast-seo-changelog).
