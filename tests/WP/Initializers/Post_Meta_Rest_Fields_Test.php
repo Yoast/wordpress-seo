@@ -32,6 +32,13 @@ final class Post_Meta_Rest_Fields_Test extends TestCase {
 	private $instance;
 
 	/**
+	 * The permalink structure a test changed, or null when the test did not touch it.
+	 *
+	 * @var string|null
+	 */
+	private $original_permalink_structure;
+
+	/**
 	 * Sets up the test fixtures.
 	 *
 	 * @return void
@@ -46,9 +53,20 @@ final class Post_Meta_Rest_Fields_Test extends TestCase {
 	 * Restores the disableadvanced_meta option to its default state (true) so
 	 * it does not bleed into subsequent tests.
 	 *
+	 * Also removes the editor filter added by the primary term tests and restores
+	 * the permalink structure. The permalink restore in the WordPress test case only
+	 * runs for core's own test suite, and the rewrite object survives the rollback.
+	 *
 	 * @return void
 	 */
 	public function tear_down() {
+		\remove_filter( 'wpseo_disable_metabox_in_block_editor', '__return_true' );
+
+		if ( $this->original_permalink_structure !== null ) {
+			$this->set_permalink_structure( $this->original_permalink_structure );
+			$this->original_permalink_structure = null;
+		}
+
 		$this->set_disable_advanced_meta( true );
 		parent::tear_down();
 	}
@@ -609,9 +627,12 @@ final class Post_Meta_Rest_Fields_Test extends TestCase {
 		$cat_id  = self::factory()->category->create();
 		\wp_set_object_terms( $post_id, [ $cat_id ], 'category' );
 
-		\do_action( 'rest_after_insert_post', \get_post( $post_id ), null, false );
+		$key = WPSEO_Meta::$meta_prefix . 'primary_category';
 
-		$stored = \get_post_meta( $post_id, WPSEO_Meta::$meta_prefix . 'primary_category', true );
+		// The editor sends the primary term meta, with an empty value when nothing is stored yet.
+		$this->dispatch_rest_after_insert( $post_id, [ $key => '' ] );
+
+		$stored = \get_post_meta( $post_id, $key, true );
 		$this->assertSame( (string) $cat_id, $stored );
 
 		\remove_filter( 'wpseo_disable_metabox_in_block_editor', '__return_true' );
@@ -632,11 +653,13 @@ final class Post_Meta_Rest_Fields_Test extends TestCase {
 		$cat_id_1 = self::factory()->category->create();
 		$cat_id_2 = self::factory()->category->create();
 		\wp_set_object_terms( $post_id, [ $cat_id_1, $cat_id_2 ], 'category' );
-		\update_post_meta( $post_id, WPSEO_Meta::$meta_prefix . 'primary_category', (string) $cat_id_2 );
 
-		\do_action( 'rest_after_insert_post', \get_post( $post_id ), null, false );
+		$key = WPSEO_Meta::$meta_prefix . 'primary_category';
+		\update_post_meta( $post_id, $key, (string) $cat_id_2 );
 
-		$stored = \get_post_meta( $post_id, WPSEO_Meta::$meta_prefix . 'primary_category', true );
+		$this->dispatch_rest_after_insert( $post_id, [ $key => (string) $cat_id_2 ] );
+
+		$stored = \get_post_meta( $post_id, $key, true );
 		$this->assertSame( (string) $cat_id_2, $stored );
 
 		\remove_filter( 'wpseo_disable_metabox_in_block_editor', '__return_true' );
@@ -658,11 +681,14 @@ final class Post_Meta_Rest_Fields_Test extends TestCase {
 		$stale_cat  = self::factory()->category->create();
 		$active_cat = self::factory()->category->create();
 		\wp_set_object_terms( $post_id, [ $active_cat ], 'category' );
-		\update_post_meta( $post_id, WPSEO_Meta::$meta_prefix . 'primary_category', (string) $stale_cat );
 
-		\do_action( 'rest_after_insert_post', \get_post( $post_id ), null, false );
+		$key = WPSEO_Meta::$meta_prefix . 'primary_category';
+		\update_post_meta( $post_id, $key, (string) $stale_cat );
 
-		$stored = \get_post_meta( $post_id, WPSEO_Meta::$meta_prefix . 'primary_category', true );
+		// The editor still holds the stale value and sends it back.
+		$this->dispatch_rest_after_insert( $post_id, [ $key => (string) $stale_cat ] );
+
+		$stored = \get_post_meta( $post_id, $key, true );
 		$this->assertSame( (string) $active_cat, $stored );
 
 		\remove_filter( 'wpseo_disable_metabox_in_block_editor', '__return_true' );
@@ -682,10 +708,249 @@ final class Post_Meta_Rest_Fields_Test extends TestCase {
 		$post_id = $this->factory->post->create();
 		\wp_set_object_terms( $post_id, [], 'category' );
 
+		$key = WPSEO_Meta::$meta_prefix . 'primary_category';
+		$this->dispatch_rest_after_insert( $post_id, [ $key => '' ] );
+
+		$stored = \get_post_meta( $post_id, $key, true );
+		$this->assertSame( '', $stored );
+
+		\remove_filter( 'wpseo_disable_metabox_in_block_editor', '__return_true' );
+	}
+
+	/**
+	 * Tests that ensure_primary_terms does nothing when the request carries other Yoast
+	 * meta but no primary term meta.
+	 *
+	 * This is the regression from #23886: a REST client that only updates the title must
+	 * not get a primary term stored for it.
+	 *
+	 * @covers ::ensure_primary_terms
+	 * @covers ::request_contains_primary_term
+	 *
+	 * @return void
+	 */
+	public function test_ensure_primary_terms_ignores_request_without_primary_term_meta() {
+		\add_filter( 'wpseo_disable_metabox_in_block_editor', '__return_true' );
+		$this->instance->register_post_meta();
+
+		$post_id = $this->factory->post->create();
+		$cat_id  = self::factory()->category->create();
+		\wp_set_object_terms( $post_id, [ $cat_id ], 'category' );
+
+		$this->dispatch_rest_after_insert( $post_id, [ WPSEO_Meta::$meta_prefix . 'title' => 'Updated title' ] );
+
+		$stored = \get_post_meta( $post_id, WPSEO_Meta::$meta_prefix . 'primary_category', true );
+		$this->assertSame( '', $stored );
+
+		\remove_filter( 'wpseo_disable_metabox_in_block_editor', '__return_true' );
+	}
+
+	/**
+	 * Tests that ensure_primary_terms does nothing when the request has no meta param at all.
+	 *
+	 * @covers ::ensure_primary_terms
+	 * @covers ::request_contains_primary_term
+	 *
+	 * @return void
+	 */
+	public function test_ensure_primary_terms_ignores_request_without_meta_param() {
+		\add_filter( 'wpseo_disable_metabox_in_block_editor', '__return_true' );
+		$this->instance->register_post_meta();
+
+		$post_id = $this->factory->post->create();
+		$cat_id  = self::factory()->category->create();
+		\wp_set_object_terms( $post_id, [ $cat_id ], 'category' );
+
+		$this->dispatch_rest_after_insert( $post_id, null );
+
+		$stored = \get_post_meta( $post_id, WPSEO_Meta::$meta_prefix . 'primary_category', true );
+		$this->assertSame( '', $stored );
+
+		\remove_filter( 'wpseo_disable_metabox_in_block_editor', '__return_true' );
+	}
+
+	/**
+	 * Tests that ensure_primary_terms does nothing when the callback receives no request.
+	 *
+	 * @covers ::ensure_primary_terms
+	 * @covers ::request_contains_primary_term
+	 *
+	 * @return void
+	 */
+	public function test_ensure_primary_terms_ignores_missing_request() {
+		\add_filter( 'wpseo_disable_metabox_in_block_editor', '__return_true' );
+		$this->instance->register_post_meta();
+
+		$post_id = $this->factory->post->create();
+		$cat_id  = self::factory()->category->create();
+		\wp_set_object_terms( $post_id, [ $cat_id ], 'category' );
+
 		\do_action( 'rest_after_insert_post', \get_post( $post_id ), null, false );
 
 		$stored = \get_post_meta( $post_id, WPSEO_Meta::$meta_prefix . 'primary_category', true );
 		$this->assertSame( '', $stored );
+
+		\remove_filter( 'wpseo_disable_metabox_in_block_editor', '__return_true' );
+	}
+
+	/**
+	 * Tests that ensure_primary_terms only handles the taxonomy whose primary term meta
+	 * is part of the request.
+	 *
+	 * @covers ::ensure_primary_terms
+	 * @covers ::request_contains_primary_term
+	 *
+	 * @return void
+	 */
+	public function test_ensure_primary_terms_only_handles_taxonomies_in_the_request() {
+		\register_taxonomy(
+			'wpseo_genre',
+			'post',
+			[
+				'hierarchical' => true,
+				'show_in_rest' => true,
+			],
+		);
+
+		\add_filter( 'wpseo_disable_metabox_in_block_editor', '__return_true' );
+		$this->instance->register_post_meta();
+
+		$post_id = $this->factory->post->create();
+		$cat_id  = self::factory()->category->create();
+		$genre   = self::factory()->term->create(
+			[
+				'taxonomy' => 'wpseo_genre',
+				'name'     => 'Science fiction',
+			],
+		);
+		\wp_set_object_terms( $post_id, [ $cat_id ], 'category' );
+		\wp_set_object_terms( $post_id, [ $genre ], 'wpseo_genre' );
+
+		$this->dispatch_rest_after_insert( $post_id, [ WPSEO_Meta::$meta_prefix . 'primary_wpseo_genre' => '' ] );
+
+		\remove_filter( 'wpseo_disable_metabox_in_block_editor', '__return_true' );
+		\unregister_taxonomy( 'wpseo_genre' );
+
+		$key = WPSEO_Meta::$meta_prefix . 'primary_wpseo_genre';
+		unset(
+			WPSEO_Meta::$meta_fields['primary_term']['primary_wpseo_genre'],
+			WPSEO_Meta::$fields_index[ $key ],
+			WPSEO_Meta::$defaults[ $key ],
+		);
+
+		$this->assertSame( '', \get_post_meta( $post_id, WPSEO_Meta::$meta_prefix . 'primary_category', true ) );
+		$this->assertSame( (string) $genre, \get_post_meta( $post_id, $key, true ) );
+	}
+
+	/**
+	 * Tests that a REST update that sends no Yoast meta does not store a primary term
+	 * and keeps the permalink of a published post unchanged.
+	 *
+	 * Reproduces the report in #23886 with a real REST request.
+	 *
+	 * @covers ::ensure_primary_terms
+	 * @covers ::request_contains_primary_term
+	 *
+	 * @return void
+	 */
+	public function test_rest_update_without_meta_does_not_store_a_primary_term() {
+		$this->original_permalink_structure = \get_option( 'permalink_structure' );
+		$this->set_permalink_structure( '/%category%/%postname%/' );
+
+		$zeta  = self::factory()->category->create(
+			[
+				'name' => 'Zeta',
+				'slug' => 'zeta',
+			],
+		);
+		$alpha = self::factory()->category->create(
+			[
+				'name' => 'Alpha',
+				'slug' => 'alpha',
+			],
+		);
+
+		$post_id = $this->factory->post->create(
+			[
+				'post_status' => 'publish',
+				'post_name'   => 'probe-post',
+			],
+		);
+		\wp_set_object_terms( $post_id, [ $zeta, $alpha ], 'category' );
+
+		$key = WPSEO_Meta::$meta_prefix . 'primary_category';
+
+		// WordPress uses the category with the lowest ID for %category% while no primary is stored.
+		$this->assertStringContainsString( '/zeta/', \get_permalink( $post_id ) );
+
+		\wp_set_current_user( self::factory()->user->create( [ 'role' => 'administrator' ] ) );
+		\do_action( 'rest_api_init' );
+
+		\add_filter( 'wpseo_disable_metabox_in_block_editor', '__return_true' );
+		$this->instance->register_post_meta();
+
+		$request = new WP_REST_Request( 'POST', '/wp/v2/posts/' . $post_id );
+		$request->set_param( 'title', 'Title changed with the filter on' );
+		$response = \rest_get_server()->dispatch( $request );
+
+		$this->assertSame( 200, $response->get_status() );
+		$this->assertSame( '', \get_post_meta( $post_id, $key, true ) );
+		$this->assertStringContainsString( '/zeta/', \get_permalink( $post_id ) );
+
+		\remove_filter( 'wpseo_disable_metabox_in_block_editor', '__return_true' );
+	}
+
+	/**
+	 * Tests that ensure_primary_terms still stores the default primary when the editor
+	 * sends the primary term meta on the first save of a new post.
+	 *
+	 * @covers ::ensure_primary_terms
+	 * @covers ::request_contains_primary_term
+	 *
+	 * @return void
+	 */
+	public function test_ensure_primary_terms_sets_primary_on_first_save() {
+		\add_filter( 'wpseo_disable_metabox_in_block_editor', '__return_true' );
+		$this->instance->register_post_meta();
+
+		$post_id = $this->factory->post->create();
+		$cat_id  = self::factory()->category->create();
+		\wp_set_object_terms( $post_id, [ $cat_id ], 'category' );
+
+		$key = WPSEO_Meta::$meta_prefix . 'primary_category';
+		$this->dispatch_rest_after_insert( $post_id, [ $key => '' ], true );
+
+		$this->assertSame( (string) $cat_id, \get_post_meta( $post_id, $key, true ) );
+
+		\remove_filter( 'wpseo_disable_metabox_in_block_editor', '__return_true' );
+	}
+
+	/**
+	 * Tests that a REST update that sends the primary term meta stores the default
+	 * primary term, the way the block editor saves.
+	 *
+	 * @covers ::ensure_primary_terms
+	 * @covers ::request_contains_primary_term
+	 *
+	 * @return void
+	 */
+	public function test_rest_update_with_primary_meta_stores_the_default_primary_term() {
+		$post_id = $this->factory->post->create();
+		$cat_id  = self::factory()->category->create();
+		\wp_set_object_terms( $post_id, [ $cat_id ], 'category' );
+
+		$key = WPSEO_Meta::$meta_prefix . 'primary_category';
+
+		\wp_set_current_user( self::factory()->user->create( [ 'role' => 'administrator' ] ) );
+		\do_action( 'rest_api_init' );
+
+		\add_filter( 'wpseo_disable_metabox_in_block_editor', '__return_true' );
+		$this->instance->register_post_meta();
+
+		$response = $this->send_meta_to_rest( $post_id, [ $key => '' ] );
+
+		$this->assertSame( 200, $response->get_status() );
+		$this->assertSame( (string) $cat_id, \get_post_meta( $post_id, $key, true ) );
 
 		\remove_filter( 'wpseo_disable_metabox_in_block_editor', '__return_true' );
 	}
@@ -765,6 +1030,24 @@ final class Post_Meta_Rest_Fields_Test extends TestCase {
 	// -------------------------------------------------------------------------
 	// Helpers
 	// -------------------------------------------------------------------------
+
+	/**
+	 * Fires rest_after_insert_post the way WordPress does after a REST save.
+	 *
+	 * @param int                        $post_id  The post ID.
+	 * @param array<string, string>|null $meta     The meta param. Null omits the param entirely.
+	 * @param bool                       $creating Whether the post was created.
+	 *
+	 * @return void
+	 */
+	private function dispatch_rest_after_insert( int $post_id, ?array $meta = [], bool $creating = false ): void {
+		$request = new WP_REST_Request( 'POST', '/wp/v2/posts/' . $post_id );
+		if ( $meta !== null ) {
+			$request->set_param( 'meta', $meta );
+		}
+
+		\do_action( 'rest_after_insert_post', \get_post( $post_id ), $request, $creating );
+	}
 
 	/**
 	 * Gets the meta of a post from the REST API, the way the block editor loads it.
