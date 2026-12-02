@@ -168,8 +168,9 @@ describe( "App", () => {
 
 			expect( screen.getByText( "Unsaved changes" ) ).toBeInTheDocument();
 			// The tab has not switched while the modal is open.
-			expect( screen.getByRole( "tab", { name: "Search appearance" } ) ).toHaveAttribute( "aria-selected", "true" );
-			expect( screen.getByRole( "tab", { name: "Social appearance" } ) ).toHaveAttribute( "aria-selected", "false" );
+			// aria-modal on the dialog hides the tabs from the accessible tree; use hidden:true to still find them.
+			expect( screen.getByRole( "tab", { name: "Search appearance", hidden: true } ) ).toHaveAttribute( "aria-selected", "true" );
+			expect( screen.getByRole( "tab", { name: "Social appearance", hidden: true } ) ).toHaveAttribute( "aria-selected", "false" );
 		} );
 
 		it( "keeps the edit and stays when Cancel is clicked", async() => {
@@ -317,8 +318,9 @@ describe( "App", () => {
 
 			expect( screen.getByText( "Unsaved changes" ) ).toBeInTheDocument();
 			// The content type has not switched while the modal is open.
-			expect( screen.getByRole( "button", { name: "Pages" } ) ).toHaveAttribute( "aria-current", "page" );
-			expect( screen.getByRole( "heading", { level: 1, name: "Bulk editor: Pages" } ) ).toBeInTheDocument();
+			// aria-modal on the dialog hides background elements; use hidden:true to still find them.
+			expect( screen.getByRole( "button", { name: "Pages", hidden: true } ) ).toHaveAttribute( "aria-current", "page" );
+			expect( screen.getByRole( "heading", { level: 1, name: "Bulk editor: Pages", hidden: true } ) ).toBeInTheDocument();
 		} );
 
 		it( "defers the switch while an external plugin reports pending changes", async() => {

@@ -39,6 +39,17 @@ global.wpApiSettings = {
 	root: "http://example.com",
 };
 
+/* Mock ResizeObserver (required by react-animate-height v3). */
+global.ResizeObserver = class {
+	constructor() {}
+
+	observe() {}
+
+	unobserve() {}
+
+	disconnect() {}
+};
+
 /* Mock the IntersectionObserver. */
 global.IntersectionObserver = class {
 	/**
