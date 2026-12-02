@@ -608,12 +608,12 @@ final class Post_Meta_Rest_Fields_Test extends TestCase {
 	// -------------------------------------------------------------------------
 
 	/**
-	 * Tests that ensure_primary_terms stores the first assigned category as the
+	 * Tests that ensure_primary_terms stores the most used assigned category as the
 	 * primary when no primary is stored and the post has a category.
 	 *
 	 * Covers the scenario where WordPress auto-assigns Uncategorized on the first
 	 * save of a post that had no category ticked. The hook fires after the save,
-	 * sees an empty primary, and writes the first term.
+	 * sees an empty primary, and writes the only available term.
 	 *
 	 * @covers ::ensure_primary_terms
 	 *
@@ -955,6 +955,68 @@ final class Post_Meta_Rest_Fields_Test extends TestCase {
 		\remove_filter( 'wpseo_disable_metabox_in_block_editor', '__return_true' );
 	}
 
+	/**
+	 * Tests that the stored default primary category is the category the block editor
+	 * shows as selected when the post has several categories.
+	 *
+	 * The picker loads the categories ordered by post count descending and picks the
+	 * first assigned one. Alpha is created before Zeta, so both name and term ID
+	 * ordering would choose Alpha, while Zeta wins count ordering because it is also
+	 * used on other posts. That mismatch is the regression from #23887.
+	 *
+	 * @covers ::ensure_primary_terms
+	 *
+	 * @return void
+	 */
+	public function test_rest_update_with_primary_meta_stores_the_category_the_editor_selects() {
+		$alpha = self::factory()->category->create(
+			[
+				'name' => 'Alpha',
+				'slug' => 'alpha',
+			],
+		);
+		$zeta  = self::factory()->category->create(
+			[
+				'name' => 'Zeta',
+				'slug' => 'zeta',
+			],
+		);
+
+		// Give Zeta a higher post count than Alpha by using it on other published posts.
+		for ( $index = 0; $index < 3; $index++ ) {
+			$other_post_id = $this->factory->post->create( [ 'post_status' => 'publish' ] );
+			\wp_set_object_terms( $other_post_id, [ $zeta ], 'category' );
+		}
+
+		$post_id = $this->factory->post->create( [ 'post_status' => 'publish' ] );
+		\wp_set_object_terms( $post_id, [ $alpha, $zeta ], 'category' );
+
+		\wp_set_current_user( self::factory()->user->create( [ 'role' => 'administrator' ] ) );
+		\do_action( 'rest_api_init' );
+
+		\add_filter( 'wpseo_disable_metabox_in_block_editor', '__return_true' );
+		$this->instance->register_post_meta();
+
+		$key = WPSEO_Meta::$meta_prefix . 'primary_category';
+
+		// The picker has not initialised the primary term yet, so it sends an empty value.
+		$response = $this->send_meta_to_rest( $post_id, [ $key => '' ] );
+
+		$this->assertSame( 200, $response->get_status() );
+
+		$assigned_terms = \array_map( 'intval', \wp_get_object_terms( $post_id, 'category', [ 'fields' => 'ids' ] ) );
+
+		// The picker keeps the response order when it filters for assigned terms, so its
+		// first assigned term is the category it displays as primary.
+		$editor_terms    = $this->get_category_ids_ordered_by_count();
+		$editor_assigned = \array_values( \array_intersect( $editor_terms, $assigned_terms ) );
+
+		$this->assertSame( [ $zeta, $alpha ], $editor_assigned );
+		$this->assertSame( (string) $editor_assigned[0], \get_post_meta( $post_id, $key, true ) );
+
+		\remove_filter( 'wpseo_disable_metabox_in_block_editor', '__return_true' );
+	}
+
 	// -------------------------------------------------------------------------
 	// normalize_primary_term_meta
 	// -------------------------------------------------------------------------
@@ -1078,6 +1140,28 @@ final class Post_Meta_Rest_Fields_Test extends TestCase {
 		$request->set_param( 'meta', $meta );
 
 		return \rest_get_server()->dispatch( $request );
+	}
+
+	/**
+	 * Gets the category IDs the way the primary taxonomy picker loads them.
+	 *
+	 * @return array<int> The category IDs, ordered by post count descending.
+	 */
+	private function get_category_ids_ordered_by_count(): array {
+		$request = new WP_REST_Request( 'GET', '/wp/v2/categories' );
+		$request->set_query_params(
+			[
+				'per_page' => 100,
+				'orderby'  => 'count',
+				'order'    => 'desc',
+				'_fields'  => 'id',
+			],
+		);
+
+		$response = \rest_get_server()->dispatch( $request );
+		$this->assertSame( 200, $response->get_status() );
+
+		return \array_column( $response->get_data(), 'id' );
 	}
 
 	/**

@@ -219,8 +219,10 @@ class Post_Meta_Rest_Fields implements Initializer_Interface {
 	 * Ensures a primary term is stored for every hierarchical taxonomy on the post.
 	 *
 	 * Called after a REST save. When no primary is set (or the stored primary is no longer
-	 * among the post's terms), picks the first assigned term so the client never needs to
-	 * write it back — matching the classic-editor metabox path in trunk.
+	 * among the post's terms), picks the most used assigned term so the client never needs to
+	 * write it back. The block editor loads the terms ordered by post count descending and
+	 * keeps that order when it picks a default, so any other choice would show one category
+	 * as selected in the editor while the front end uses a different one.
 	 *
 	 * Only taxonomies whose primary term meta is part of the request are handled. The block
 	 * editor sends that meta when it saves, while other REST clients usually don't. Without
@@ -241,7 +243,15 @@ class Post_Meta_Rest_Fields implements Initializer_Interface {
 			if ( $primary->get_primary_term() !== false ) {
 				continue;
 			}
-			$terms = \wp_get_object_terms( $post_id, $taxonomy->name, [ 'fields' => 'ids' ] );
+			$terms = \wp_get_object_terms(
+				$post_id,
+				$taxonomy->name,
+				[
+					'fields'  => 'ids',
+					'orderby' => 'count',
+					'order'   => 'DESC',
+				],
+			);
 			if ( ! \is_wp_error( $terms ) && $terms !== [] ) {
 				$primary->set_primary_term( (string) $terms[0] );
 			}
