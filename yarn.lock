@@ -24847,9 +24847,9 @@ seroval-plugins@^1.6.7:
   integrity sha512-4sKSORDRE0pGQdOzaJidLHCHfAR1vQy4LgUe88Q3osb5pF/vbrrTnkSh6cJtjsoAFB6du+OeGzuiFiAz0hgGjg==
 
 seroval@^1.6.7:
-  version "1.8.3"
-  resolved "https://registry.yarnpkg.com/seroval/-/seroval-1.8.3.tgz#ef1683cd9b0398fee0c8ac70bebba0b696dcc1f0"
-  integrity sha512-9rx30nsFFRbzDx6Vdky87kv0S2/IGXhWwd8qH6V2O2/cdbtBNChE0qemRW+lFAN4uOPOgMbAw5cSsW/L6o9wIw==
+  version "1.8.4"
+  resolved "https://registry.yarnpkg.com/seroval/-/seroval-1.8.4.tgz#0b5f4f54b9bf6e055917b9fb3d5e790f23a138b9"
+  integrity sha512-M41hGpIUfXOZF4b2smeQHRHPPdavTEwz8mJ3Y0e0VUm7zn93+zP2z7PVwY8rVcgF/vO3iKK4iSDeJIyaucNsKA==
 
 serve-index@^1.9.1:
   version "1.9.2"
