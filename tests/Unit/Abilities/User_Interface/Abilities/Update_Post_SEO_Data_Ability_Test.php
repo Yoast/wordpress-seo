@@ -10,10 +10,14 @@ use Yoast\WP\SEO\Abilities\Infrastructure\Post_SEO_Field_Map;
 use Yoast\WP\SEO\Abilities\User_Interface\Abilities\Update_Post_SEO_Data_Ability;
 use Yoast\WP\SEO\Abilities\User_Interface\AI_Generate_Upsell;
 use Yoast\WP\SEO\Conditionals\Should_Index_Indexables_Conditional;
+use Yoast\WP\SEO\Conditionals\Woo_SEO_Inactive_Conditional;
 use Yoast\WP\SEO\Config\Schema_Types;
 use Yoast\WP\SEO\Helpers\Capability_Helper;
 use Yoast\WP\SEO\Helpers\Indexable_To_Postmeta_Helper;
 use Yoast\WP\SEO\Helpers\Meta_Helper;
+use Yoast\WP\SEO\Helpers\Schema\Graph_Helper;
+use Yoast\WP\SEO\Helpers\Woocommerce_Helper;
+use Yoast\WP\SEO\Schema\Application\Configuration\Schema_Configuration;
 use Yoast\WP\SEO\Surfaces\Meta_Surface;
 use Yoast\WP\SEO\Tests\Unit\Doubles\Models\Indexable_Mock;
 use Yoast\WP\SEO\Tests\Unit\TestCase;
@@ -58,6 +62,13 @@ final class Update_Post_SEO_Data_Ability_Test extends TestCase {
 	private $ai_generate_upsell;
 
 	/**
+	 * The Yoast WooCommerce SEO inactive conditional mock.
+	 *
+	 * @var Mockery\MockInterface|Woo_SEO_Inactive_Conditional
+	 */
+	private $woo_seo_inactive_conditional;
+
+	/**
 	 * The instance under test.
 	 *
 	 * @var Update_Post_SEO_Data_Ability
@@ -72,6 +83,9 @@ final class Update_Post_SEO_Data_Ability_Test extends TestCase {
 	protected function set_up() {
 		parent::set_up();
 
+		// The inputs are real booleans, which WordPress returns as is.
+		Monkey\Functions\when( 'rest_sanitize_boolean' )->alias( 'boolval' );
+
 		$this->stubTranslationFunctions();
 
 		// The article-type enum is built from the documented filter; return the default unfiltered.
@@ -81,12 +95,15 @@ final class Update_Post_SEO_Data_Ability_Test extends TestCase {
 		$this->should_index_indexables_conditional = Mockery::mock( Should_Index_Indexables_Conditional::class );
 		$this->post_seo_data_updater               = Mockery::mock( Post_SEO_Data_Updater::class );
 		$this->ai_generate_upsell                  = Mockery::mock( AI_Generate_Upsell::class );
+		$this->woo_seo_inactive_conditional        = Mockery::mock( Woo_SEO_Inactive_Conditional::class );
+		$this->woo_seo_inactive_conditional->allows( 'is_met' )->andReturnTrue()->byDefault();
 
 		$this->instance = new Update_Post_SEO_Data_Ability(
 			$this->capability_helper,
 			$this->should_index_indexables_conditional,
 			$this->post_seo_data_updater,
 			$this->ai_generate_upsell,
+			$this->woo_seo_inactive_conditional,
 		);
 	}
 
@@ -150,6 +167,7 @@ final class Update_Post_SEO_Data_Ability_Test extends TestCase {
 	 * @covers ::ai_generate_field_schema
 	 * @covers ::get_schema_article_types
 	 * @covers ::nullable_enum_schema
+	 * @covers ::get_schema_page_type_description
 	 * @covers \Yoast\WP\SEO\Abilities\User_Interface\Abilities\Abstract_Post_SEO_Data_Ability::get_post_seo_data_output_schema
 	 *
 	 * @return void
@@ -157,16 +175,22 @@ final class Update_Post_SEO_Data_Ability_Test extends TestCase {
 	public function test_get_args() {
 		$output_schema = [ 'decorated' => true ];
 
+		$expected_output_schema                          = $this->get_expected_output_schema();
+		$expected_output_schema['properties']['warning'] = [
+			'type'        => 'string',
+			'description' => 'Only present when some of the provided fields could not be saved for this post. Explains why. Meant to be relayed to the user.',
+		];
+
 		$this->ai_generate_upsell
 			->expects( 'add_to_schema' )
 			->once()
-			->with( $this->get_expected_output_schema() )
+			->with( $expected_output_schema )
 			->andReturn( $output_schema );
 
 		$this->assertSame(
 			[
 				'label'               => 'Update Post SEO Data',
-				'description'         => 'Update the SEO data for a single post. Identify the post by post_id or by permalink (URL). Only the fields you provide are changed; a provided empty value clears that field. Only posts the current user is allowed to edit can be updated.',
+				'description'         => 'Update the SEO data for a single post of any post type. Identify the post by post_id or by permalink (URL). Only the fields you provide are changed; a provided empty value clears that field. Only posts the current user is allowed to edit can be updated.',
 				'category'            => 'yoast-seo',
 				'input_schema'        => $this->get_expected_update_input_schema(),
 				'output_schema'       => $output_schema,
@@ -185,6 +209,24 @@ final class Update_Post_SEO_Data_Ability_Test extends TestCase {
 				],
 			],
 			$this->instance->get_args(),
+		);
+	}
+
+	/**
+	 * Tests that the description of the input page type mentions that the page type of products is locked while
+	 * Yoast WooCommerce SEO is active.
+	 *
+	 * @covers ::get_schema_page_type_description
+	 *
+	 * @return void
+	 */
+	public function test_get_args_schema_page_type_description_with_woo_seo() {
+		$this->woo_seo_inactive_conditional->expects( 'is_met' )->once()->andReturnFalse();
+		$this->ai_generate_upsell->expects( 'add_to_schema' )->once()->andReturnArg( 0 );
+
+		$this->assertSame(
+			'The Schema.org page type for the post. Must be one of the supported page types. Use null or an empty string to clear it and fall back to the default. Yoast WooCommerce SEO is active on this site and sets the page type of products to ItemPage, so only ItemPage or an empty value is saved for products.',
+			$this->instance->get_args()['input_schema']['properties']['schema_page_type']['description'],
 		);
 	}
 
@@ -246,7 +288,7 @@ final class Update_Post_SEO_Data_Ability_Test extends TestCase {
 			],
 		);
 
-		$field_map            = new Post_SEO_Field_Map( Mockery::mock( Meta_Surface::class ) );
+		$field_map            = new Post_SEO_Field_Map( Mockery::mock( Meta_Surface::class ), Mockery::mock( Graph_Helper::class ), Mockery::mock( Woo_SEO_Inactive_Conditional::class ), Mockery::mock( Woocommerce_Helper::class ), Mockery::mock( Schema_Configuration::class ) );
 		$indexable            = Mockery::mock( Indexable_Mock::class );
 		$indexable->object_id = 42;
 
@@ -311,7 +353,7 @@ final class Update_Post_SEO_Data_Ability_Test extends TestCase {
 				],
 				'permalink'              => [
 					'type'        => 'string',
-					'description' => 'The permalink (URL) of the post to update.',
+					'description' => 'The full permalink (URL) of the post to update, exactly as the site outputs it, including the protocol (http or https) and any trailing slash. Relative URLs are not supported.',
 				],
 				'seo_title'              => $templated( 'SEO title' ),
 				'meta_description'       => $templated( 'meta description' ),
