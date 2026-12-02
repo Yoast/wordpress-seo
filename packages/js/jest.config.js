@@ -25,10 +25,6 @@ module.exports = {
 		// It defaults to an ESM import in Jest for some reason.
 		// This is a workaround to point it to the CommonJS version.
 		memize: "<rootDir>/../../node_modules/memize/dist/index.cjs",
-		// htmlparser2@10.x (hoisted to root by this PR's yarn.lock changes) has __esModule:true
-		// with no .default export, breaking Babel's default-import interop in yoastseo.
-		// Pin to the v3 CJS copy that yoastseo declares as its own direct dependency.
-		"^htmlparser2$": "<rootDir>/../../packages/yoastseo/node_modules/htmlparser2/lib/index.js",
 	},
 	moduleDirectories: [
 		"<rootDir>/node_modules",
