@@ -4,7 +4,7 @@ We follow [Semantic Versioning](http://semver.org/).
 
 ## Future Release
 ### Other
-* Bumps `@yoast/ui-library` to version `4.7.0` from `4.6.0`. [#23795](https://github.com/Yoast/wordpress-seo/pull/23795)
+* Bumps `@yoast/ui-library` to version `4.8.0` from `4.6.0`. [#23795](https://github.com/Yoast/wordpress-seo/pull/23795) [#23882](https://github.com/Yoast/wordpress-seo/pull/23882)
 
 ## 0.4.0
 ### Other

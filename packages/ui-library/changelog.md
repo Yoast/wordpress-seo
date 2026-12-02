@@ -13,6 +13,7 @@
 ### Non user facing:
 
 * Bumps `@yoast/eslint-config` to version `8.4.0` from `8.3.0`. [#23838](https://github.com/Yoast/wordpress-seo/pull/23838)
+* Upgrades Storybook from 7 to 8. [#23853](https://github.com/Yoast/wordpress-seo/pull/23853)
 
 ## 4.7.0
 
