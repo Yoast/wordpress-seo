@@ -6,7 +6,11 @@ import {
 	collapseProminentWordsOnStem,
 	sortProminentWords,
 	retrieveAbbreviations,
+	getTextFromTree,
 } from "../../../../src/languageProcessing/helpers/prominentWords/determineProminentWords";
+import Paper from "../../../../src/values/Paper";
+import EnglishResearcher from "../../../../src/languageProcessing/languages/en/Researcher";
+import buildTree from "../../../specHelpers/parse/buildTree";
 import baseStemmer from "../../../../src/languageProcessing/helpers/morphology/baseStemmer";
 import getWordsCustomHelper from "../../../../src/languageProcessing/languages/ja/helpers/getWords";
 import JapaneseResearcher from "../../../../src/languageProcessing/languages/ja/Researcher";
@@ -581,5 +585,19 @@ describe( "getRelevantWordsFromPaperAttributes", function() {
 		const words = getProminentWordsFromPaperAttributes( [
 			"これはいいキーフレーズです", "これは同義語1と同義語2です", "これはかなり長いタイトルです！", "これは、私たちが分析していて興味を持っている論文の興味深いメタディスクリプションです。", [ "最初の小見出し", "2番目の小見出し" ].join( " " ) ], [], japaneseStemmer, [ "2", "1", "い", "いい", "いる", "が", "かなり", "これ", "し", "たち", "て", "です", "と", "の", "は", "を", "私" ], getWordsCustomHelper );
 		expect( words ).toEqual( expected );
+	} );
+} );
+
+describe( "getTextFromTree", function() {
+	const paper = new Paper( "<h2>A heading</h2><p>First <strong>sentence</strong> &amp; more. Second sentence.</p>" +
+		"<p><img src=\"data:image/png;base64,iVBORw0KGgo\" alt=\"An image\"></p><pre><code>Some code</code></pre>" );
+	buildTree( paper, new EnglishResearcher( paper ) );
+
+	it( "returns the text of all sentences, without HTML, attributes or filtered elements", function() {
+		expect( getTextFromTree( paper.getTree() ) ).toEqual( "A heading First sentence & more.  Second sentence." );
+	} );
+
+	it( "returns only the text of the nodes that match the condition", function() {
+		expect( getTextFromTree( paper.getTree(), node => node.name === "h2" ) ).toEqual( "A heading" );
 	} );
 } );
