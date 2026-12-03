@@ -106,7 +106,7 @@ const FreeBulkActions = ( { contentType, selectedCount } ) => {
 	return (
 		<>
 			{ selectedCount > 0 && ! isPremium && (
-				<span className="yst-font-medium yst-text-slate-800 sm:yst-hidden yst-block">
+				<span className="yst-font-medium yst-text-slate-800 sm:yst-hidden">
 					{ sprintf(
 						/* translators: %d expands to the number of selected items */
 						_n( "%d item selected", "%d items selected", selectedCount, "wordpress-seo" ),
