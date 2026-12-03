@@ -160,7 +160,7 @@ final class Get_SEO_Data_Optimization_Status_Ability_Test extends TestCase {
 		$this->assertEquals(
 			[
 				'label'               => 'Get SEO Data Optimization Status',
-				'description'         => 'Get whether the SEO data optimization of Yoast SEO is enabled, and whether it is complete. The abilities that get or update the SEO data of posts, terms and authors, and the abilities that get the scores, are only available when the SEO data optimization is enabled, and only find content whose SEO data has been optimized, so while the SEO data optimization has not finished, they can miss content that exists. This status explains why those abilities can be missing or not find content that exists. A user who can manage the SEO settings can start the SEO data optimization from the Tools page of the plugin.',
+				'description'         => 'Get whether the SEO data optimization of Yoast SEO is enabled, and whether it is complete. The abilities that get or update the SEO data of posts, terms and authors, and the abilities that get the scores, are only available when the SEO data optimization is enabled, and only find content whose SEO data has been optimized, so while the SEO data optimization has not finished, they can miss content that exists. This status explains why those abilities can be missing or not find content that exists. Only a user who can manage the options of the site, like an administrator, can start the SEO data optimization, from the Tools page of the plugin.',
 				'category'            => 'yoast-seo',
 				'input_schema'        => [
 					'type'                 => 'object',
@@ -181,7 +181,7 @@ final class Get_SEO_Data_Optimization_Status_Ability_Test extends TestCase {
 						'optimization_url'      => [
 							'type'        => 'string',
 							'format'      => 'uri',
-							'description' => 'The URL of the Tools page of the plugin, where a user who can manage the SEO settings starts the SEO data optimization.',
+							'description' => 'The URL of the Tools page of the plugin, where a user who can manage the options of the site, like an administrator, starts the SEO data optimization.',
 						],
 					],
 				],
