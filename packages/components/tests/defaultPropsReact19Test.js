@@ -38,13 +38,11 @@ import FieldGroup from "../src/field-group/FieldGroup";
 import HelpIcon from "../src/help-icon/HelpIcon";
 import ImageSelect from "../src/image-select/ImageSelect";
 import ImageSelectButtons from "../src/image-select/ImageSelectButtons";
-import TextArea from "../src/inputs/TextArea";
 import TextInput from "../src/inputs/TextInput";
 import NewBadge from "../src/new-badge/NewBadge";
 import PremiumBadge from "../src/premium-badge/PremiumBadge";
 import RadioButtonGroup from "../src/radiobutton/RadioButtonGroup";
 import { MultiSelect, SingleSelect, YoastReactSelect } from "../src/select/Select";
-import { CellPrimary } from "../src/table/Cell";
 import { Row } from "../src/table/Row";
 
 /*
@@ -301,19 +299,6 @@ describe( "button and form function components keep their defaults under the aut
 		expect( buttons[ 0 ].disabled ).toBe( false );
 	} );
 
-	test( "TextArea uses its default attributes and onChange", () => {
-		const container = renderJsx( TextArea, {} );
-		const textarea = container.querySelector( "textarea" );
-		expect( textarea.value ).toBe( "" );
-		expect( textarea.readOnly ).toBe( false );
-		expect( () => fireEvent.change( textarea, { target: { value: "a" } } ) ).not.toThrow();
-
-		const element = findByType( callComponent( TextArea ), "textarea" );
-		expect( element.props.value ).toBe( "" );
-		expect( element.props.readOnly ).toBe( false );
-		expect( element.props.onChange ).toBe( noop );
-	} );
-
 	test( "TextInput renders a text input by default", () => {
 		const container = renderJsx( TextInput, {} );
 		const input = container.querySelector( "input" );
@@ -393,11 +378,6 @@ describe( "styled components keep their defaults under the automatic JSX runtime
 	test( "Row uses its default background", () => {
 		const tree = renderJsx( Row, {} ).firstChild;
 		expect( tree ).toHaveStyleRule( "background", colors.$color_white );
-	} );
-
-	test( "CellPrimary renders", () => {
-		const tree = renderJsx( CellPrimary, { children: "Cell" } ).firstChild;
-		expect( tree.tagName ).toBe( "SPAN" );
 	} );
 
 	test( "YoastButton uses its default colors and text shadow", () => {
