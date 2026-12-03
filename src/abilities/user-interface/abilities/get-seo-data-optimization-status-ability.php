@@ -73,12 +73,15 @@ class Get_SEO_Data_Optimization_Status_Ability implements Ability_Interface {
 	}
 
 	/**
-	 * Returns the SEO data optimization status.
+	 * Returns the SEO data optimization status, with the URL of the page where the SEO data optimization is started.
 	 *
-	 * @return array<string, bool> The SEO data optimization status.
+	 * @return array<string, bool|string> The SEO data optimization status.
 	 */
 	public function execute(): array {
-		return $this->collector->get();
+		$status                     = $this->collector->get();
+		$status['optimization_url'] = \admin_url( 'admin.php?page=wpseo_tools' );
+
+		return $status;
 	}
 
 	// phpcs:disable SlevomatCodingStandard.TypeHints.DisallowMixedTypeHint.DisallowedMixedTypeHint -- The JSON schema arrays are heterogeneous by nature.
@@ -115,6 +118,11 @@ class Get_SEO_Data_Optimization_Status_Ability implements Ability_Interface {
 					'optimization_complete' => [
 						'type'        => 'boolean',
 						'description' => \__( 'Whether the SEO data optimization is complete for the data that the SEO data and score abilities read. Always false when the SEO data optimization is disabled.', 'wordpress-seo' ),
+					],
+					'optimization_url'      => [
+						'type'        => 'string',
+						'format'      => 'uri',
+						'description' => \__( 'The URL of the Tools page of the plugin, where a user who can manage the SEO settings starts the SEO data optimization.', 'wordpress-seo' ),
 					],
 				],
 			],
