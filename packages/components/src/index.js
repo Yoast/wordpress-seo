@@ -20,10 +20,6 @@ export * from "./new-badge";
 export * from "./premium-badge";
 export * from "./beta-badge";
 
-
-// Referenced index.js explicitly due to case-sensitive path conflicts.
-export * from "./toggle/index.js";
-
 export {
 	StyledSection,
 	StyledSectionBase,
