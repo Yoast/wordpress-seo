@@ -39,6 +39,7 @@ const StyledTitleContainerWithBadge = styled.div`
 /**
  * The StyledTitleContainer component, consisting of a StyledTitle and a StyledSubTitle.
  *
+ * @deprecated Will no longer be exported in a future release.
  * @param {Object} props The component's props.
  * @param {string} props.title The title text.
  * @param {string} [props.titleScreenReaderText=""] Optional additional text for screen readers.

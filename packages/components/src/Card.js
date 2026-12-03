@@ -61,6 +61,8 @@ const OutboundHeaderLink = makeOutboundLink( HeaderLink );
 
 /**
  * Card component.
+ *
+ * @deprecated Will no longer be exported in a future release.
  */
 class Card extends React.Component {
 	/**

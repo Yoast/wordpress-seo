@@ -6,6 +6,7 @@ import { noop } from "lodash";
 /**
  * The ImageSelectButtons component.
  *
+ * @deprecated Will no longer be exported in a future release.
  * @param {Object} props The props object.
  * @param {boolean} [props.imageSelected=false] Whether an image is selected.
  * @param {Function} [props.onClick=noop] The function to call when the select or replace image button is clicked.

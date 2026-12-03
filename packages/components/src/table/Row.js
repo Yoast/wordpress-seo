@@ -13,7 +13,7 @@ const rowDefaults = {
 };
 
 // The Rows are flex containers.
-export const Row = styled.li.attrs( withDefaults( rowDefaults ) )`
+const Row = styled.li.attrs( withDefaults( rowDefaults ) )`
 	background: ${ props => props.background };
 	display: flex;
 	min-height: ${ props => props.rowHeight };
@@ -56,3 +56,8 @@ export const RowResponsiveWrap = styled( Row )`
 		}
 	}
 `;
+
+/**
+ * @deprecated Will be removed in a future release.
+ */
+export { Row };

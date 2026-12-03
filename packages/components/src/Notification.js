@@ -75,6 +75,7 @@ const StyledIcon = styled( SvgIcon )`
 /**
  * Returns a Notification wrapped in a styled Paper.
  *
+ * @deprecated Will be removed in a future release.
  * @param {Object} props Component props.
  * @param {string} [props.imageSrc] The source of the notification image.
  * @param {string} [props.imageWidth] The width of the notification image.

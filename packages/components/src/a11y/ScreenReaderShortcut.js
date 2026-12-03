@@ -7,6 +7,7 @@ import Styles from "./Styles";
  * shown when focused. It can be used to enable keyboard-only and screen reader
  * users to navigate quickly to the main content.
  *
+ * @deprecated Will be removed in a future release.
  * @constructor
  */
 class ScreenReaderShortcut extends React.Component {

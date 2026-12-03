@@ -28,6 +28,7 @@ const IconButtonBase = styled.button`
 /**
  * Returns the IconCTAEditButton component.
  *
+ * @deprecated Will be removed in a future release.
  * @deprecated Use the Button component from @yoast/ui-library instead.
  *
  * @param {Object} props Component props.

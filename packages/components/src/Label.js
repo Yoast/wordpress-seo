@@ -19,6 +19,7 @@ const DEFAULT_OPTIONAL_ATTRIBUTES = {};
 /**
  * Represents the label HTML tag.
  *
+ * @deprecated Will be removed in a future release.
  * @param {Object} props The properties to use.
  * @param {string} props.for The id of the element the label belongs to.
  * @param {Object} [props.optionalAttributes] Additional attributes to add to the label element.

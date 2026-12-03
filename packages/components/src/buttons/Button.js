@@ -25,6 +25,7 @@ const ieMinHeight = settings.minHeight - ( settings.verticalPadding * 2 ) - ( se
  * so each button keeps its own defaults on the React 19 automatic runtime, which ignores
  * `defaultProps`.
  *
+ * @deprecated Will no longer be exported in a future release.
  * @param {ReactElement} component   The original component.
  * @param {Object}       [defaults]  Default prop values to apply via `.attrs`.
  *
@@ -93,6 +94,7 @@ export function addFocusStyle( component ) {
 /**
  * Returns a component with applied hover styles.
  *
+ * @deprecated Will no longer be exported in a future release.
  * @param {ReactElement} component The original component.
  *
  * @returns {ReactElement} Component with applied hover styles.
@@ -110,6 +112,7 @@ export function addHoverStyle( component ) {
 /**
  * Returns a component with applied active styles.
  *
+ * @deprecated Will no longer be exported in a future release.
  * @param {ReactElement} component The original component.
  *
  * @returns {ReactElement} Component with applied active styles.
@@ -128,6 +131,7 @@ export function addActiveStyle( component ) {
 /**
  * Returns a component with all button selector styles applied.
  *
+ * @deprecated Will no longer be exported in a future release.
  * @param {ReactElement} component The original component.
  *
  * @returns {ReactElement} Component with applied styles.

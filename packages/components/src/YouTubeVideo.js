@@ -23,6 +23,7 @@ const YoutubeVideoContainer = styled.div`
 /**
  * Creates a YouTubeVideo component.
  *
+ * @deprecated Will be removed in a future release.
  * @param {Object} props The props to use for the component.
  * @param {number} [props.width=560] The width of the iframe.
  * @param {number} [props.height=315] The height of the iframe.

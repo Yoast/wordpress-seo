@@ -3,6 +3,7 @@ import React from "react";
 /**
  * The Yoast logo.
  *
+ * @deprecated Will be removed in a future release.
  * @param {object} props The props object.
  *
  * @returns {ReactElement} The svg icon.

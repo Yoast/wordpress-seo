@@ -118,6 +118,9 @@ BaseYoastModal.defaultProps = {
 	isOpen: false,
 };
 
+/**
+ * @deprecated Will be removed in a future release.
+ */
 const Modal = styled( BaseYoastModal )`
 	&.yoast-modal__overlay {
 		position: fixed;

@@ -3,6 +3,7 @@ import React from "react";
 /**
  * Creates a Heading component.
  *
+ * @deprecated Will no longer be exported in a future release.
  * @param {Object} props The props to use.
  * @param {number} [props.level=1] The heading level.
  * @param {string} [props.className] The class name of the heading.

@@ -6,6 +6,8 @@ import "./help-icon.css";
 
 /**
  * Props for the HelpIcon.
+ *
+ * @deprecated Will no longer be exported in a future release.
  */
 export const helpIconProps = {
 	linkTo: PropTypes.string,
@@ -14,6 +16,8 @@ export const helpIconProps = {
 
 /**
  * Default props for the HelpIcon.
+ *
+ * @deprecated Will no longer be exported in a future release.
  */
 export const helpIconDefaultProps = {
 	linkTo: "",
