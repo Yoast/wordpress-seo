@@ -1557,6 +1557,80 @@ describe( "AnalysisWebWorker", () => {
 			expect( worker.refreshAssessment ).toHaveBeenCalledTimes( 1 );
 			expect( worker.refreshAssessment ).toHaveBeenCalledWith( assessmentName, pluginName );
 		} );
+
+		test( "throws an error when customAnalysisTypes is not an array of strings", () => {
+			const errorMessage = "Failed to register assessment for plugin " + pluginName +
+				". Expected parameter `customAnalysisTypes` to be an array of strings.";
+			expect( () => worker.registerAssessment( assessmentName, assessment, pluginName, "seo", "productPage" ) ).toThrow( errorMessage );
+			expect( () => worker.registerAssessment( assessmentName, assessment, pluginName, "seo", [ 1 ] ) ).toThrow( errorMessage );
+		} );
+
+		test( "adds the assessment for every analysis type when customAnalysisTypes is omitted", () => {
+			scope.onmessage( createMessage( "initialize", { customAnalysisType: "storeBlog" } ) );
+			worker.registerAssessment( assessmentName, assessment, pluginName );
+			expect( worker._seoAssessor.getAssessment( assessmentName ) ).toBe( assessment );
+
+			scope.onmessage( createMessage( "initialize", { customAnalysisType: "" } ) );
+			expect( worker._seoAssessor.getAssessment( assessmentName ) ).toBe( assessment );
+		} );
+
+		test( "adds the assessment only for the given analysis types", () => {
+			scope.onmessage( createMessage( "initialize", { customAnalysisType: "storeBlog" } ) );
+			worker.registerAssessment( assessmentName, assessment, pluginName, "seo", [ "productPage" ] );
+			expect( worker._seoAssessor.getAssessment( assessmentName ) ).toBeUndefined();
+
+			scope.onmessage( createMessage( "initialize", { customAnalysisType: "productPage" } ) );
+			expect( worker._seoAssessor.getAssessment( assessmentName ) ).toBe( assessment );
+
+			scope.onmessage( createMessage( "initialize", { customAnalysisType: "storePostsAndPages" } ) );
+			expect( worker._seoAssessor.getAssessment( assessmentName ) ).toBeUndefined();
+		} );
+
+		test( "accepts the default analysis type as a customAnalysisTypes value", () => {
+			scope.onmessage( createMessage( "initialize" ) );
+			worker.registerAssessment( assessmentName, assessment, pluginName, "seo", [ "" ] );
+			expect( worker._seoAssessor.getAssessment( assessmentName ) ).toBe( assessment );
+
+			scope.onmessage( createMessage( "initialize", { customAnalysisType: "productPage" } ) );
+			expect( worker._seoAssessor.getAssessment( assessmentName ) ).toBeUndefined();
+		} );
+
+		test( "filters registered assessments by analysis type when the assessors are created after registering", () => {
+			worker.registerAssessment( "seo", createAssessment( "seo" ), pluginName, "seo", [ "productPage" ] );
+			worker.registerAssessment( "readability", createAssessment( "readability" ), pluginName, "readability", [ "productPage" ] );
+			worker.registerAssessment( "cornerstone", createAssessment( "cornerstone" ), pluginName, "cornerstoneReadability", [ "productPage" ] );
+			worker.registerAssessment( "related", createAssessment( "related" ), pluginName, "relatedKeyphrase", [ "productPage" ] );
+
+			scope.onmessage( createMessage( "initialize", { customAnalysisType: "storeBlog" } ) );
+			expect( worker._seoAssessor.getAssessment( "seo" ) ).toBeUndefined();
+			expect( worker._contentAssessor.getAssessment( "readability" ) ).toBeUndefined();
+			expect( worker._relatedKeywordAssessor.getAssessment( "related" ) ).toBeUndefined();
+
+			scope.onmessage( createMessage( "initialize", { customAnalysisType: "productPage" } ) );
+			expect( worker._seoAssessor.getAssessment( "seo" ) ).toBeDefined();
+			expect( worker._contentAssessor.getAssessment( "readability" ) ).toBeDefined();
+			expect( worker._relatedKeywordAssessor.getAssessment( "related" ) ).toBeDefined();
+
+			scope.onmessage( createMessage( "initialize", { customAnalysisType: "storeBlog", useCornerstone: true } ) );
+			expect( worker._contentAssessor.getAssessment( "cornerstone" ) ).toBeUndefined();
+
+			scope.onmessage( createMessage( "initialize", { customAnalysisType: "productPage" } ) );
+			expect( worker._contentAssessor.getAssessment( "cornerstone" ) ).toBeDefined();
+		} );
+
+		test( "keeps every registered assessment without an identifier when the assessor is created after registering", () => {
+			const first = createAssessment( "first" );
+			const second = createAssessment( "second" );
+			delete first.identifier;
+			delete second.identifier;
+
+			worker.registerAssessment( "first", first, pluginName );
+			worker.registerAssessment( "second", second, pluginName );
+			scope.onmessage( createMessage( "initialize" ) );
+
+			expect( worker._seoAssessor.getAssessment( pluginName + "-first" ) ).toBe( first );
+			expect( worker._seoAssessor.getAssessment( pluginName + "-second" ) ).toBe( second );
+		} );
 	} );
 
 	describe( "registerResearch", () => {
