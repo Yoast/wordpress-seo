@@ -29,6 +29,6 @@ const IconButtonBase = styled.button`
 `;
 
 /**
- * @deprecated Will no longer be exported in a future release.
+ * @deprecated Only for internal use in this package. Do not use in new code.
  */
 export default IconButtonBase;

@@ -58,6 +58,6 @@ export const RowResponsiveWrap = styled( Row )`
 `;
 
 /**
- * @deprecated Will be removed in a future release.
+ * @deprecated Unused. Do not use in new code.
  */
 export { Row };

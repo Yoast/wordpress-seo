@@ -119,7 +119,7 @@ BaseYoastModal.defaultProps = {
 };
 
 /**
- * @deprecated Will be removed in a future release.
+ * @deprecated Unused. Do not use in new code.
  */
 const Modal = styled( BaseYoastModal )`
 	&.yoast-modal__overlay {

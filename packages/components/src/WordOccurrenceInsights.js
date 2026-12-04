@@ -55,7 +55,7 @@ const getExplanation = keywords => {
 };
 
 /**
- * @deprecated Will be removed in a future release.
+ * @deprecated Unused. Do not use in new code.
  * @summary WordList component.
  *
  * @param {Object} props Component props.

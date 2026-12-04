@@ -32,7 +32,7 @@ const BannerTriangle = styled.span`
 
 /**
  * The banner component.
- * @deprecated Will no longer be exported in a future release.
+ * @deprecated Only for internal use in this package. Do not use in new code.
  * @param {Object} props The props.
  * @param {string} [props.backgroundColor] The background color of the banner.
  * @param {string} [props.textColor] The text color of the banner.
