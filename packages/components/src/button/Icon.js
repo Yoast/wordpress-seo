@@ -9,6 +9,7 @@ const closeIcon = <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 352 512" 
 /**
  * An Close button.
  *
+ * @deprecated Unused. Do not use in new code.
  * @param {Object} props The props object.
  * @param {Function} props.onClick The function to call when the button is clicked.
  *

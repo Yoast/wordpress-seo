@@ -12,10 +12,16 @@ const Content = styled.div`
 	margin-bottom: 16px;
 `;
 
+/**
+ * @deprecated Only for internal use in this package. Do not use in new code.
+ */
 export const StyledContainer = styled.div`
 	background-color: ${ colors.$color_white };
 `;
 
+/**
+ * @deprecated Only for internal use in this package. Do not use in new code.
+ */
 export const StyledContainerTopLevel = styled( StyledContainer )`
 	border-top: var(--yoast-border-default);
 `;
@@ -55,6 +61,7 @@ export const StyledIconsButton = styled( IconsButton )`
 /**
  * Wraps a component in a heading element with a defined heading level.
  *
+ * @deprecated Only for internal use in this package. Do not use in new code.
  * @param {ReactElement} Component        The component to wrap.
  * @param {Object}       props            The heading props.
  * @param {number}       props.level      The heading level.
@@ -92,6 +99,7 @@ const StyledHeading = wrapInHeading( StyledIconsButton, { level: 2, fontSize: "1
 /**
  * Base collapsible panel. Optionally has a heading around the button.
  *
+ * @deprecated Only for internal use in this package. Do not use in new code.
  * @param {Object} props The properties for the component.
  * @param {import("react").ReactNode} [props.children=null] The content of the Collapsible.
  * @param {string} [props.className=null] The name of the collapsible CSS class.

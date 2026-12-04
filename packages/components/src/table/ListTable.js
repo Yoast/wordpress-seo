@@ -42,6 +42,8 @@ export function makeFullWidth( component ) {
 
 /**
  * Creates a list table component.
+ *
+ * @deprecated Unused. Do not use in new code.
  */
 class ListTable extends React.Component {
 	/**
@@ -84,6 +86,8 @@ class ListTable extends React.Component {
 
 /**
  * A zebrafied variant of the ListTable component.
+ *
+ * @deprecated Unused. Do not use in new code.
  */
 class ZebrafiedListTable extends ListTable {
 	/**

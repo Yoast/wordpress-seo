@@ -7,6 +7,8 @@ import Textarea from "./Textarea";
 
 /**
  * Represents the Textfield composite component.
+ *
+ * @deprecated Unused. Do not use in new code.
  */
 class Textfield extends React.Component {
 	/**

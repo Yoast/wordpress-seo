@@ -4,6 +4,7 @@ import PropTypes from "prop-types";
 /**
  * Represents the textarea HTML element.
  *
+ * @deprecated Unused. Do not use in new code.
  * @param {Object} props The properties to use.
  * @returns {JSX} A representation of the textarea HTML element based on the passed props.
  * @constructor

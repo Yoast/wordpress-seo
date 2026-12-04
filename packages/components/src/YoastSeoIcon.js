@@ -3,6 +3,7 @@ import React from "react";
 /**
  * The Yoast SEO traffic light icon.
  *
+ * @deprecated Unused. Do not use in new code.
  * @param {object} props The props object.
  *
  * @returns {ReactElement} The svg icon.

@@ -12,6 +12,12 @@ We follow [Semantic Versioning](http://semver.org/).
 * Refactors the logic used by `ImageSelect` to determine which styling to apply. [#21962](https://github.com/Yoast/wordpress-seo/pull/21962)
 
 ### Other
+* Deprecates the unused `CloseButton`, `IFrame`, `Label`, `ListTable`, `Logo`, `Modal`, `Notification`, `Row`, `ScreenReaderShortcut`, `Textarea`, `Textfield`, `WordOccurrenceInsights`, `YoastSeoIcon`, `YouTubeVideo` and `ZebrafiedListTable` exports.
+* Deprecates the `addActiveStyle`, `addBaseStyle`, `addButtonStyles`, `addHoverStyle`, `Card`, `CardBanner`, `CollapsibleStateless`, `Heading`, `helpIconDefaultProps`, `helpIconProps`, `IconButtonBase`, `ImageSelectButtons`, `Section`, `SectionTitle`, `StyledContainer`, `StyledContainerTopLevel` and `wrapInHeading` exports, which remain in use internally.
+* Removes the `KeywordSuggestions` export, deprecated since 2019.
+* Removes the unused `CheckboxGroup`, `inputs/TextArea`, `table/Cell` and `toggle/Toggle` files, which were only reachable through direct imports from `build/`.
+* Removes the unused `modal.css` stylesheet.
+* Removes the unused `toggle.css` and textarea styles, which also drops them from the `monorepo` stylesheet in Yoast SEO.
 * Adds a way to change the link in the `WordOccurenceInsights` component.
 * Removes the Tabs component. [#22492](https://github.com/Yoast/wordpress-seo/pull/22492)
 * Replaces the unmaintained `interpolate-components` package with the `createInterpolateElement` from `@wordpress/element`. [#22486](https://github.com/Yoast/wordpress-seo/pull/22486)
@@ -19,6 +25,7 @@ We follow [Semantic Versioning](http://semver.org/).
 * Upgrades WP packages to minimum supported WP version 6.7. [#22466](https://github.com/Yoast/wordpress-seo/pull/22466)
 
 ### Non user facing
+* Removes the static HTML demo pages.
 * Now published as a transpiled package.
 * Now uses the latest version of `@yoast/eslint-config` instead of the deprecated `eslint-config-yoast`.
 * Uses a flat config for ESLint.
