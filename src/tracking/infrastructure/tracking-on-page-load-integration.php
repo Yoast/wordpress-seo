@@ -72,6 +72,22 @@ class Tracking_On_Page_Load_Integration implements Integration_Interface {
 	 */
 	public function register_hooks(): void {
 		\add_action( 'admin_init', [ $this, 'store_version_on_page_load' ] );
+		\add_filter( 'removable_query_args', [ $this, 'add_removable_query_args' ] );
+	}
+
+	/**
+	 * Strips the tracking args from the admin URL, so a refresh doesn't re-run the tracking and bookmarks don't keep the nonce.
+	 *
+	 * @param array<string> $query_args The query args WordPress removes from the admin URL after load.
+	 *
+	 * @return array<string> The filtered query args.
+	 */
+	public function add_removable_query_args( $query_args ): array {
+		$query_args   = (array) $query_args;
+		$query_args[] = 'wpseo_tracked_action';
+		$query_args[] = 'wpseo_tracking_nonce';
+
+		return $query_args;
 	}
 
 	/**
