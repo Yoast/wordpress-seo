@@ -19,7 +19,7 @@
   "sideEffects": false,
   "scripts": {
     "build": "yarn clean:build && yarn build:js && yarn build:css",
-    "build:js": "babel src --out-dir build --ignore \"src/**/*.stories.js\",\"src/**/stories.js\",\"src/**/docs/**/*.js\"",
+    "build:js": "babel src --out-dir build --ignore \"src/**/*.stories.js\",\"src/**/stories.js\",\"src/**/docs/**/*.js\",\"src/components/content-tabs/demo-components.js\",\"src/components/content-tabs/constants.js\"",
     "build:css": "node ./scripts/build-css.js",
     "clean:build": "rm -rf build",
     "watch": "yarn clean:build && ( yarn watch:js & yarn watch:css )",

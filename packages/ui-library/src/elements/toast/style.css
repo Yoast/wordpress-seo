@@ -16,9 +16,5 @@
 			yst-z-20
 			yst-pointer-events-auto;
 		}
-
-		.yst-toast--large {
-			@apply yst-w-96;
-		}
 	}
 }

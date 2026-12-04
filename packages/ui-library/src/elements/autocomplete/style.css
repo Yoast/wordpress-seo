@@ -4,21 +4,6 @@
 			@apply yst-relative;
 		}
 
-		.yst-autocomplete--error {
-			.yst-autocomplete__button {
-				@apply
-				yst-border-red-300
-
-				focus:yst-outline-none
-				focus:yst-ring-red-500
-				focus:yst-border-red-500;
-			}
-
-			.yst-autocomplete__input {
-				@apply yst-placeholder-red-300;
-			}
-		}
-
 		.yst-autocomplete--disabled {
 
 			@apply
