@@ -86,6 +86,7 @@ describe( "serialize", () => {
 			date: "8 September 2021",
 			customData: { hasGlobalIdentifier: true, hasVariants: true },
 			textTitle: "The title of the text",
+			renderedContent: "<p>Rendered output</p>",
 		} );
 
 		expect( serialize( thing ) ).toEqual( {
@@ -108,6 +109,7 @@ describe( "serialize", () => {
 			wpBlocks: [],
 			isFrontPage: false,
 			shortcodes: [],
+			renderedContent: "<p>Rendered output</p>",
 		} );
 	} );
 

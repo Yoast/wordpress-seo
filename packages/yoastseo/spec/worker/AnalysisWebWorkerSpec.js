@@ -1991,6 +1991,29 @@ describe( "AnalysisWebWorker", () => {
 			expect( setTreeSpy ).toHaveBeenCalledWith( cachedTree );
 		} );
 
+		test( "refreshes the SEO results without rebuilding the tree or rerunning readability when only the rendered content changes", async() => {
+			worker.createSEOAssessor();
+			worker.createContentAssessor();
+
+			const cachedTree = { __sentinel: true };
+			const cachedPaper = new Paper( "<!-- wp:custom/dynamic /-->", { renderedContent: "<p>First output</p>" } );
+			cachedPaper.setTree( cachedTree );
+			worker._paper = cachedPaper;
+			worker._researcher.setPaper( cachedPaper );
+
+			const newPaper = new Paper( "<!-- wp:custom/dynamic /-->", { renderedContent: "<p>Second output</p>" } );
+			const setTreeSpy = jest.spyOn( newPaper, "setTree" );
+
+			await worker.analyze( 0, { paper: newPaper } );
+
+			expect( setTreeSpy ).toHaveBeenCalledTimes( 1 );
+			expect( setTreeSpy ).toHaveBeenCalledWith( cachedTree );
+
+			const assessedAssessors = worker.assess.mock.calls.map( call => call[ 1 ] );
+			expect( assessedAssessors ).toContain( worker._seoAssessor );
+			expect( assessedAssessors ).not.toContain( worker._contentAssessor );
+		} );
+
 		test( "rebuilds the tree when the text differs from the cached paper", async() => {
 			const cachedTree = { __sentinel: true };
 			const cachedPaper = new Paper( "<p>Old body.</p>" );
