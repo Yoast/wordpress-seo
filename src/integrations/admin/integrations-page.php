@@ -140,6 +140,27 @@ class Integrations_Page implements Integration_Interface {
 	public function register_hooks() {
 		\add_filter( 'wpseo_submenu_pages', [ $this, 'add_submenu_page' ], 10 );
 		\add_action( 'admin_enqueue_scripts', [ $this, 'enqueue_assets' ], 11 );
+		\add_filter( 'removable_query_args', [ $this, 'add_removable_query_args' ] );
+	}
+
+	/**
+	 * Strips the one-time MyYoast auto-connect trigger from the URL, so a refresh or back navigation doesn't re-trigger it.
+	 *
+	 * The generic `_wpnonce` is only stripped together with the trigger it belongs to, to leave other admin URLs alone.
+	 *
+	 * @param array<string> $query_args The query args WordPress removes from the admin URL after load.
+	 *
+	 * @return array<string> The filtered query args.
+	 */
+	public function add_removable_query_args( $query_args ): array {
+		$query_args = (array) $query_args;
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Reason: Only checks presence, the nonce is verified where the trigger is processed.
+		if ( isset( $_GET['start-myyoast-connection'] ) ) {
+			$query_args[] = 'start-myyoast-connection';
+			$query_args[] = '_wpnonce';
+		}
+
+		return $query_args;
 	}
 
 	/**
