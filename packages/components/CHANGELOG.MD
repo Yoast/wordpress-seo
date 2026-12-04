@@ -12,7 +12,7 @@ We follow [Semantic Versioning](http://semver.org/).
 * Refactors the logic used by `ImageSelect` to determine which styling to apply. [#21962](https://github.com/Yoast/wordpress-seo/pull/21962)
 
 ### Other
-* Deprecates the unused `CloseButton`, `IconCTAEditButton`, `IFrame`, `Label`, `ListTable`, `Logo`, `Modal`, `Notification`, `Row`, `ScreenReaderShortcut`, `Textarea`, `Textfield`, `WordOccurrenceInsights`, `YoastSeoIcon`, `YouTubeVideo` and `ZebrafiedListTable` exports.
+* Deprecates the unused `CloseButton`, `IFrame`, `Label`, `ListTable`, `Logo`, `Modal`, `Notification`, `Row`, `ScreenReaderShortcut`, `Textarea`, `Textfield`, `WordOccurrenceInsights`, `YoastSeoIcon`, `YouTubeVideo` and `ZebrafiedListTable` exports.
 * Deprecates the `addActiveStyle`, `addBaseStyle`, `addButtonStyles`, `addHoverStyle`, `Card`, `CardBanner`, `CollapsibleStateless`, `Heading`, `helpIconDefaultProps`, `helpIconProps`, `IconButtonBase`, `ImageSelectButtons`, `Section`, `SectionTitle`, `StyledContainer`, `StyledContainerTopLevel` and `wrapInHeading` exports, which remain in use internally.
 * Removes the `KeywordSuggestions` export, deprecated since 2019.
 * Removes the unused `CheckboxGroup`, `inputs/TextArea`, `table/Cell` and `toggle/Toggle` files, which were only reachable through direct imports from `build/`.
