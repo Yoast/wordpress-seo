@@ -45,6 +45,32 @@ final class Canonical_Test extends TestCase {
 	}
 
 	/**
+	 * Tests the situation where the source is null, which should not be treated as a multiple terms query.
+	 *
+	 * @covers ::generate_canonical
+	 * @covers ::is_multiple_terms_query
+	 *
+	 * @return void
+	 */
+	public function test_with_null_source() {
+		$this->instance->source = null;
+
+		$wp_query            = Mockery::mock( WP_Query::class );
+		$wp_query->tax_query = (object) [
+			'queried_terms' => [],
+		];
+
+		$this->wp_query_wrapper
+			->expects( 'get_query' )
+			->once()
+			->andReturn( $wp_query );
+
+		$this->indexable->canonical = 'https://example.com/term-archive';
+
+		$this->assertEquals( 'https://example.com/term-archive', $this->instance->generate_canonical() );
+	}
+
+	/**
 	 * Tests the situation where the canonical is set.
 	 *
 	 * @covers ::generate_canonical
