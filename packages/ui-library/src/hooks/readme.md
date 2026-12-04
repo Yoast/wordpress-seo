@@ -44,7 +44,7 @@ const Component = () => {
 ## useKeydown
 **Deprecated:** unused. Do not use in new code.
 
-The `useKeydown` hook adds and removes a listener to the document' `keydown` event.
+The `useKeydown` hook adds and removes a listener to the document's `keydown` event.
 The hook accepts a callback function that is called when the event is triggered.
 The callback function receives the KeyboardEvent as an argument.
 
@@ -54,7 +54,7 @@ The callback function receives the KeyboardEvent as an argument.
 
 ### Usage/Examples
 ~~~javascript
-import { useKeydown } from from "@yoast/ui-library";
+import { useKeydown } from "@yoast/ui-library";
 
 const Component = () => {
   useKeydown( ( event ) => {

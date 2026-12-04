@@ -1,5 +1,5 @@
 import React from "react";
-import Table from "../../elements/table";
+import Table from "../../../elements/table";
 import { CONTENT_TYPE_BY_PRODUCT_ID, PRODUCT_SPECS, PRODUCT_VARIANTS } from "./constants";
 
 /**

@@ -1,7 +1,7 @@
 import React, { useCallback, useState } from "react";
 import ContentTabs from ".";
-import { PRODUCTS } from "./constants";
-import { ProductDetail, ProductMeta, ProductTabButton, getContent, getProductTabId } from "./demo-components";
+import { PRODUCTS } from "./docs/constants";
+import { ProductDetail, ProductMeta, ProductTabButton, getContent, getProductTabId } from "./docs/demo-components";
 import { accordion, component, factory, withMultiple } from "./docs";
 
 export const Factory = {
