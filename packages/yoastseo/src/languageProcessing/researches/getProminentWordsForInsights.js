@@ -3,19 +3,30 @@ import {
 	collapseProminentWordsOnStem,
 	filterProminentWords,
 	getProminentWords,
+	getTextFromTree,
 	retrieveAbbreviations,
 	sortProminentWords,
 } from "../helpers/prominentWords/determineProminentWords.js";
 import removeURLs from "../helpers/sanitize/removeURLs.js";
 import removeEmailAddresses from "../helpers/sanitize/removeEmailAddresses.js";
+import { ensureTree } from "../../parse/ensureTree.js";
+
+/**
+ * @typedef {import("../../values/").Paper} Paper
+ * @typedef {import("../AbstractResearcher").default} Researcher
+ * @typedef {import("../values/ProminentWord").default} ProminentWord
+ */
 
 /**
  * Retrieves the prominent words from the given paper.
  *
- * @param {Paper} paper             The paper to determine the prominent words of.
- * @param {Researcher} researcher   The researcher to use for analysis.
+ * The words come from the text in the paper's HTML tree. If the paper has no tree yet, one is built and set on the paper.
+ * Languages with a custom helper to get words (Japanese) still use the raw paper text.
  *
- * @returns {WordCombination[]} Prominent words for this paper, filtered and sorted.
+ * @param {Paper}      paper      The paper to determine the prominent words of.
+ * @param {Researcher} researcher The researcher to use for analysis.
+ *
+ * @returns {ProminentWord[]} The 20 most prominent words for this paper, filtered and sorted.
  */
 function getProminentWordsForInsights( paper, researcher ) {
 	const functionWords = researcher.getConfig( "functionWords" );
@@ -25,7 +36,13 @@ function getProminentWordsForInsights( paper, researcher ) {
 	// An optional custom helper to get words from the text.
 	const getWordsCustomHelper = researcher.getHelper( "getWordsCustomHelper" );
 
-	let text = paper.getText();
+	let text;
+	if ( getWordsCustomHelper ) {
+		text = paper.getText();
+	} else {
+		ensureTree( paper, researcher );
+		text = getTextFromTree( paper.getTree() );
+	}
 	// We don't want to include URLs or email addresses in prominent words.
 	text = removeURLs( text );
 	text = removeEmailAddresses( text );

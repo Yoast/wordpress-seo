@@ -5,6 +5,7 @@ import Researcher from "../../../src/languageProcessing/languages/en/Researcher"
 import CatalanResearcher from "../../../src/languageProcessing/languages/ca/Researcher";
 import ProminentWord from "../../../src/languageProcessing/values/ProminentWord";
 import getMorphologyData from "../../specHelpers/getMorphologyData";
+import buildTree from "../../specHelpers/parse/buildTree";
 
 const morphologyData = getMorphologyData( "en" );
 const morphologyDataJA = getMorphologyData( "ja" );
@@ -212,5 +213,71 @@ describe( "test for filtering out URLs and email addresses", function() {
 			new ProminentWord( "example.com", "example.com", 180 ),
 			new ProminentWord( "cats", "cat", 50 ),
 		] );
+	} );
+} );
+
+describe( "test for getting the text from the HTML tree", function() {
+	it( "does not include text from an image's attributes, such as a base64 src", function() {
+		const image = "<img alt=\"A dog\" src=\"data:image/png;base64," + "iVBORw0KGgo".repeat( 10000 ) + "\">";
+		const paper = new Paper( "<p>" + "cats ".repeat( 50 ) + "</p><p>" + image + "</p>" );
+
+		const researcher = new Researcher( paper );
+		researcher.addResearchData( "morphology", morphologyData );
+
+		const start = Date.now();
+		const words = getProminentWordsForInsights( paper, researcher );
+		expect( Date.now() - start ).toBeLessThan( 1000 );
+		expect( words ).toEqual( [
+			new ProminentWord( "cats", "cat", 50 ),
+		] );
+	} );
+
+	it( "does not include text from elements that are filtered out of the tree", function() {
+		const paper = new Paper( "<p>" + "cats ".repeat( 50 ) + "</p><pre><code>" + "dogs ".repeat( 50 ) + "</code></pre>" +
+			"<blockquote><p>" + "birds ".repeat( 50 ) + "</p></blockquote>" );
+
+		const researcher = new Researcher( paper );
+		researcher.addResearchData( "morphology", morphologyData );
+
+		const words = getProminentWordsForInsights( paper, researcher );
+		expect( words ).toEqual( [
+			new ProminentWord( "cats", "cat", 50 ),
+		] );
+	} );
+
+	it( "builds the tree when the paper does not have one yet", function() {
+		const paper = new Paper( "<p>" + "cats ".repeat( 50 ) + "</p>" );
+
+		const researcher = new Researcher( paper );
+		researcher.addResearchData( "morphology", morphologyData );
+
+		expect( paper.getTree() ).toBeNull();
+		const words = getProminentWordsForInsights( paper, researcher );
+		expect( paper.getTree() ).not.toBeNull();
+		expect( words ).toEqual( [
+			new ProminentWord( "cats", "cat", 50 ),
+		] );
+	} );
+
+	it( "reuses the tree when the paper already has one", function() {
+		const paper = new Paper( "<p>" + "cats ".repeat( 50 ) + "</p>" );
+
+		const researcher = new Researcher( paper );
+		researcher.addResearchData( "morphology", morphologyData );
+		buildTree( paper, researcher );
+		const tree = paper.getTree();
+
+		getProminentWordsForInsights( paper, researcher );
+		expect( paper.getTree() ).toBe( tree );
+	} );
+
+	it( "uses the raw text and does not build the tree for Japanese", function() {
+		const paper = new Paper( "<p>" + "猫が好きです。".repeat( 10 ) + "</p>", { locale: "ja" } );
+
+		const researcher = new JapaneseResearcher( paper );
+		researcher.addResearchData( "morphology", morphologyDataJA );
+
+		getProminentWordsForInsights( paper, researcher );
+		expect( paper.getTree() ).toBeNull();
 	} );
 } );

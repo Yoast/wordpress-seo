@@ -460,3 +460,87 @@ describe( "test for prominent words research for languages that have custom help
 	} );
 } );
 
+describe( "test for getting the text from the HTML tree", function() {
+	const body = "<p>" + "cats ".repeat( 101 ) + "</p>";
+
+	it( "counts words in level 2 and 3 subheadings as an attribute, and not as body text", function() {
+		const paper = new Paper( "<h2>Dogs</h2>" + body + "<h3>Dogs</h3>" );
+
+		const researcher = new Researcher( paper );
+
+		const words = prominentWordsResearch( paper, researcher );
+
+		// The two subheadings are joined into one attribute: 2 occurrences, times 3.
+		expect( words.prominentWords ).toEqual( [
+			new ProminentWord( "cats", "cats", 101 ),
+			new ProminentWord( "dogs", "dogs", 6 ),
+		] );
+	} );
+
+	it( "counts words in other subheadings as body text", function() {
+		const paper = new Paper( "<h4>Dogs</h4>" + body + "<h4>Dogs</h4>" );
+
+		const researcher = new Researcher( paper );
+
+		const words = prominentWordsResearch( paper, researcher );
+
+		expect( words.prominentWords ).toEqual( [
+			new ProminentWord( "cats", "cats", 101 ),
+			new ProminentWord( "dogs", "dogs", 2 ),
+		] );
+	} );
+
+	it( "does not include text from elements that are filtered out of the tree", function() {
+		const paper = new Paper( body + "<pre><code>" + "dogs ".repeat( 50 ) + "</code></pre>" +
+			"<blockquote><p>" + "birds ".repeat( 50 ) + "</p></blockquote>" );
+
+		const researcher = new Researcher( paper );
+
+		const words = prominentWordsResearch( paper, researcher );
+
+		expect( words.prominentWords ).toEqual( [ new ProminentWord( "cats", "cats", 101 ) ] );
+	} );
+
+	it( "does not count filtered-out text toward the minimum of 100 words", function() {
+		const paper = new Paper( "<p>" + "cats ".repeat( 50 ) + "</p><pre><code>" + "dogs ".repeat( 60 ) + "</code></pre>" );
+
+		const researcher = new Researcher( paper );
+
+		const words = prominentWordsResearch( paper, researcher );
+
+		expect( words.prominentWords ).toEqual( [] );
+	} );
+
+	it( "does not include text from an image's attributes, such as a base64 src", function() {
+		const image = "<img alt=\"A dog\" src=\"data:image/png;base64," + "iVBORw0KGgo".repeat( 10000 ) + "\">";
+		const paper = new Paper( body + "<p>" + image + "</p>" );
+
+		const researcher = new Researcher( paper );
+
+		const start = Date.now();
+		const words = prominentWordsResearch( paper, researcher );
+		expect( Date.now() - start ).toBeLessThan( 1000 );
+		expect( words.prominentWords ).toEqual( [ new ProminentWord( "cats", "cats", 101 ) ] );
+	} );
+
+	it( "builds the tree when the paper does not have one yet", function() {
+		const paper = new Paper( body );
+
+		const researcher = new Researcher( paper );
+
+		expect( paper.getTree() ).toBeNull();
+		const words = prominentWordsResearch( paper, researcher );
+		expect( paper.getTree() ).not.toBeNull();
+		expect( words.prominentWords ).toEqual( [ new ProminentWord( "cats", "cats", 101 ) ] );
+	} );
+
+	it( "uses the raw text and does not build the tree for Japanese", function() {
+		const paper = new Paper( "<p>" + "私の甘い猫は愛撫されるのが大好きです。".repeat( 20 ) + "</p>", { locale: "ja" } );
+
+		const researcher = new JapaneseResearcher( paper );
+		researcher.addResearchData( "morphology", morphologyDataJA );
+
+		prominentWordsResearch( paper, researcher );
+		expect( paper.getTree() ).toBeNull();
+	} );
+} );
