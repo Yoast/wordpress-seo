@@ -57,5 +57,6 @@ module.exports = {
 		"sm:yst-ml-3",
 		"sm:yst-flex",
 		"sm:yst-flex-row-reverse",
+		"max-sm:yst-hidden",
 	],
 };
