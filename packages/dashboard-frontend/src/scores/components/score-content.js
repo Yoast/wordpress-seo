@@ -4,8 +4,8 @@ import { ScoreChart, ScoreChartSkeletonLoader } from "./score-chart";
 import { ScoreList, ScoreListSkeletonLoader } from "./score-list";
 
 /**
- * @type {import("../index").Score} Score
- * @type {import("../index").ScoreType} ScoreType
+ * @type {import("../../index").Score} Score
+ * @type {import("../../index").ScoreType} ScoreType
  */
 
 /**
