@@ -6,7 +6,12 @@ All notable changes to this project will be documented in this file.
 We follow [Semantic Versioning](http://semver.org/).
 
 ## Future Release
+### Other
+* Deprecates the unused `SettingsSnippetEditor`, `StandardButton` and `TriggerReplacementVariableSuggestionsButton` exports.
+* Removes the unused `@wordpress/redux-routine` dependency.
+
 ### Non user facing
+* Removes the unused `@testing-library/react-hooks` dev dependency.
 * Bumps `@yoast/ui-library` to version `4.8.0` from `4.6.0`. [#23795](https://github.com/Yoast/wordpress-seo/pull/23795) [#23882](https://github.com/Yoast/wordpress-seo/pull/23882)
 
 ## 2.0.0 March 16th, 2026
