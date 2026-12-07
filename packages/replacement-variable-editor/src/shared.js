@@ -44,6 +44,9 @@ export const FormSection = styled.div`
 	margin: 16px 0 0 0;
 `;
 
+/**
+ * @deprecated Unused. Do not use in new code.
+ */
 export const StandardButton = styled( Button )`
 	color: #303030;
 	box-sizing: border-box;
@@ -60,6 +63,9 @@ export const StandardButton = styled( Button )`
 	padding: 0 0.5em;
 `;
 
+/**
+ * @deprecated Unused. Do not use in new code.
+ */
 export const TriggerReplacementVariableSuggestionsButton = styled( StandardButton )`
 	font-size: 13px;
 	margin-bottom: 0; /* Override StandardButton margin instead of changing that. */

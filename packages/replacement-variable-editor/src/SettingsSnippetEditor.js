@@ -13,6 +13,8 @@ import {
 
 /**
  * The snippet editor settings.
+ *
+ * @deprecated Unused. Do not use in new code.
  */
 class SettingsSnippetEditor extends React.Component {
 	/**
