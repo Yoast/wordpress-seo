@@ -1,4 +1,5 @@
-import { mapValues, merge } from "lodash";
+import { __, _n, sprintf } from "@wordpress/i18n";
+import { merge } from "lodash";
 
 import Assessment from "../assessment.js";
 import AssessmentResult from "../../../values/AssessmentResult.js";
@@ -36,7 +37,7 @@ import normalizeProductData from "../../../contract/normalizeProductData.js";
  */
 
 /**
- * Represents the assessment that checks if all images have alt attributes (only applicable for product pages).
+ * Represents the assessment that checks if all assessed images have alt attributes.
  */
 export default class ImageAltTagsAssessment extends Assessment {
 	/**
@@ -46,8 +47,8 @@ export default class ImageAltTagsAssessment extends Assessment {
 	 * @param {object}  [config.scores] The scores to use for the assessment.
 	 * @param {number}  [config.scores.bad]   The score to return if not all images have alt attributes.
 	 * @param {number}  [config.scores.good]  The score to return if all images have alt attributes.
-	 * @param {string}  [config.urlTitle]     The URL to the article about this assessment.
-	 * @param {string}  [config.urlCallToAction]  The URL to the help article for this assessment.
+	 * @param {string}  [config.urlTitle]     The URL to the article about this assessment. A plain URL: the assessment builds the anchor tag.
+	 * @param {string}  [config.urlCallToAction]  The URL to the help article for this assessment. A plain URL, as above.
 	 * @param {object} [config.callbacks] The callbacks to use for the assessment.
 	 * @param {function(ImageAltTagsResultTextsInput): ImageAltTagsResultTexts} [config.callbacks.getResultTexts] Returns the feedback strings, replacing the defaults.
 	 */
@@ -59,8 +60,8 @@ export default class ImageAltTagsAssessment extends Assessment {
 				bad: 3,
 				good: 9,
 			},
-			urlTitle: "",
-			urlCallToAction: "",
+			urlTitle: "https://yoa.st/33c",
+			urlCallToAction: "https://yoa.st/33d",
 			callbacks: {},
 		};
 
@@ -162,19 +163,43 @@ export default class ImageAltTagsAssessment extends Assessment {
 		const numberOfImagesWithoutAlt = this.altTagsProperties.noAlt;
 
 		if ( ! this._config.callbacks.getResultTexts ) {
-			const defaultResultTexts = {
-				good: "%1$sImage alt attributes%3$s: All images have alt attributes. Good job!",
-				noneHasAltBad: "%1$sImage alt attributes%3$s: None of the images have alt attributes. %2$sAdd alt attributes to your images%3$s!",
-				noImagesBad: "%1$sImage alt attributes%3$s: This page does not have images with alt attributes. %2$sAdd some%3$s!",
-				someHaveAltBad: "%1$sImage alt attributes%3$s: Some images don't have alt attributes. %2$sAdd alt attributes to your images%3$s!",
+			return {
+				good: sprintf(
+					/* translators: %1$s expands to a link on yoast.com, %2$s expands to the anchor end tag. */
+					__( "%1$sImage alt attributes%2$s: All images have alt attributes. Good job!", "wordpress-seo" ),
+					urlTitleAnchorOpeningTag,
+					"</a>"
+				),
+				noneHasAltBad: sprintf(
+					/* translators: %1$s and %2$s expand to links on yoast.com, %3$s expands to the anchor end tag. */
+					__( "%1$sImage alt attributes%3$s: None of the images have alt attributes. %2$sAdd alt attributes to your images%3$s!", "wordpress-seo" ),
+					urlTitleAnchorOpeningTag,
+					urlActionAnchorOpeningTag,
+					"</a>"
+				),
+				noImagesBad: sprintf(
+					/* translators: %1$s and %2$s expand to links on yoast.com, %3$s expands to the anchor end tag. */
+					__( "%1$sImage alt attributes%3$s: This page does not have images with alt attributes. %2$sAdd some%3$s!", "wordpress-seo" ),
+					urlTitleAnchorOpeningTag,
+					urlActionAnchorOpeningTag,
+					"</a>"
+				),
+				someHaveAltBad: sprintf(
+					/* translators: %1$d expands to the number of images without alt attributes, %2$d expands to the total number of images,
+					 * %3$s and %4$s expand to links on yoast.com, %5$s expands to the anchor end tag. */
+					_n(
+						"%3$sImage alt attributes%5$s: %1$d image out of %2$d doesn't have alt attributes. %4$sAdd alt attributes to your images%5$s!",
+						"%3$sImage alt attributes%5$s: %1$d images out of %2$d don't have alt attributes. %4$sAdd alt attributes to your images%5$s!",
+						numberOfImagesWithoutAlt,
+						"wordpress-seo"
+					),
+					numberOfImagesWithoutAlt,
+					this.imageCount,
+					urlTitleAnchorOpeningTag,
+					urlActionAnchorOpeningTag,
+					"</a>"
+				),
 			};
-			if ( numberOfImagesWithoutAlt === 1 ) {
-				defaultResultTexts.someHaveAltBad = "%1$sImage alt attributes%3$s: One image doesn't have alt attributes. %2$sAdd alt attributes to your images%3$s!";
-			}
-			return mapValues(
-				defaultResultTexts,
-				( resultText ) => this.formatResultText( resultText, urlTitleAnchorOpeningTag, urlActionAnchorOpeningTag )
-			);
 		}
 
 		return this._config.callbacks.getResultTexts( {

@@ -57,7 +57,7 @@ export function checkAssessmentAvailability( assessor, isECommerceAssessor = fal
 		defaultAssessments = defaultAssessments.filter( assessment => assessment !== "subheadingsKeyword" );
 	}
 
-	let extraDefaultAssessments = [ "images", "externalLinks", "internalLinks", "textCompetingLinks" ];
+	let extraDefaultAssessments = [ "images", "imageAltTags", "externalLinks", "internalLinks", "textCompetingLinks" ];
 	if ( isCollection || isStoreBlog || isTaxonomy ) {
 		extraDefaultAssessments = [];
 	}
@@ -345,6 +345,19 @@ export function checkUrls( assessor, isECommerceAssessor = false ) {
 		const urlCallToAction = isECommerceAssessor ? "https://yoa.st/shopify21" : "https://yoa.st/4f5";
 
 		checkAssessmentUrls( assessment, urlTitle, urlCallToAction );
+	} );
+
+	test( "ImageAltTags", () => {
+		const assessment = assessor.getAssessment( "imageAltTags" );
+
+		const urlTitle = isECommerceAssessor ? "https://yoa.st/shopify40" : "https://yoa.st/33c";
+		const urlCallToAction = isECommerceAssessor ? "https://yoa.st/shopify41" : "https://yoa.st/33d";
+
+		// This assessment builds the anchor tag itself, so its config holds plain URLs.
+		if ( assessment ) {
+			expect( assessment._config.urlTitle ).toBe( urlTitle );
+			expect( assessment._config.urlCallToAction ).toBe( urlCallToAction );
+		}
 	} );
 
 	test( "DuplicateAltText", () => {

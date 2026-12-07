@@ -16,6 +16,7 @@ Overview of the used SEO assessors in the `yoastseo` package:
 - Meta description length (`MetaDescriptionLengthAssessment`) -> [Cornerstone scores!](../assessments/SCORING%20SEO.md#5-meta-description-length)
 - Keyphrase in subheadings (`SubHeadingsKeywordAssessment`)
 - Images (`ImageCountAssessment`)
+- Image alt attributes (`ImageAltTagsAssessment`)
 - Alt text length (`AltTextLengthAssessment`)
 - Duplicate alt text (`DuplicateAltTextAssessment`)
 - Redundant phrase in alt text (`RedundantPhraseInAltTextAssessment`)

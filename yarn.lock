@@ -11283,23 +11283,26 @@
     js-yaml "^3.10.0"
     tslib "^2.4.0"
 
-"@yoast/ai-frontend@^0.28.0":
-  version "0.28.0"
-  resolved "https://registry.yarnpkg.com/@yoast/ai-frontend/-/ai-frontend-0.28.0.tgz#b13b16a6121562426d31832d1d8b0dca7c7867c9"
-  integrity sha512-RcQoknp62lyoTzz8SplJeGOM7YDDxR7MJ/Dc3W84NXf7+APzfyO8RmToi8uxjx5lmKVnL9a7giOYUbTfzuj4rQ==
+"@yoast/ai-frontend@^0.29.0":
+  version "0.29.0"
+  resolved "https://registry.yarnpkg.com/@yoast/ai-frontend/-/ai-frontend-0.29.0.tgz#de00926be86ceea73e656cf78d914847904c1302"
+  integrity sha512-9cCH4Wx3+6r5zqlnLqLXaJbvFlNhpecHAgX9EWDoJaCQ/5e+ThdheeqosmS4K1o35/pKjOl+lV1KuSprmuRT6Q==
   dependencies:
     "@draft-js-plugins/mention" "^5.3.0"
     "@heroicons/react" "^2.1.5"
+    "@reduxjs/toolkit" "^1.8.3"
     "@wordpress/compose" "^7.7.0"
     "@wordpress/element" "^6.1.0"
+    "@wordpress/html-entities" "^4.8.1"
     "@wordpress/i18n" "^5.1.0"
     "@yoast/search-metadata-previews" "^3.0.0"
     "@yoast/social-metadata-previews" "^2.0.0"
-    "@yoast/ui-library" "^4.5.0"
+    "@yoast/ui-library" "^4.8.0"
     draft-js "^0.11.7"
     jose "^5.3.0"
     lodash "^4.17.21"
     react "^18.3.1"
+    react-animate-height "^3.1.0"
 
 "@yoast/eslint-config@^8.4.0":
   version "8.4.0"
@@ -23895,11 +23898,6 @@ json5@^2.1.2, json5@^2.2.2, json5@^2.2.3:
   version "2.2.3"
   resolved "https://registry.yarnpkg.com/json5/-/json5-2.2.3.tgz#78cd6f1a19bdc12b73db5ad0c61efd66c1e29283"
   integrity sha512-XmOWe7eyHYH14cLdVPoyg+GOH3rYX++KpzrylJwSW98t3Nk+U8XOl8FWKOgwtzdb8lXGf6zYwDUzeHMWfxasyg==
-
-json@^11.0.0:
-  version "11.0.0"
-  resolved "https://registry.yarnpkg.com/json/-/json-11.0.0.tgz#2e84493134e2f42c131165aa22a124df38b3a3ee"
-  integrity sha512-N/ITv3Yw9Za8cGxuQqSqrq6RHnlaHWZkAFavcfpH/R52522c26EbihMxnY7A1chxfXJ4d+cEFIsyTgfi9GihrA==
 
 jsonc-parser@3.2.0, jsonc-parser@^3.2.0:
   version "3.2.0"
