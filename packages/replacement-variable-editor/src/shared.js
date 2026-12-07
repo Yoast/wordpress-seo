@@ -45,7 +45,7 @@ export const FormSection = styled.div`
 `;
 
 /**
- * @deprecated Unused. Do not use in new code.
+ * @deprecated Only for internal use in this package. Do not use in new code.
  */
 export const StandardButton = styled( Button )`
 	color: #303030;
