@@ -162,12 +162,12 @@ class RSS_Footer_Embed implements Integration_Interface {
 	protected function get_replace_vars( $link_template, $post ) {
 		$author_link = '';
 		if ( \is_object( $post ) ) {
-			$author_link = \sprintf( $link_template, \esc_url( \get_author_posts_url( $post->post_author ) ), \esc_html( \get_the_author() ) );
+			$author_link = \sprintf( $link_template, \esc_url( \get_author_posts_url( $post->post_author ) ), \esc_html( \wp_strip_all_tags( \get_the_author() ) ) );
 		}
 
 		return [
 			'%%AUTHORLINK%%'   => $author_link,
-			'%%POSTLINK%%'     => \sprintf( $link_template, \esc_url( \get_permalink() ), \esc_html( \get_the_title() ) ),
+			'%%POSTLINK%%'     => \sprintf( $link_template, \esc_url( \get_permalink() ), \esc_html( \wp_strip_all_tags( \get_the_title() ) ) ),
 			'%%BLOGLINK%%'     => \sprintf( $link_template, \esc_url( \get_bloginfo( 'url' ) ), \esc_html( \get_bloginfo( 'name' ) ) ),
 			'%%BLOGDESCLINK%%' => \sprintf( $link_template, \esc_url( \get_bloginfo( 'url' ) ), \esc_html( \get_bloginfo( 'name' ) ) . ' - ' . \esc_html( \get_bloginfo( 'description' ) ) ),
 		];
