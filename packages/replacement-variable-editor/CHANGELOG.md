@@ -7,8 +7,8 @@ We follow [Semantic Versioning](http://semver.org/).
 
 ## Future Release
 ### Other
-* Deprecates the unused `SettingsSnippetEditor` and `TriggerReplacementVariableSuggestionsButton` exports.
-* Deprecates the internal-only `StandardButton` export.
+* Deprecates the unused `SettingsSnippetEditor`, `StandardButton` and `TriggerReplacementVariableSuggestionsButton` exports.
+* Logs a one-time console warning when a deprecated component is used.
 * Removes the unused `@wordpress/redux-routine` dependency.
 
 ### Non user facing
