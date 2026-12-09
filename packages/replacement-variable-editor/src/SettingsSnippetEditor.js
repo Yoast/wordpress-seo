@@ -6,6 +6,7 @@ import PropTypes from "prop-types";
 import { ErrorBoundary } from "@yoast/components";
 
 import SettingsSnippetEditorFields from "./SettingsSnippetEditorFields";
+import { warnDeprecated } from "./helpers/warnDeprecated";
 import {
 	replacementVariablesShape,
 	recommendedReplacementVariablesShape,
@@ -13,6 +14,8 @@ import {
 
 /**
  * The snippet editor settings.
+ *
+ * @deprecated Unused. Do not use in new code.
  */
 class SettingsSnippetEditor extends React.Component {
 	/**
@@ -40,6 +43,7 @@ class SettingsSnippetEditor extends React.Component {
 	 */
 	constructor( props ) {
 		super( props );
+		warnDeprecated( "SettingsSnippetEditor" );
 
 		this.state = {
 			activeField: null,
