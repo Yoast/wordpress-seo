@@ -1,10 +1,11 @@
 // External dependencies.
 import React from "react";
+import { warnDeprecated } from "./warnDeprecated";
 
 /**
  * @summary WordList component.
  *
- * @deprecated
+ * @deprecated Unused. Do not use in new code.
  *
  * @param {Object} props The props to use.
  * @param {Array} props.words The relevant words.
@@ -16,7 +17,7 @@ import React from "react";
  * @returns {JSX.Element} Rendered WordList component.
  */
 const WordList = ( { title, classNamePrefix = "", words, header = "", footer = "" } ) => {
-	console.warn( "The WordList component has been deprecated and will be removed in a future release." );
+	warnDeprecated( "WordList" );
 
 	const list = (
 		<ol className={ classNamePrefix + "__list" }>
