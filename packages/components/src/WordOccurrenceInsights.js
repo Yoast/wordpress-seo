@@ -5,6 +5,7 @@ import { safeCreateInterpolateElement } from "./safeCreateInterpolateElement";
 
 // Yoast dependencies.
 import WordOccurrences from "./WordOccurrences";
+import { warnDeprecated } from "./warnDeprecated";
 
 
 /**
@@ -65,6 +66,7 @@ const getExplanation = keywords => {
  * @returns {JSX.Element} Rendered WordList component.
  */
 const WordOccurrenceInsights = ( { words, researchArticleLink } ) => {
+	warnDeprecated( "WordOccurrenceInsights" );
 	const header = <p className="yoast-field-group__title">{ __( "Prominent words", "wordpress-seo" ) }</p>;
 	const introduction = <p>{ getExplanation( words ) }</p>;
 	const footer = <p>{ getKeywordResearchArticleLink( researchArticleLink ) }</p>;

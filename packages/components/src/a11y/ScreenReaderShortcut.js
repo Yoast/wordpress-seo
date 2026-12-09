@@ -1,6 +1,7 @@
 import React from "react";
 import PropTypes from "prop-types";
 import Styles from "./Styles";
+import { warnDeprecated } from "../warnDeprecated";
 
 /**
  * Renders a [Skiplink](http://webaim.org/techniques/skipnav/) that is only
@@ -19,6 +20,7 @@ class ScreenReaderShortcut extends React.Component {
 	 */
 	constructor() {
 		super();
+		warnDeprecated( "ScreenReaderShortcut" );
 
 		this.focus = this.focus.bind( this );
 		this.blur = this.blur.bind( this );

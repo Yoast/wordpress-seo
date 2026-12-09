@@ -8,6 +8,7 @@ import { colors } from "@yoast/style-guide";
 
 /* Internal dependencies */
 import SvgIcon from "./SvgIcon";
+import { warnDeprecated } from "./warnDeprecated";
 
 const StyledHeading = styled.h1`
 	float: left;
@@ -37,6 +38,7 @@ class BaseYoastModal extends React.Component {
 	 */
 	constructor( props ) {
 		super( props );
+		warnDeprecated( "Modal" );
 	}
 
 	/**

@@ -1,4 +1,5 @@
 import React from "react";
+import { warnDeprecated } from "./warnDeprecated";
 
 /**
  * Creates an IFrame component.
@@ -12,5 +13,6 @@ import React from "react";
  * @constructor
  */
 export default function IFrame( props ) {
+	warnDeprecated( "IFrame" );
 	return ( <iframe title={ props.title } { ...props } /> );
 }

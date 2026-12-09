@@ -4,6 +4,7 @@ import styled from "styled-components";
 
 /* Yoast dependencies */
 import { colors } from "@yoast/style-guide";
+import { warnDeprecated } from "../warnDeprecated";
 
 const List = styled.ul`
 	margin: 0;
@@ -55,6 +56,16 @@ class ListTable extends React.Component {
 	 */
 	constructor( props ) {
 		super( props );
+		warnDeprecated( this.getDeprecatedName() );
+	}
+
+	/**
+	 * Returns the name to use in the deprecation warning.
+	 *
+	 * @returns {string} The component name.
+	 */
+	getDeprecatedName() {
+		return "ListTable";
 	}
 
 	/**
@@ -99,6 +110,15 @@ class ZebrafiedListTable extends ListTable {
 	constructor( props ) {
 		super( props );
 		this.zebraProps = Object.assign( {}, props );
+	}
+
+	/**
+	 * Returns the name to use in the deprecation warning.
+	 *
+	 * @returns {string} The component name.
+	 */
+	getDeprecatedName() {
+		return "ZebrafiedListTable";
 	}
 
 	/**

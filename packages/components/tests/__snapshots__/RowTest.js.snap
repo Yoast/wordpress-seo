@@ -19,7 +19,7 @@ exports[`the Row component matches the snapshot 1`] = `
 }
 
 <li
-  class="c0"
+  class="Row__DeprecatedRow-sc-ehfonz-2 c0"
 />
 `;
 

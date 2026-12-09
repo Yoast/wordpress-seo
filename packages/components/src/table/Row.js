@@ -6,6 +6,7 @@ import { colors } from "@yoast/style-guide";
 
 /* Internal dependencies */
 import { withDefaults } from "../withDefaults";
+import { warnDeprecated } from "../warnDeprecated";
 
 const rowDefaults = {
 	background: colors.$color_white,
@@ -58,6 +59,13 @@ export const RowResponsiveWrap = styled( Row )`
 `;
 
 /**
+ * The styled row, logging a deprecation warning when it renders.
+ *
  * @deprecated Unused. Do not use in new code.
  */
-export { Row };
+const DeprecatedRow = styled( Row ).attrs( () => {
+	warnDeprecated( "Row" );
+	return {};
+} )``;
+
+export { DeprecatedRow as Row };
