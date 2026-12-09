@@ -82,7 +82,7 @@
     "**/@draft-js-plugins/mention/immutable": "3.8.4"
   },
   "yoast": {
-    "pluginVersion": "29.1-RC2"
+    "pluginVersion": "29.1-RC3"
   },
   "version": "0.0.0"
 }
