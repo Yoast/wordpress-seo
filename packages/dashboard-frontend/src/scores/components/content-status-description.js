@@ -1,8 +1,8 @@
 import { maxBy } from "lodash";
 
 /**
- * @type {import("../index").Score} Score
- * @type {import("../index").ScoreType} ScoreType
+ * @type {import("../../index").Score} Score
+ * @type {import("../../index").ScoreType} ScoreType
  */
 
 /**

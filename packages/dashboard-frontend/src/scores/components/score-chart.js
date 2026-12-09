@@ -5,7 +5,7 @@ import { Doughnut } from "react-chartjs-2";
 import { SCORE_META } from "../score-meta";
 
 /**
- * @type {import("../index").Score} Score
+ * @type {import("../../index").Score} Score
  */
 
 Chart.register( ArcElement, Tooltip );
