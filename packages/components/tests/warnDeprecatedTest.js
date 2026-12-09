@@ -17,6 +17,12 @@ describe( "warnDeprecated", () => {
 		expect( warnSpy ).toHaveBeenCalledWith( "[@yoast/components] Foo is deprecated. Do not use in new code." );
 	} );
 
+	it( "names the alternative when one is given", () => {
+		warnDeprecated( "Qux", "Use Quux instead." );
+
+		expect( warnSpy ).toHaveBeenCalledWith( "[@yoast/components] Qux is deprecated. Use Quux instead." );
+	} );
+
 	it( "logs the warning only once per component", () => {
 		warnDeprecated( "Bar" );
 		warnDeprecated( "Bar" );

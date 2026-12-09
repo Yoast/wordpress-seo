@@ -14,6 +14,7 @@ We follow [Semantic Versioning](http://semver.org/).
 ### Other
 * Deprecates the unused `CloseButton`, `IFrame`, `Label`, `ListTable`, `Logo`, `Modal`, `Notification`, `Row`, `ScreenReaderShortcut`, `Textarea`, `Textfield`, `WordOccurrenceInsights`, `YoastSeoIcon`, `YouTubeVideo` and `ZebrafiedListTable` exports.
 * Logs a console warning when a component deprecated as unused is rendered.
+* Logs the deprecation warnings of `IconButtonToggle`, `IconCTAEditButton` and `WordList` only once, without promising a removal.
 * Deprecates the `addActiveStyle`, `addBaseStyle`, `addButtonStyles`, `addHoverStyle`, `Card`, `CardBanner`, `CollapsibleStateless`, `Heading`, `helpIconDefaultProps`, `helpIconProps`, `IconButtonBase`, `ImageSelectButtons`, `Section`, `SectionTitle`, `StyledContainer`, `StyledContainerTopLevel` and `wrapInHeading` exports, which remain in use internally.
 * Removes the `KeywordSuggestions` export, deprecated since 2019.
 * Removes the unused `CheckboxGroup`, `inputs/TextArea`, `table/Cell` and `toggle/Toggle` files, which were only reachable through direct imports from `build/`.
@@ -27,6 +28,7 @@ We follow [Semantic Versioning](http://semver.org/).
 
 ### Non user facing
 * Removes the static HTML demo pages.
+* Removes the tests of deprecated components that are no longer used.
 * Now published as a transpiled package.
 * Now uses the latest version of `@yoast/eslint-config` instead of the deprecated `eslint-config-yoast`.
 * Uses a flat config for ESLint.

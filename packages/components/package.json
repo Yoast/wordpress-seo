@@ -20,7 +20,7 @@
     "build:js": "babel src --out-dir build",
     "build:css": "postcss src/**/*.css --base src --dir build",
     "clean": "rm -rf build",
-    "lint": "eslint . --max-warnings=9",
+    "lint": "eslint . --max-warnings=6",
     "test": "jest",
     "watch": "yarn clean && ( yarn watch:js & yarn watch:css )",
     "watch:js": "yarn build:js --watch",

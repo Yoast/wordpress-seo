@@ -13,10 +13,7 @@ import CardBanner from "../src/CardBanner";
 import { CollapsibleStateless } from "../src/Collapsible";
 import Heading from "../src/Heading";
 import Icon from "../src/Icon";
-import IconCTAEditButton from "../src/IconCTAEditButton";
-import Label from "../src/Label";
 import Loader from "../src/Loader";
-import Notification from "../src/Notification";
 import Paper from "../src/Paper";
 import ProgressBar from "../src/ProgressBar";
 import ScoreAssessments from "../src/ScoreAssessments";
@@ -24,8 +21,6 @@ import Section from "../src/Section";
 import StackedProgressBar from "../src/StackedProgressBar";
 import StyledSection from "../src/StyledSection";
 import SynonymsInput from "../src/SynonymsInput";
-import WordList from "../src/WordList";
-import YouTubeVideo from "../src/YouTubeVideo";
 import { Button, ButtonStyledLink } from "../src/button/Button";
 import IconButton from "../src/buttons/IconButton";
 import IconLabeledButton from "../src/buttons/IconLabeledButton";
@@ -43,7 +38,6 @@ import NewBadge from "../src/new-badge/NewBadge";
 import PremiumBadge from "../src/premium-badge/PremiumBadge";
 import RadioButtonGroup from "../src/radiobutton/RadioButtonGroup";
 import { MultiSelect, SingleSelect, YoastReactSelect } from "../src/select/Select";
-import { Row } from "../src/table/Row";
 
 /*
  * React 19's automatic JSX runtime (`jsx()` from "react/jsx-runtime") no longer applies `defaultProps` to function,
@@ -150,26 +144,9 @@ describe( "function components keep their defaults under the automatic JSX runti
 		expect( tree ).toHaveStyleRule( "height", "16px" );
 	} );
 
-	test( "IconCTAEditButton uses its default colors", () => {
-		const tree = renderJsx( IconCTAEditButton, { id: "id", ariaLabel: "Edit", onClick: noop, icon: "edit" } ).firstChild;
-		expect( tree ).toHaveStyleRule( "background-color", colors.$color_button );
-		expect( tree ).toHaveStyleRule( "box-shadow", colors.$color_button_border );
-	} );
-
-	test( "Label uses its default className", () => {
-		const tree = renderJsx( Label, { "for": "id", children: "Label" } ).firstChild;
-		expect( tree.getAttribute( "class" ) ).toBe( "" );
-	} );
-
 	test( "Loader renders", () => {
 		const tree = renderJsx( Loader, {} ).firstChild;
 		expect( tree.getAttribute( "class" ) ).toContain( "yoast-loader" );
-	} );
-
-	test( "Notification renders an h3 heading by default", () => {
-		const container = renderJsx( Notification, { title: "Title", html: "Text" } );
-		expect( container.querySelectorAll( "h3" ) ).toHaveLength( 1 );
-		expect( container.querySelectorAll( "button" ) ).toHaveLength( 0 );
 	} );
 
 	test( "ScoreAssessments uses its default className", () => {
@@ -199,20 +176,6 @@ describe( "function components keep their defaults under the automatic JSX runti
 	test( "SynonymsInput renders a text input by default", () => {
 		const container = renderJsx( SynonymsInput, { id: "synonyms" } );
 		expect( container.querySelector( "input" ).getAttribute( "type" ) ).toBe( "text" );
-	} );
-
-	test( "WordList uses its default classNamePrefix", () => {
-		const container = renderJsx( WordList, { words: [ "word" ], title: "Title" } );
-		expect( container.querySelector( "ol" ).getAttribute( "class" ) ).toBe( "__list" );
-	} );
-
-	test( "YouTubeVideo passes its default iframe attributes", () => {
-		const container = renderJsx( YouTubeVideo, { src: "https://example.com", title: "Video" } );
-		const iframe = container.querySelector( "iframe" );
-		expect( iframe.getAttribute( "width" ) ).toBe( "560" );
-		expect( iframe.getAttribute( "height" ) ).toBe( "315" );
-		expect( iframe.getAttribute( "frameborder" ) ).toBe( "0" );
-		expect( iframe.hasAttribute( "allowfullscreen" ) ).toBe( true );
 	} );
 } );
 
@@ -373,11 +336,6 @@ describe( "styled components keep their defaults under the automatic JSX runtime
 		expect( tree.getAttribute( "aria-hidden" ) ).toBe( "true" );
 		expect( tree ).toHaveStyleRule( "background-color", colors.$color_background_light );
 		expect( tree ).toHaveStyleRule( "border", `1px solid ${ colors.$color_input_border }` );
-	} );
-
-	test( "Row uses its default background", () => {
-		const tree = renderJsx( Row, {} ).firstChild;
-		expect( tree ).toHaveStyleRule( "background", colors.$color_white );
 	} );
 
 	test( "YoastButton uses its default colors and text shadow", () => {
