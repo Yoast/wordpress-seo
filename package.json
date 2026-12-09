@@ -1,6 +1,6 @@
 {
   "name": "wordpress-seo",
-  "license": "GPL-2.0+",
+  "license": "GPL-3.0-or-later",
   "description": "Development files for the Yoast SEO plugin",
   "private": true,
   "plugin": {
