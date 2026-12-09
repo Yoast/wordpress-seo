@@ -4,6 +4,7 @@ import { colors } from "@yoast/style-guide";
 /* Internal dependencies */
 import SvgIcon from "./SvgIcon";
 import IconButtonBase from "./IconButtonBase";
+import { warnDeprecated } from "./warnDeprecated";
 
 const changingIconButtonDefaults = {
 	unpressedBoxShadowColor: colors.$color_button_border,
@@ -42,7 +43,7 @@ const changingIconButtonDefaults = {
  * @returns {ReactElement} ChangingIconButton component.
  */
 const ChangingIconButton = function( componentProps ) {
-	console.warn( "The IconButtonToggle component has been deprecated and will be removed in a future release. Use the Button component from @yoast/ui-library instead." );
+	warnDeprecated( "IconButtonToggle", "Use the Button component from @yoast/ui-library instead." );
 
 	/*
 	 * React 19's automatic JSX runtime no longer applies defaultProps to function components, which

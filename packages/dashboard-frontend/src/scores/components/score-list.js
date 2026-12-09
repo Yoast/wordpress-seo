@@ -4,7 +4,7 @@ import { SCORE_META } from "../score-meta";
 import { __ } from "@wordpress/i18n";
 
 /**
- * @type {import("../index").Score} Score
+ * @type {import("../../index").Score} Score
  */
 
 /**

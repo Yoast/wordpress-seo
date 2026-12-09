@@ -5,8 +5,8 @@ import { unescape } from "lodash";
 import { useFetch } from "../../fetch/use-fetch";
 
 /**
- * @type {import("../index").Taxonomy} Taxonomy
- * @type {import("../index").Term} Term
+ * @type {import("../../index").Taxonomy} Taxonomy
+ * @type {import("../../index").Term} Term
  */
 
 /**

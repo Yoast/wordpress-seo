@@ -20,10 +20,6 @@ export * from "./new-badge";
 export * from "./premium-badge";
 export * from "./beta-badge";
 
-
-// Referenced index.js explicitly due to case-sensitive path conflicts.
-export * from "./toggle/index.js";
-
 export {
 	StyledSection,
 	StyledSectionBase,
@@ -104,6 +100,3 @@ export { Row } from "./table/Row";
 
 export { default as ScreenReaderText } from "./a11y/ScreenReaderText";
 export { default as ScreenReaderShortcut } from "./a11y/ScreenReaderShortcut";
-
-// Deprecated:
-export { default as KeywordSuggestions } from "./WordOccurrenceInsights";

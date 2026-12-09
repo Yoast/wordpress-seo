@@ -1,6 +1,6 @@
 {
   "name": "wordpress-seo",
-  "license": "GPL-2.0+",
+  "license": "GPL-3.0-or-later",
   "description": "Development files for the Yoast SEO plugin",
   "private": true,
   "plugin": {
@@ -76,8 +76,13 @@
     "webpack": "^5.88.2",
     "webpack-bundle-analyzer": "^4.9.1"
   },
+  "resolutions": {
+    "**/draft-js/immutable": "3.8.4",
+    "**/@draft-js-plugins/editor/immutable": "3.8.4",
+    "**/@draft-js-plugins/mention/immutable": "3.8.4"
+  },
   "yoast": {
-    "pluginVersion": "29.0"
+    "pluginVersion": "29.1-RC3"
   },
   "version": "0.0.0"
 }
