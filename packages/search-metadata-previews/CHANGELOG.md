@@ -4,7 +4,12 @@ All notable changes to this project will be documented in this file. Releases wi
 We follow [Semantic Versioning](http://semver.org/).
 
 ## Future Release
+### Other
+* Removes the unused `@wordpress/a11y` dependency.
+
 ### Non user facing
+* Removes the unused `@testing-library/react-hooks` dev dependency.
+* Removes the unused default export of `snippet-preview/constants.js`.
 * Bumps `@yoast/ui-library` to version `4.8.0` from `4.6.0`. [#23795](https://github.com/Yoast/wordpress-seo/pull/23795) [#23882](https://github.com/Yoast/wordpress-seo/pull/23882)
 
 ## 3.0.0 March 16th, 2026
