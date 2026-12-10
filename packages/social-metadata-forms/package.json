@@ -18,7 +18,7 @@
     "build": "yarn clean && yarn build:js",
     "build:js": "babel src --out-dir build",
     "clean": "rm -rf build",
-    "lint": "eslint . --max-warnings=1",
+    "lint": "eslint . --max-warnings=0",
     "test": "jest",
     "watch": "yarn clean && yarn watch:js",
     "watch:js": "yarn build:js --watch"
@@ -28,7 +28,6 @@
   },
   "dependencies": {
     "@wordpress/i18n": "^5.8.2",
-    "@yoast/components": "^3.0.0-alpha.3",
     "@yoast/helpers": "^0.17.0-alpha.2",
     "@yoast/replacement-variable-editor": "^2.0.0",
     "@yoast/style-guide": "^0.14.0-alpha.1",
