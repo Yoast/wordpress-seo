@@ -1,7 +1,7 @@
 import React from "react";
 import styled from "styled-components";
 
-import IFrame from "./IFrame";
+import { warnDeprecated } from "./warnDeprecated";
 
 /* Responsive videos. */
 /* Other common aspect ratios: 75% = 4:3, 66.66% = 3:2, 62.5% = 8:5 */
@@ -23,6 +23,7 @@ const YoutubeVideoContainer = styled.div`
 /**
  * Creates a YouTubeVideo component.
  *
+ * @deprecated Unused. Do not use in new code.
  * @param {Object} props The props to use for the component.
  * @param {number} [props.width=560] The width of the iframe.
  * @param {number} [props.height=315] The height of the iframe.
@@ -34,9 +35,11 @@ const YoutubeVideoContainer = styled.div`
  * @returns {ReactElement} The YouTubeVideo component.
  */
 export default function YouTubeVideo( { width = 560, height = 315, frameBorder = 0, allowFullScreen = true, ...props } ) {
+	warnDeprecated( "YouTubeVideo" );
 	return (
 		<YoutubeVideoContainer>
-			<IFrame
+			<iframe
+				title={ props.title }
 				width={ width }
 				height={ height }
 				frameBorder={ frameBorder }

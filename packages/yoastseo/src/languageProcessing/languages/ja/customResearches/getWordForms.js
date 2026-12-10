@@ -1,8 +1,9 @@
 import { get } from "lodash";
-import parseSynonyms from "../../../helpers/sanitize/parseSynonyms.js";
+import { languageProcessing } from "yoastseo";
 import getContentWords from "../helpers/getContentWords.js";
 import createWordForms from "../helpers/internal/createWordForms.js";
 import doubleQuotes from "../../../helpers/sanitize/doubleQuotes.js";
+const { parseSynonyms } = languageProcessing;
 
 /**
  * Creates word forms for each word in the given keyphrase.

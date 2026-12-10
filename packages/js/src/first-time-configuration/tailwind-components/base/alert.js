@@ -91,7 +91,7 @@ export function FadeInAlert( {
 		height={ isVisible ? "auto" : 0 }
 		easing="linear"
 		duration={ expandDuration }
-		onAnimationEnd={ startOpacityTransition }
+		onHeightAnimationEnd={ startOpacityTransition }
 	>
 		<Alert
 			type={ type }

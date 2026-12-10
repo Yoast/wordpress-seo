@@ -1,6 +1,6 @@
 {
   "name": "wordpress-seo",
-  "license": "GPL-2.0+",
+  "license": "GPL-3.0-or-later",
   "description": "Development files for the Yoast SEO plugin",
   "private": true,
   "plugin": {
@@ -52,7 +52,7 @@
     "@yoast/postcss-preset": "^1.2.1",
     "@yoast/related-keyphrase-suggestions": "^0.4.0",
     "@yoast/tailwindcss-preset": "^2.6.0",
-    "@yoast/ui-library": "^4.7.0",
+    "@yoast/ui-library": "^4.8.0",
     "colors": "1.4.0",
     "copy-webpack-plugin": "^12.0.2",
     "core-js": "^2.6.12",
@@ -76,8 +76,13 @@
     "webpack": "^5.88.2",
     "webpack-bundle-analyzer": "^4.9.1"
   },
+  "resolutions": {
+    "**/draft-js/immutable": "3.8.4",
+    "**/@draft-js-plugins/editor/immutable": "3.8.4",
+    "**/@draft-js-plugins/mention/immutable": "3.8.4"
+  },
   "yoast": {
-    "pluginVersion": "29.0-RC5"
+    "pluginVersion": "29.1-RC3"
   },
   "version": "0.0.0"
 }
