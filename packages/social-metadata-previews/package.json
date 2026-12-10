@@ -34,7 +34,6 @@
     "@yoast/style-guide": "^0.14.0-alpha.1",
     "lodash": "^4.17.21",
     "prop-types": "^15.6.0",
-    "redux": "^4.2.1",
     "styled-components": "^5.3.6"
   },
   "devDependencies": {
