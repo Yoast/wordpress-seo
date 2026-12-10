@@ -1,4 +1,4 @@
-import { createContext, Fragment, useCallback, useContext, useEffect, useState } from "@wordpress/element";
+import { createContext, Fragment, useCallback, useContext, useEffect, useRef, useState } from "@wordpress/element";
 import { __, sprintf } from "@wordpress/i18n";
 import { Button } from "@yoast/ui-library";
 import classNames from "classnames";
@@ -203,6 +203,7 @@ function Content( { children } ) {
 
 	const [ contentHeight, setContentHeight ] = useState( isActiveStep ? "auto" : 0 );
 	const [ isFaded, setIsFaded ] = useState( ! isActiveStep );
+	const contentRef = useRef( null );
 
 	useEffect( () => {
 		if ( isActiveStep ) {
@@ -210,6 +211,9 @@ function Content( { children } ) {
 			// Wait until all other animations are done.
 			setTimeout( () => setIsFaded( false ), delayBeforeFadingIn );
 		} else {
+			if ( contentRef.current && contentRef.current.contains( document.activeElement ) ) {
+				document.activeElement.blur();
+			}
 			setIsFaded( true );
 			setContentHeight( 0 );
 		}
@@ -226,6 +230,7 @@ function Content( { children } ) {
 				duration={ slideDuration }
 			>
 				<div
+					ref={ contentRef }
 					className={ classNames(
 						"yst-transition-opacity yst-relative yst-ms-12 yst-mt-4 yst-pb-1 yst-max-w-xl",
 						fadeDuration,
