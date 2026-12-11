@@ -263,7 +263,9 @@ Your question has most likely been answered on our help center: [yoast.com/help/
 
 = 29.1 =
 
-Release date: 2026-12-15
+Release date: 2026-12-14
+
+Yoast SEO 29.1 brings more enhancements and bugfixes. [Find more information about our software releases and updates here](https://yoa.st/releases).
 
 #### Enhancements
 
