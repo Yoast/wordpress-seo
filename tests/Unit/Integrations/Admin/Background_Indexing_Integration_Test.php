@@ -363,6 +363,56 @@ final class Background_Indexing_Integration_Test extends TestCase {
 	}
 
 	/**
+	 * Tests the register_shutdown_indexing method with shutdown indexing disabled through the filter.
+	 * The unindexed count should not run at all.
+	 *
+	 * @covers ::register_shutdown_indexing
+	 * @covers ::should_index_on_shutdown
+	 * @covers ::get_shutdown_limit
+	 *
+	 * @return void
+	 */
+	public function test_register_shutdown_indexing_with_shutdown_indexing_disabled() {
+		$this->yoast_admin_and_dashboard_conditional
+			->expects( 'is_met' )
+			->once()
+			->andReturn( true );
+
+		$this->get_request_conditional
+			->expects( 'is_met' )
+			->once()
+			->andReturn( true );
+
+		$this->indexable_helper
+			->expects( 'should_index_indexables' )
+			->once()
+			->andReturn( true );
+
+		$this->wp_cron_enabled_conditional
+			->expects( 'is_met' )
+			->once()
+			->andReturn( false );
+
+		Monkey\Filters\expectApplied( 'wpseo_shutdown_indexation_limit' )
+			->andReturn( 25 );
+
+		Monkey\Filters\expectApplied( 'Yoast\WP\SEO\enable_shutdown_indexing' )
+			->once()
+			->with( true )
+			->andReturn( false );
+
+		$this->indexing_helper
+			->expects( 'get_limited_filtered_unindexed_count_background' )
+			->never();
+
+		$this->instance
+			->expects( 'register_shutdown_function' )
+			->never();
+
+		$this->instance->register_shutdown_indexing();
+	}
+
+	/**
 	 * Tests the register_shutdown_indexing method when on a page that shouldn't receive shutdown background indexing.
 	 *
 	 * @covers ::register_shutdown_indexing
