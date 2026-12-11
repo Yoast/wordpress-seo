@@ -344,33 +344,17 @@ class WPSEO_Sitemaps_Renderer {
 	}
 
 	/**
-	 * Retrieves the stylesheet URL that should be used in the current environment.
-	 *
-	 * When home_url and site_url are not the same, the home_url should be used.
-	 * This is because the stylesheet needs to be served from the same domain, protocol and port
-	 * as the XML file that is loading it.
+	 * Retrieves the URL of the stylesheet file in the plugin directory.
 	 *
 	 * @return string The stylesheet URL that needs to be used.
 	 */
 	protected function get_stylesheet_url() {
-		if ( home_url() !== site_url() ) {
-			/**
-			 * Filter the public URL of the sitemap stylesheet.
-			 *
-			 * @param string $url The stylesheet URL.
-			 */
-			return apply_filters( 'wpseo_sitemap_public_url', home_url( 'main-sitemap.css' ) );
-		}
-
-		/*
-		 * Fallback to circumvent a cross-domain security problem when the stylesheet is
-		 * loaded from a different (sub)domain.
+		/**
+		 * Filter the public URL of the sitemap stylesheet.
+		 *
+		 * @param string $url The stylesheet URL.
 		 */
-		if ( strpos( plugins_url(), home_url() ) !== 0 ) {
-			return home_url( 'main-sitemap.css' );
-		}
-
-		return plugin_dir_url( WPSEO_FILE ) . 'css/main-sitemap.css';
+		return apply_filters( 'wpseo_sitemap_public_url', plugin_dir_url( WPSEO_FILE ) . 'css/main-sitemap.css' );
 	}
 
 	/**

@@ -276,8 +276,8 @@ class WPSEO_Sitemaps {
 
 		if ( ! empty( $yoast_sitemap_css ) ) {
 			/*
-			 * This is a method to provide the stylesheet via the home_url.
-			 * Needed when the site_url and home_url are not the same.
+			 * This is a method to provide the stylesheets via the home_url:
+			 * the main one, and the ones registered through `register_css()`.
 			 */
 			$this->css_output( $yoast_sitemap_css );
 			$this->sitemap_close();
