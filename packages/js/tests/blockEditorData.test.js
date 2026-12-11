@@ -13,6 +13,8 @@ const store = {
 // Mocks the getEditedPostAttribute/getBlocks functions.
 const mockGetEditedPostAttribute = jest.fn().mockImplementation( value => value );
 const mockGetEditorBlocks = jest.fn().mockImplementation( value => value );
+const mockMedia = { id: 7 };
+const mockGetEntityRecord = jest.fn().mockReturnValue( mockMedia );
 
 jest.mock( "@wordpress/data", () => {
 	return {
@@ -24,6 +26,7 @@ jest.mock( "@wordpress/data", () => {
 				getPermalinkParts: jest.fn().mockReturnValue( { prefix: "https://www.yoast.com/", postName: "", suffix: "/" } ),
 				isEditedPostNew: jest.fn().mockReturnValue( false ),
 				getEditorBlocks: mockGetEditorBlocks,
+				getEntityRecord: mockGetEntityRecord,
 			};
 		},
 		subscribe: () => {},
@@ -94,6 +97,15 @@ describe( "getPostAttribute", () => {
 	it( "gets the post attribute", () => {
 		data.getPostAttribute( "content" );
 		expect( mockGetEditedPostAttribute ).toBeCalledWith( "content" );
+	} );
+} );
+
+describe( "getMediaById", () => {
+	it( "gets the media item as an attachment entity record", () => {
+		const actual = data.getMediaById( 7 );
+
+		expect( mockGetEntityRecord ).toHaveBeenCalledWith( "postType", "attachment", 7 );
+		expect( actual ).toBe( mockMedia );
 	} );
 } );
 

@@ -125,7 +125,7 @@ export default class BlockEditorData {
 			this._coreDataSelect = select( "core" );
 		}
 
-		return this._coreDataSelect.getMedia( mediaId );
+		return this._coreDataSelect.getEntityRecord( "postType", "attachment", mediaId );
 	}
 
 	/**
