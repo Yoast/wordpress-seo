@@ -27,5 +27,12 @@ final class Flow_Interceptor_Register_Hooks_Test extends Abstract_Flow_Intercept
 				[ $this->instance, 'intercept_site_kit_setup_flow' ],
 			),
 		);
+		$this->assertEquals(
+			10,
+			\has_filter(
+				'removable_query_args',
+				[ $this->instance, 'add_removable_query_args' ],
+			),
+		);
 	}
 }
