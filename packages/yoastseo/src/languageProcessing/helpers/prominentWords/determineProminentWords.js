@@ -120,6 +120,26 @@ function retrieveAbbreviations( text ) {
 }
 
 /**
+ * @typedef {import("../../../parse/structure/Node").default} Node
+ */
+
+/**
+ * Gets the text of the sentences in the tree, from the nodes that match the given condition.
+ * Only paragraph and heading nodes have sentences. Their text has no HTML and no attribute values
+ * (such as an image `src`), and HTML entities are decoded.
+ *
+ * @param {Node}     tree                    The tree to get the text from.
+ * @param {function} [condition=() => true] The condition a node with sentences needs to match.
+ *
+ * @returns {string} The text of the matching sentences, joined with spaces.
+ */
+function getTextFromTree( tree, condition = () => true ) {
+	return tree.findAll( node => !! node.sentences && condition( node ) )
+		.flatMap( node => node.sentences.map( sentence => sentence.text ) )
+		.join( " " );
+}
+
+/**
  * Computes prominent words from an array of words. In order to do so, checks whether the word is included in the list of
  * function words and determines the number of occurrences for every word. Then checks if any two words have the same stem
  * and if so collapses over them.
@@ -245,6 +265,7 @@ function getProminentWordsFromPaperAttributes( attributes, abbreviations, stemme
 
 export {
 	getProminentWords,
+	getTextFromTree,
 	getProminentWordsFromPaperAttributes,
 	filterProminentWords,
 	sortProminentWords,
@@ -254,6 +275,7 @@ export {
 
 export default {
 	getProminentWords,
+	getTextFromTree,
 	getProminentWordsFromPaperAttributes,
 	filterProminentWords,
 	sortProminentWords,
