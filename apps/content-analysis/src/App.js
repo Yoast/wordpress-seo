@@ -20,7 +20,6 @@ import Performance from "./components/Performance";
 import ProminentWordsForInternalLinking from "./components/ProminentWordsForInternalLinking";
 import ProminentWordsForInsights from "./components/ProminentWordsForInsights";
 import Results from "./components/Results";
-import TreeView from "./components/TreeView";
 import WorkerStatus from "./components/WorkerStatus";
 import { setResults } from "./redux/actions/results";
 import { setStatus } from "./redux/actions/worker";
@@ -244,12 +243,6 @@ class App extends React.Component {
 			<Container>
 				<Collapsible title="Performance">
 					<Performance />
-				</Collapsible>
-			</Container>
-
-			<Container>
-				<Collapsible title="Tree" initialIsOpen={ false }>
-					<TreeView />
 				</Collapsible>
 			</Container>
 
