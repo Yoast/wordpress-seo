@@ -189,16 +189,62 @@ final class Addon_Manager_Test extends TestCase {
 			->once()
 			->andReturnFalse();
 
+		$default = (object) [
+			'subscriptions' => [],
+		];
+
 		$this->instance
 			->expects( 'get_site_information_default' )
 			->once()
-			->andReturn(
-				(object) [
-					'subscriptions' => [],
-				],
-			);
+			->andReturn( $default );
+
+		$this->instance
+			->expects( 'set_site_information_transient' )
+			->once()
+			->with( $default, ( 5 * \MINUTE_IN_SECONDS ) );
 
 		$this->assertEquals( [], $this->instance->get_subscriptions() );
+	}
+
+	/**
+	 * Tests that a failed request is only remembered for a short time, and is not repeated within the same request.
+	 *
+	 * @covers ::get_myyoast_site_information
+	 *
+	 * @return void
+	 */
+	public function test_get_myyoast_site_information_with_failed_request() {
+		$default = (object) [
+			'url'           => 'https://example.org',
+			'subscriptions' => [],
+		];
+
+		$this->instance
+			->expects( 'get_site_information_transient' )
+			->once()
+			->andReturnFalse();
+
+		$this->instance
+			->expects( 'request_current_sites' )
+			->once()
+			->andReturnFalse();
+
+		$this->instance
+			->expects( 'map_site_information' )
+			->never();
+
+		$this->instance
+			->expects( 'get_site_information_default' )
+			->once()
+			->andReturn( $default );
+
+		$this->instance
+			->expects( 'set_site_information_transient' )
+			->once()
+			->with( $default, ( 5 * \MINUTE_IN_SECONDS ) );
+
+		$this->assertSame( $default, $this->instance->get_myyoast_site_information() );
+		$this->assertSame( $default, $this->instance->get_myyoast_site_information() );
 	}
 
 	/**

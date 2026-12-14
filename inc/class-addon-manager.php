@@ -291,7 +291,11 @@ class WPSEO_Addon_Manager {
 			return $this->site_information;
 		}
 
-		return $this->get_site_information_default();
+		$this->site_information = $this->get_site_information_default();
+
+		$this->set_site_information_transient( $this->site_information, ( 5 * MINUTE_IN_SECONDS ) );
+
+		return $this->site_information;
 	}
 
 	/**
@@ -728,7 +732,7 @@ class WPSEO_Addon_Manager {
 			return $api_request->get_response();
 		}
 
-		return $this->get_site_information_default();
+		return false;
 	}
 
 	/**
@@ -769,11 +773,12 @@ class WPSEO_Addon_Manager {
 	 * @codeCoverageIgnore
 	 *
 	 * @param stdClass $site_information The site information to save.
+	 * @param int      $expiration       The time until the site information expires, in seconds.
 	 *
 	 * @return void
 	 */
-	protected function set_site_information_transient( $site_information ) {
-		set_transient( self::SITE_INFORMATION_TRANSIENT, $site_information, DAY_IN_SECONDS );
+	protected function set_site_information_transient( $site_information, $expiration = DAY_IN_SECONDS ) {
+		set_transient( self::SITE_INFORMATION_TRANSIENT, $site_information, $expiration );
 		set_transient( self::SITE_INFORMATION_TRANSIENT_QUICK, $site_information, 60 );
 	}
 
