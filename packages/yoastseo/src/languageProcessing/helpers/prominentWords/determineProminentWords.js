@@ -4,6 +4,7 @@ import { getWordsFromTokens } from "../word/getAllWordsFromTree.js";
 import { normalizeSingle } from "../sanitize/quotes.js";
 import removeURLs from "../sanitize/removeURLs.js";
 import removeEmailAddresses from "../sanitize/removeEmailAddresses.js";
+import removePunctuation from "../sanitize/removePunctuation.js";
 import ProminentWord from "../../values/ProminentWord.js";
 
 // Zero-width space and byte order mark. The zero-width (non-)joiner is kept: some scripts, such as Persian, use it inside words.
@@ -128,7 +129,9 @@ function retrieveAbbreviations( words ) {
 
 /**
  * Gets the words from the sentence tokens of the given nodes, without URLs, email addresses and zero-width spaces.
- * Words with a hyphen stay one word. Tokens never go through HTML tag stripping,
+ * Words with a hyphen stay one word, but only within a sentence: a hyphen at the start or end of a paragraph,
+ * heading or sentence never joins it to the next one. A hyphen next to a space sticks to the word with the space
+ * (" -Dogs"), so words are trimmed before their punctuation is removed. Tokens never go through HTML tag stripping,
  * so decoded entities such as `<` and `>` can't remove any text.
  * Zero-width spaces (for example from `&#8203;`) are removed, so they don't count as a word or make two forms of one word.
  *
@@ -137,10 +140,10 @@ function retrieveAbbreviations( words ) {
  * @returns {string[]} The words, in their original case.
  */
 function getWordsFromNodes( nodes ) {
-	const tokens = nodes.flatMap( node => ( node.sentences || [] ).flatMap( sentence => sentence.tokens ) );
-
-	return getWordsFromTokens( tokens, false )
-		.map( word => removeEmailAddresses( removeURLs( word.replace( zeroWidthCharacters, "" ) ) ) )
+	return nodes
+		.flatMap( node => ( node.sentences || [] ).flatMap( sentence => getWordsFromTokens( sentence.tokens, false ) ) )
+		.map( word => removePunctuation( word.replace( zeroWidthCharacters, "" ).trim() ) )
+		.map( word => removeEmailAddresses( removeURLs( word ) ) )
 		.filter( word => word !== "" );
 }
 

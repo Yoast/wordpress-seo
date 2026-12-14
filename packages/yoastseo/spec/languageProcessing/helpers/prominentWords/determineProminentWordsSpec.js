@@ -644,6 +644,24 @@ describe( "getWordsFromTree", function() {
 		expect( getWordsFromTree( paper.getTree() ) ).toEqual( [ "Read", "now" ] );
 	} );
 
+	it( "does not join words with a hyphen across paragraphs or headings", function() {
+		const paper = buildPaper( "<p>cats</p><p>-dogs</p><p>pre-</p><p>ground</p><h2>Beans -</h2><p>coffee</p>" );
+
+		expect( getWordsFromTree( paper.getTree() ) ).toEqual( [ "cats", "dogs", "pre", "ground", "Beans", "coffee" ] );
+	} );
+
+	it( "removes the dash of paragraphs that start with a dash", function() {
+		const paper = buildPaper( "<p>Ingredients</p><p>- flour</p><p>- water</p>" );
+
+		expect( getWordsFromTree( paper.getTree() ) ).toEqual( [ "Ingredients", "flour", "water" ] );
+	} );
+
+	it( "removes a hyphen that is next to a space inside a paragraph", function() {
+		const paper = buildPaper( "<p>I like cats. -Dogs are fine, coffee - tea and pre-ground beans.</p>" );
+
+		expect( getWordsFromTree( paper.getTree() ) ).toEqual( [ "I", "like", "cats", "Dogs", "are", "fine", "coffee", "tea", "and", "pre-ground", "beans" ] );
+	} );
+
 	it( "keeps the word after a URL that is followed by a non-breaking space", function() {
 		const paper = buildPaper( "<p>See&nbsp;https://example.com/bread&nbsp;now.</p>" );
 
