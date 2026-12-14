@@ -367,6 +367,7 @@ class WPSEO_Addon_Manager {
 			if ( $is_no_update ) {
 				// Still convert subscription when no updates is available.
 				$data->no_update[ $plugin_file ] = $plugin_data;
+				unset( $data->response[ $plugin_file ] );
 
 				if ( $this->has_subscription_expired( $subscription ) ) {
 					unset( $data->no_update[ $plugin_file ]->package, $data->no_update[ $plugin_file ]->download_link );

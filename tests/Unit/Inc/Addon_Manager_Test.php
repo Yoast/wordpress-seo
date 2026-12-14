@@ -633,6 +633,7 @@ final class Addon_Manager_Test extends TestCase {
 			$updates    = $this->instance->check_for_updates( $data );
 
 			$this->assertTrue( isset( $updates->no_update['wp-seo-premium.php'] ) );
+			$this->assertFalse( isset( $updates->response['wp-seo-premium.php'] ) );
 		}
 	}
 
