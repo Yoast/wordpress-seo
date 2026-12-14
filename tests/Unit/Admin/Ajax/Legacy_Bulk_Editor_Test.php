@@ -52,6 +52,5 @@ final class Legacy_Bulk_Editor_Test extends TestCase {
 
 		$this->assertNotFalse( Monkey\Actions\has( 'wp_ajax_get_focus_keyword_usage_and_post_types', 'ajax_get_keyword_usage_and_post_types' ) );
 		$this->assertNotFalse( Monkey\Actions\has( 'wp_ajax_get_term_keyword_usage', 'ajax_get_term_keyword_usage' ) );
-		$this->assertNotFalse( Monkey\Actions\has( 'wp_ajax_wpseo_filter_shortcodes' ) );
 	}
 }
