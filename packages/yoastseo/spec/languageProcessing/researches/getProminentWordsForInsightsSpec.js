@@ -3,6 +3,7 @@ import getProminentWordsForInsights from "../../../src/languageProcessing/resear
 import Paper from "../../../src/values/Paper";
 import Researcher from "../../../src/languageProcessing/languages/en/Researcher";
 import CatalanResearcher from "../../../src/languageProcessing/languages/ca/Researcher";
+import IndonesianResearcher from "../../../src/languageProcessing/languages/id/Researcher";
 import ProminentWord from "../../../src/languageProcessing/values/ProminentWord";
 import getMorphologyData from "../../specHelpers/getMorphologyData";
 import buildTree from "../../specHelpers/parse/buildTree";
@@ -294,6 +295,18 @@ describe( "test for getting the text from the HTML tree", function() {
 			new ProminentWord( "lovely", "lovely", 12 ),
 			new ProminentWord( "animals", "animal", 12 ),
 		] ) );
+	} );
+
+	it( "counts Indonesian reduplicated plurals together with the singular", function() {
+		const paper = new Paper( "<p>Perpustakaan menyimpan buku-buku tua. Buku-buku itu berharga.</p>" +
+			"<p>Petugas membersihkan buku-buku dan memeriksa rak buku. Buku yang rusak diperbaiki.</p>" +
+			"<h2>Merawat buku-buku</h2><p>Simpan buku di tempat kering.</p>", { locale: "id_ID" } );
+
+		const researcher = new IndonesianResearcher( paper );
+		researcher.addResearchData( "morphology", getMorphologyData( "id" ) );
+
+		const words = getProminentWordsForInsights( paper, researcher );
+		expect( words ).toEqual( expect.arrayContaining( [ new ProminentWord( "buku", "buku", 7 ) ] ) );
 	} );
 
 	it( "stays fast on a long text with many escaped < and no >", function() {

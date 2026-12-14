@@ -10,6 +10,7 @@ import {
 } from "../../../../src/languageProcessing/helpers/prominentWords/determineProminentWords";
 import Paper from "../../../../src/values/Paper";
 import EnglishResearcher from "../../../../src/languageProcessing/languages/en/Researcher";
+import IndonesianResearcher from "../../../../src/languageProcessing/languages/id/Researcher";
 import buildTree from "../../../specHelpers/parse/buildTree";
 import getWords from "../../../../src/languageProcessing/helpers/word/getWords";
 import baseStemmer from "../../../../src/languageProcessing/helpers/morphology/baseStemmer";
@@ -660,6 +661,15 @@ describe( "getWordsFromTree", function() {
 		const paper = buildPaper( "<p>I like cats. -Dogs are fine, coffee - tea and pre-ground beans.</p>" );
 
 		expect( getWordsFromTree( paper.getTree() ) ).toEqual( [ "I", "like", "cats", "Dogs", "are", "fine", "coffee", "tea", "and", "pre-ground", "beans" ] );
+	} );
+
+	it( "keeps Indonesian reduplicated words together, also when an inline tag splits them", function() {
+		const paper = new Paper( "<p>Saya membaca buku-buku, <b>buku</b>-buku lama dan buku-<em>buku</em> baru.</p>" +
+			"<p>Anak-anaknya berlari-lari.</p>", { locale: "id_ID" } );
+		buildTree( paper, new IndonesianResearcher( paper ) );
+
+		expect( getWordsFromTree( paper.getTree() ) ).toEqual(
+			[ "Saya", "membaca", "buku-buku", "buku-buku", "lama", "dan", "buku-buku", "baru", "Anak-anaknya", "berlari-lari" ] );
 	} );
 
 	it( "keeps the word after a URL that is followed by a non-breaking space", function() {
