@@ -637,4 +637,16 @@ describe( "getWordsFromTree", function() {
 
 		expect( getWordsFromTree( paper.getTree() ) ).toEqual( [ "Visit", "or", "or", "mail", "about", "pre-ground", "coffee" ] );
 	} );
+
+	it( "removes a URL that inline tags split into several parts", function() {
+		const paper = buildPaper( "<p>Read <a href=\"#\">https://example.<b>com</b>/bread</a> now.</p>" );
+
+		expect( getWordsFromTree( paper.getTree() ) ).toEqual( [ "Read", "now" ] );
+	} );
+
+	it( "keeps the word after a URL that is followed by a non-breaking space", function() {
+		const paper = buildPaper( "<p>See&nbsp;https://example.com/bread&nbsp;now.</p>" );
+
+		expect( getWordsFromTree( paper.getTree() ) ).toEqual( [ "See", "now" ] );
+	} );
 } );
