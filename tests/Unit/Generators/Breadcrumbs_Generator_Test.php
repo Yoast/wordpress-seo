@@ -579,6 +579,110 @@ final class Breadcrumbs_Generator_Test extends TestCase {
 	}
 
 	/**
+	 * Tests the search result crumb, including that shortcodes in the search query are neutralised.
+	 *
+	 * @covers ::generate
+	 * @covers ::get_post_type_crumb
+	 * @covers ::get_system_page_crumb
+	 *
+	 * @dataProvider search_result_provider
+	 *
+	 * @param string $search_query The search query.
+	 * @param string $expected     The expected crumb text.
+	 *
+	 * @return void
+	 */
+	public function test_with_search_result( $search_query, $expected ) {
+		Monkey\Functions\when( 'esc_html' )->alias(
+			static function ( $text ) {
+				return \htmlspecialchars( $text, \ENT_QUOTES, 'UTF-8' );
+			},
+		);
+
+		$this->indexable                   = Mockery::mock( Indexable_Mock::class );
+		$this->indexable->object_type      = 'system-page';
+		$this->indexable->object_sub_type  = 'search-result';
+		$this->indexable->permalink        = null;
+		$this->indexable->breadcrumb_title = null;
+		$this->context->indexable          = $this->indexable;
+
+		$this->options
+			->expects( 'get' )
+			->with( 'breadcrumbs-home' )
+			->andReturn( '' );
+		$this->options
+			->expects( 'get' )
+			->with( 'breadcrumbs-searchprefix' )
+			->andReturn( 'You searched for' );
+
+		$this->current_page
+			->expects( 'get_page_type' )
+			->once()
+			->andReturn( 'Search_Result_Page' );
+		$this->current_page
+			->expects( 'is_simple_page' )
+			->once()
+			->andReturnFalse();
+		$this->current_page
+			->expects( 'is_paged' )
+			->once()
+			->andReturnFalse();
+
+		$this->repository
+			->expects( 'get_ancestors' )
+			->once()
+			->with( $this->indexable )
+			->andReturn( [] );
+
+		Monkey\Functions\expect( 'get_option' )
+			->once()
+			->with( 'page_for_posts' )
+			->andReturn( false );
+		Monkey\Functions\expect( 'get_option' )
+			->once()
+			->with( 'show_on_front' )
+			->andReturn( 'posts' );
+		Monkey\Functions\expect( 'get_search_query' )
+			->once()
+			->andReturn( $search_query );
+		Monkey\Functions\expect( 'get_search_link' )
+			->once()
+			->andReturn( 'https://example.com/search/query/' );
+
+		$this->assertSame(
+			[
+				[
+					'url'  => 'https://example.com/search/query/',
+					'text' => $expected,
+				],
+			],
+			$this->instance->generate( $this->context ),
+		);
+	}
+
+	/**
+	 * Provides data to test_with_search_result.
+	 *
+	 * @return array<string, array<string, string>> Test data to use.
+	 */
+	public static function search_result_provider() {
+		return [
+			'plain search query' => [
+				'search_query' => 'coffee',
+				'expected'     => 'You searched for coffee',
+			],
+			'search query with a shortcode' => [
+				'search_query' => '-[caption width="100"]CANARY[/caption]',
+				'expected'     => 'You searched for -&#91;caption width=&quot;100&quot;&#93;CANARY&#91;/caption&#93;',
+			],
+			'search query with HTML' => [
+				'search_query' => '<script>alert(1)</script>',
+				'expected'     => 'You searched for &lt;script&gt;alert(1)&lt;/script&gt;',
+			],
+		];
+	}
+
+	/**
 	 * Sets expectations based on the given scenario.
 	 *
 	 * @param string $scenario The scenario.
