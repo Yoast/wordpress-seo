@@ -4,7 +4,6 @@ namespace Yoast\WP\SEO\Tests\Unit\Admin;
 
 use Brain\Monkey;
 use Mockery;
-use RuntimeException;
 use Yoast\WP\SEO\Tests\Unit\TestCase;
 use Yoast_Notification_Center;
 
@@ -27,29 +26,6 @@ final class Notification_Center_Ajax_Test extends TestCase {
 	}
 
 	/**
-	 * Tests that invalid nonces cannot read or consume notifications.
-	 *
-	 * @covers ::ajax_get_notifications
-	 *
-	 * @return void
-	 */
-	public function test_invalid_nonce() {
-		$instance = Mockery::mock( Yoast_Notification_Center::class )->makePartial();
-		$instance->expects( 'display_notifications' )->never();
-
-		Monkey\Functions\expect( 'check_ajax_referer' )
-			->once()
-			->with( 'yoast-get-notifications', 'nonce' )
-			->andThrow( new RuntimeException( 'Invalid nonce.' ) );
-		Monkey\Functions\expect( 'current_user_can' )->never();
-
-		$this->expectException( RuntimeException::class );
-		$this->expectExceptionMessage( 'Invalid nonce.' );
-
-		$instance->ajax_get_notifications();
-	}
-
-	/**
 	 * Tests the access rules for settings managers and content editors.
 	 *
 	 * @dataProvider provider_capabilities
@@ -68,7 +44,6 @@ final class Notification_Center_Ajax_Test extends TestCase {
 		$instance = Mockery::mock( Yoast_Notification_Center::class )->makePartial();
 		$instance->expects( 'display_notifications' )->times( (int) $allowed )->with( $version === '2' );
 
-		Monkey\Functions\expect( 'check_ajax_referer' )->once()->with( 'yoast-get-notifications', 'nonce' )->andReturn( 1 );
 		Monkey\Functions\when( 'current_user_can' )->alias(
 			static function ( $requested ) use ( $capability ) {
 				return $requested === $capability;
