@@ -6,7 +6,7 @@ import {
 	collapseProminentWordsOnStem,
 	sortProminentWords,
 	retrieveAbbreviations,
-	getTextFromTree,
+	getWordsFromTree,
 } from "../../../../src/languageProcessing/helpers/prominentWords/determineProminentWords";
 import Paper from "../../../../src/values/Paper";
 import EnglishResearcher from "../../../../src/languageProcessing/languages/en/Researcher";
@@ -17,8 +17,8 @@ import JapaneseResearcher from "../../../../src/languageProcessing/languages/ja/
 import getMorphologyData from "../../../specHelpers/getMorphologyData";
 
 describe( "retrieveAbbreviations", function() {
-	it( "makes a list of all abbreviations from the input text", function() {
-		const input = "A CTA lowercase CTR WWF SEO US YOAST camelCase PascalCase";
+	it( "makes a list of all abbreviations from the input words", function() {
+		const input = [ "A", "CTA", "lowercase", "CTR", "WWF", "SEO", "US", "YOAST", "camelCase", "PascalCase", "CTA" ];
 		const expected = [
 			"cta",
 			"ctr",
@@ -588,16 +588,49 @@ describe( "getRelevantWordsFromPaperAttributes", function() {
 	} );
 } );
 
-describe( "getTextFromTree", function() {
-	const paper = new Paper( "<h2>A heading</h2><p>First <strong>sentence</strong> &amp; more. Second sentence.</p>" +
-		"<p><img src=\"data:image/png;base64,iVBORw0KGgo\" alt=\"An image\"></p><pre><code>Some code</code></pre>" );
-	buildTree( paper, new EnglishResearcher( paper ) );
+describe( "getWordsFromTree", function() {
+	/**
+	 * Builds a paper with a tree from the given HTML.
+	 *
+	 * @param {string} html The HTML of the paper.
+	 *
+	 * @returns {Paper} The paper with a tree.
+	 */
+	const buildPaper = html => {
+		const paper = new Paper( html );
+		buildTree( paper, new EnglishResearcher( paper ) );
+		return paper;
+	};
 
-	it( "returns the text of all sentences, without HTML, attributes or filtered elements", function() {
-		expect( getTextFromTree( paper.getTree() ) ).toEqual( "A heading First sentence & more.  Second sentence." );
+	it( "returns the words of all sentences, without HTML, attributes or filtered elements", function() {
+		const paper = buildPaper( "<h2>A heading</h2><p>First <strong>sentence</strong> &amp; more. Second sentence.</p>" +
+			"<p><img src=\"data:image/png;base64,iVBORw0KGgo\" alt=\"An image\"></p><pre><code>Some code</code></pre>" );
+
+		expect( getWordsFromTree( paper.getTree() ) ).toEqual( [ "A", "heading", "First", "sentence", "more", "Second", "sentence" ] );
 	} );
 
-	it( "returns only the text of the nodes that match the condition", function() {
-		expect( getTextFromTree( paper.getTree(), node => node.name === "h2" ) ).toEqual( "A heading" );
+	it( "returns only the words of the nodes that match the condition", function() {
+		const paper = buildPaper( "<h2>A heading</h2><p>First sentence.</p>" );
+
+		expect( getWordsFromTree( paper.getTree(), node => node.name === "h2" ) ).toEqual( [ "A", "heading" ] );
+	} );
+
+	it( "does not lose the words between decoded < and > characters", function() {
+		const paper = buildPaper( "<p>Prices are &lt; 50 euros.</p><h2>Step one -&gt; step two</h2>" );
+
+		expect( getWordsFromTree( paper.getTree() ) ).toEqual( [ "Prices", "are", "50", "euros", "Step", "one", "step", "two" ] );
+	} );
+
+	it( "removes zero-width spaces, and keeps the zero-width non-joiner inside words", function() {
+		const paper = buildPaper( "<p>The Beatles&#8203; with &#8203; John. Persian: \u0645\u06cc\u200c\u0634\u0648\u062f.</p>" );
+
+		expect( getWordsFromTree( paper.getTree() ) ).toEqual( [ "The", "Beatles", "with", "John", "Persian", "\u0645\u06cc\u200c\u0634\u0648\u062f" ] );
+	} );
+
+	it( "removes URLs and email addresses, and keeps words with a hyphen together", function() {
+		const paper = buildPaper( "<p>Visit https://www.example.com/coffee-beans?ref=blog or www.yoast.com, " +
+			"or mail info@example.com about pre-ground coffee.</p>" );
+
+		expect( getWordsFromTree( paper.getTree() ) ).toEqual( [ "Visit", "or", "or", "mail", "about", "pre-ground", "coffee" ] );
 	} );
 } );

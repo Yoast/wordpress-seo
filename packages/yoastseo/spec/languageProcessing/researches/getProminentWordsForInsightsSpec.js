@@ -280,4 +280,32 @@ describe( "test for getting the text from the HTML tree", function() {
 		getProminentWordsForInsights( paper, researcher );
 		expect( paper.getTree() ).toBeNull();
 	} );
+
+	it( "does not lose the words between an escaped < and an escaped > in different paragraphs", function() {
+		const paper = new Paper( "<p>Prices are &lt; 50 euros.</p>" + "<p>Cats are lovely animals.</p>".repeat( 12 ) +
+			"<p>Step one -&gt; step two.</p>" );
+
+		const researcher = new Researcher( paper );
+		researcher.addResearchData( "morphology", morphologyData );
+
+		const words = getProminentWordsForInsights( paper, researcher );
+		expect( words ).toEqual( expect.arrayContaining( [
+			new ProminentWord( "cats", "cat", 12 ),
+			new ProminentWord( "lovely", "lovely", 12 ),
+			new ProminentWord( "animals", "animal", 12 ),
+		] ) );
+	} );
+
+	it( "stays fast on a long text with many escaped < and no >", function() {
+		const paper = new Paper( "<p>" + "&lt; x. ".repeat( 20000 ) + "</p>" );
+
+		const researcher = new Researcher( paper );
+		researcher.addResearchData( "morphology", morphologyData );
+		// Build the tree first: only the research itself is timed.
+		buildTree( paper, researcher );
+
+		const start = Date.now();
+		getProminentWordsForInsights( paper, researcher );
+		expect( Date.now() - start ).toBeLessThan( 1000 );
+	} );
 } );

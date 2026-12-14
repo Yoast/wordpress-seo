@@ -543,4 +543,17 @@ describe( "test for getting the text from the HTML tree", function() {
 		prominentWordsResearch( paper, researcher );
 		expect( paper.getTree() ).toBeNull();
 	} );
+
+	it( "does not lose the words between an escaped < and an escaped > in different paragraphs or subheadings", function() {
+		const paper = new Paper( "<h2>Prices &lt; 50 euros</h2><p>Prices are &lt; 50 euros.</p>" + body +
+			"<h2>Dogs -&gt; birds</h2><p>Step one -&gt; step two.</p>" );
+
+		const researcher = new Researcher( paper );
+
+		const words = prominentWordsResearch( paper, researcher );
+		expect( words.prominentWords ).toEqual( expect.arrayContaining( [
+			new ProminentWord( "cats", "cats", 101 ),
+			new ProminentWord( "prices", "prices", 4 ),
+		] ) );
+	} );
 } );

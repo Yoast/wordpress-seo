@@ -3,7 +3,8 @@ import {
 	collapseProminentWordsOnStem,
 	filterProminentWords,
 	getProminentWords,
-	getTextFromTree,
+	getProminentWordsFromWords,
+	getWordsFromTree,
 	retrieveAbbreviations,
 	sortProminentWords,
 } from "../helpers/prominentWords/determineProminentWords.js";
@@ -20,7 +21,8 @@ import { ensureTree } from "../../parse/ensureTree.js";
 /**
  * Retrieves the prominent words from the given paper.
  *
- * The words come from the text in the paper's HTML tree. If the paper has no tree yet, one is built and set on the paper.
+ * The words come from the sentence tokens in the paper's HTML tree, like in the other tree-based researches.
+ * If the paper has no tree yet, one is built and set on the paper.
  * Languages with a custom helper to get words (Japanese) still use the raw paper text.
  *
  * @param {Paper}      paper      The paper to determine the prominent words of.
@@ -36,21 +38,17 @@ function getProminentWordsForInsights( paper, researcher ) {
 	// An optional custom helper to get words from the text.
 	const getWordsCustomHelper = researcher.getHelper( "getWordsCustomHelper" );
 
-	let text;
+	let prominentWordsFromText;
 	if ( getWordsCustomHelper ) {
-		text = paper.getText();
+		// We don't want to include URLs or email addresses in prominent words.
+		const text = removeEmailAddresses( removeURLs( paper.getText() ) );
+		// If the language has a custom helper to get words from the text, we don't retrieve the abbreviations.
+		prominentWordsFromText = getProminentWords( text, [], stemmer, functionWords, getWordsCustomHelper );
 	} else {
 		ensureTree( paper, researcher );
-		text = getTextFromTree( paper.getTree() );
+		const words = getWordsFromTree( paper.getTree() );
+		prominentWordsFromText = getProminentWordsFromWords( words, retrieveAbbreviations( words ), stemmer, functionWords );
 	}
-	// We don't want to include URLs or email addresses in prominent words.
-	text = removeURLs( text );
-	text = removeEmailAddresses( text );
-
-	// If the language has a custom helper to get words from the text, we don't retrieve the abbreviation.
-	const abbreviations = getWordsCustomHelper ? [] : retrieveAbbreviations( text );
-
-	const prominentWordsFromText = getProminentWords( text, abbreviations, stemmer, functionWords, getWordsCustomHelper );
 
 	const collapsedWords = collapseProminentWordsOnStem( prominentWordsFromText );
 	sortProminentWords( collapsedWords );
