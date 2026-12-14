@@ -435,10 +435,36 @@ X is the number of images, not the number of keyphrase occurrences.
 | Red           | 3     | No images                  | **Images**: No images appear on this page. **Add some!** |
 | Green         | 9     | There are at least 1 image | **Images**: Good job!                                    |
 
-### 9) Alt text length
+### 9) Image alt attributes
+**What it does**: Checks if all assessed images have an alt attribute. By default, it assesses the images in the text; a platform can scope all image assessments to the item's own images by providing the Paper's `providedImages` attribute.
+
+An empty alt attribute (`alt=""`) or an alt text of only whitespace counts as missing. We cannot yet tell decorative images (where `alt=""` is correct) from meaningful ones.
+
+**When it applies**: Always. With no images, it shows a red result next to the one from [Images](#8-images), the same as on product pages.
+
+**Name in code**: ImageAltTagsAssessment
+
+**Flagged items**: the result names the images without alt text in `flaggedItems`, each once, by their `id`, else their `src`. An image with neither is counted but not named.
+
+**Feedback strings**: the strings below are the defaults. A platform can replace them through `callbacks.getResultTexts`; see [Image alt attributes on product pages](SCORING%20SEO%20PRODUCT.md#1-image-alt-attributes).
+
+**Title URL**: https://yoa.st/33c (link placement is in bold in the feedback strings)
+
+**Call to action URL**: https://yoa.st/33d (link placement is in bold in the feedback strings)
+
+Shopify store posts and pages use https://yoa.st/shopify40 and https://yoa.st/shopify41 instead.
+
+| Traffic light | Score | Criterion                                 | Feedback                                                                                                 |
+|---------------|-------|-------------------------------------------|----------------------------------------------------------------------------------------------------------|
+| Red           | 3     | No images                                 | **Image alt attributes**: This page does not have images with alt attributes. **Add some!**              |
+| Red           | 3     | None of the images have alt attributes    | **Image alt attributes**: None of the images have alt attributes. **Add alt attributes to your images!** |
+| Red           | 3     | Not all of the images have alt attributes | **Image alt attributes**: X image(s) out of Y don't have alt attributes. **Add alt attributes to your images!** |
+| Green         | 9     | All of the images have alt attributes     | **Image alt attributes**: All images have alt attributes. Good job!                                      |
+
+### 10) Alt text length
 **What it does**: Checks whether the assessed images have alt text that is likely too short (10 characters or fewer; Japanese: 5) or too long (200 characters or more; Japanese: 100). By default, it assesses the images in the text; a platform can scope all image assessments to the item's own images by providing the Paper's `providedImages` attribute.
 
-Images without alt text are not counted as too short: that case is covered by [Image alt attributes](SCORING%20SEO%20PRODUCT.md#1-image-alt-attributes).
+Images without alt text are not counted as too short: that case is covered by [Image alt attributes](#9-image-alt-attributes).
 
 **When it applies**: Only when at least one assessed image has alt text that is too short or too long. There is no good range for alt text length, so there is no green traffic light: when nothing is flagged the assessment returns a result without a score and without a text, which `Assessor.isValidResult` drops, and the assessment is not shown at all.
 
@@ -461,7 +487,7 @@ Each feedback text is two separately translated sentences: the count, then the a
 | Orange        | 6     | X images have alt text of 200 characters or more             | **Alt text length**: X of your images have very long alt text. **Consider making the alt text shorter than 200 characters.** |
 | Orange        | 6     | Both cases occur on the same page                            | **Alt text length**: X of your images have very short or very long alt text. **Consider making the alt text longer than 10 and shorter than 200 characters.** |
 
-### 10) Duplicate alt text
+### 11) Duplicate alt text
 **What it does**: Checks whether two or more different assessed images share the same alt text. Alt texts are compared trimmed and lowercased. By default it assesses the images in the text; a platform can scope all image assessments to the item's own images by providing the Paper's `providedImages` attribute.
 
 Two entries count as the same image, not as a duplicate, when they have the same `id` (provided images only), or else the same `src`. An image with neither counts as a different image. On the text path, the same image in two sizes has two `src` values, so it counts as two images. Images without alt text are not counted: several decorative images with an empty alt text are correct.
@@ -486,7 +512,7 @@ returned object is used as is, so an omitted key renders as an empty result text
 |---------------|-------|------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------|
 | Orange        | 6     | Two or more different images share the same alt text | **Duplicate alt text**: X of your images don't have unique alt text. **Give each image its own alt text.** |
 
-### 11) Redundant phrase in alt text
+### 12) Redundant phrase in alt text
 **What it does**: Checks whether the assessed images have alt text with a redundant phrase such as "Image of", "A picture showing" or "This image depicts" — usually opening the alt text, but sometimes occurring in the middle or at the end in some languages (Hungarian, Japanese, Turkish).
 
 **When it applies**: Only when at least one assessed image has alt text with a redundant phrase.
@@ -504,7 +530,7 @@ returned object is used as is, so an omitted key renders as an empty result text
 |---------------|-------|-------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | Orange        | 6     | At least 1 image has alt text with a redundant phrase | **Redundant phrase in alt text**: X of your images have alt text with a phrase like "Image of" or similar. **Remove it as screen readers already announce that it's an image. You may keep phrases that describe the type of image (e.g. “photograph”, “illustration”, “screenshot”) if the type is worth pointing out.** |
 
-### 12) Non-descriptive alt text
+### 13) Non-descriptive alt text
 **What it does**: Checks whether the assessed images have alt text that consists only of a meaningless phrase: a placeholder ("Untitled", "N/A", "Alt text"), a file name ("IMG_1234", "red-shoes.jpg", or the image's own file name), or a generic default that says nothing about the image ("Product image", "Image 1"). The whole alt text is matched: "Product image" is flagged, "Product image of a red bike on a beach" is not.
 
 Some checks work in every language: only numbers or punctuation, a name ending in an image file extension, file names that cameras, phones or WhatsApp generate, English screenshot names ("Screenshot 2026-03-14 at 10.32.45"), and the image's own file name, also when the image is a resized, scaled or edited copy ("red-bike" for `red-bike-1024x576.jpg`). The English phrases are also checked in every other language that has a researcher of its own, without words that are ordinary words in other languages ("file", "pic", "alt", "null", "todo", "na"). Languages without a researcher of their own only get the checks above. Each language can add phrases of its own; only English has them for now.
@@ -524,7 +550,7 @@ Some checks work in every language: only numbers or punctuation, a name ending i
 |---------------|-------|---------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | Red           | 3     | At least 1 image has non-descriptive alt text     | **Non-descriptive alt text**: X of your images have alt text that doesn't describe the image. **Describe what the image shows, or leave the alt text empty if the image is decorative.** |
 
-### 13) Title (only in Premium)
+### 14) Title (only in Premium)
 **What it does**: Checks for the presence of a title.
 
 **When it applies**: Always. Does not apply to taxonomies.

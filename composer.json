@@ -1,7 +1,7 @@
 {
 	"name": "yoast/wordpress-seo",
 	"description": "Improve your WordPress SEO: Write better content and have a fully optimized WordPress site using the Yoast SEO plugin.",
-	"license": "GPL-2.0-or-later",
+	"license": "GPL-3.0-or-later",
 	"type": "wordpress-plugin",
 	"keywords": [
 		"wordpress",

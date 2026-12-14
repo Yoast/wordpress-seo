@@ -5,6 +5,7 @@ import Heading from "./Heading";
 /**
  * Creates a HTML section element with an optional heading.
  *
+ * @deprecated Only for internal use in this package. Do not use in new code.
  * @param {Object} props The props to use.
  * @param {string} [props.className] The class name of the section.
  * @param {string} [props.headingText] The heading text.

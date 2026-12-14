@@ -3,6 +3,7 @@
 // phpcs:disable Yoast.NamingConventions.NamespaceName.TooLong -- Needed in the folder structure.
 namespace Yoast\WP\SEO\Tests\Unit\Abilities\User_Interface\Abilities;
 
+use Brain\Monkey;
 use Mockery;
 use stdClass;
 use Yoast\WP\SEO\Abilities\Application\SEO_Data_Optimization_Status_Collector;
@@ -115,25 +116,40 @@ final class Get_SEO_Data_Optimization_Status_Ability_Test extends TestCase {
 	}
 
 	/**
-	 * Tests that execute returns the status of the collector.
+	 * Tests that execute returns the status of the collector with the URL of the Tools page.
 	 *
 	 * @covers ::execute
 	 *
 	 * @return void
 	 */
 	public function test_execute() {
-		$status = [
-			'optimization_enabled'  => true,
-			'optimization_complete' => false,
-		];
+		$this->collector
+			->expects( 'get' )
+			->once()
+			->andReturn(
+				[
+					'optimization_enabled'  => true,
+					'optimization_complete' => false,
+				],
+			);
 
-		$this->collector->expects( 'get' )->once()->andReturn( $status );
+		Monkey\Functions\expect( 'admin_url' )
+			->once()
+			->with( 'admin.php?page=wpseo_tools' )
+			->andReturn( 'https://example.org/wp-admin/admin.php?page=wpseo_tools' );
 
-		$this->assertSame( $status, $this->instance->execute() );
+		$this->assertSame(
+			[
+				'optimization_enabled'  => true,
+				'optimization_complete' => false,
+				'optimization_url'      => 'https://example.org/wp-admin/admin.php?page=wpseo_tools',
+			],
+			$this->instance->execute(),
+		);
 	}
 
 	/**
-	 * Tests that get_args accepts no input and returns the status as booleans.
+	 * Tests that get_args accepts no input and returns the status as booleans, with the URL of the Tools page.
 	 *
 	 * @covers ::get_args
 	 *
@@ -144,7 +160,7 @@ final class Get_SEO_Data_Optimization_Status_Ability_Test extends TestCase {
 		$this->assertEquals(
 			[
 				'label'               => 'Get SEO Data Optimization Status',
-				'description'         => 'Get whether the SEO data optimization of Yoast SEO is enabled, and whether it is complete. The abilities that get or update the SEO data of posts, terms and authors, and the abilities that get the scores, are only available when the SEO data optimization is enabled, and only find content whose SEO data has been optimized, so while the SEO data optimization has not finished, they can miss content that exists. This status explains why those abilities can be missing or not find content that exists. A user who can manage the SEO settings can start the SEO data optimization from the Tools page of the plugin.',
+				'description'         => 'Get whether the SEO data optimization of Yoast SEO is enabled, and whether it is complete. The abilities that get or update the SEO data of posts, terms and authors, and the abilities that get the scores, are only available when the SEO data optimization is enabled, and only find content whose SEO data has been optimized, so while the SEO data optimization has not finished, they can miss content that exists. This status explains why those abilities can be missing or not find content that exists. Only a user who can manage the options of the site, like an administrator, can start the SEO data optimization, from the Tools page of the plugin.',
 				'category'            => 'yoast-seo',
 				'input_schema'        => [
 					'type'                 => 'object',
@@ -161,6 +177,11 @@ final class Get_SEO_Data_Optimization_Status_Ability_Test extends TestCase {
 						'optimization_complete' => [
 							'type'        => 'boolean',
 							'description' => 'Whether the SEO data optimization is complete for the data that the SEO data and score abilities read. Always false when the SEO data optimization is disabled.',
+						],
+						'optimization_url'      => [
+							'type'        => 'string',
+							'format'      => 'uri',
+							'description' => 'The URL of the Tools page of the plugin, where a user who can manage the options of the site, like an administrator, starts the SEO data optimization.',
 						],
 					],
 				],

@@ -281,6 +281,7 @@ Release date: 2026-12-15
 #### Other
 
 * Aligns the `yoast-seo/update-post-seo-data` ability with the settings UI for WooCommerce products.
+* Improves compatibility with WooCommerce 11.4 by keeping the `og:type` set by Yoast SEO on the shop page, products and product category, brand and tag pages.
 
 = 29.0 =
 
