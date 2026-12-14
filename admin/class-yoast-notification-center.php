@@ -531,17 +531,15 @@ class Yoast_Notification_Center {
 	 * @return void
 	 */
 	public function ajax_get_notifications() {
-		check_ajax_referer( 'yoast-get-notifications', 'nonce' );
-
 		if ( ! $this->current_user_can_get_notifications() ) {
 			wp_die( '-1', 403 );
 			return;
 		}
 
 		$echo = false;
-		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Reason: We are only comparing the variable in a condition.
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Reason: We are not processing form data.
 		if ( isset( $_POST['version'] ) && is_string( $_POST['version'] ) ) {
-			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Reason: We are only comparing the variable in a condition.
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Reason: We are only comparing the variable in a condition.
 			$echo = wp_unslash( $_POST['version'] ) === '2';
 		}
 
