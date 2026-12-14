@@ -3,13 +3,13 @@ import {
 	collapseProminentWordsOnStem,
 	filterProminentWords,
 	getProminentWords,
-	getProminentWordsFromWords,
 	getWordsFromTree,
 	retrieveAbbreviations,
 	sortProminentWords,
 } from "../helpers/prominentWords/determineProminentWords.js";
 import removeURLs from "../helpers/sanitize/removeURLs.js";
 import removeEmailAddresses from "../helpers/sanitize/removeEmailAddresses.js";
+import { normalizeSingle } from "../helpers/sanitize/quotes.js";
 import { ensureTree } from "../../parse/ensureTree.js";
 
 /**
@@ -42,12 +42,13 @@ function getProminentWordsForInsights( paper, researcher ) {
 	if ( getWordsCustomHelper ) {
 		// We don't want to include URLs or email addresses in prominent words.
 		const text = removeEmailAddresses( removeURLs( paper.getText() ) );
+		const words = getWordsCustomHelper( normalizeSingle( text ).toLocaleLowerCase() );
 		// If the language has a custom helper to get words from the text, we don't retrieve the abbreviations.
-		prominentWordsFromText = getProminentWords( text, [], stemmer, functionWords, getWordsCustomHelper );
+		prominentWordsFromText = getProminentWords( words, [], stemmer, functionWords );
 	} else {
 		ensureTree( paper, researcher );
 		const words = getWordsFromTree( paper.getTree() );
-		prominentWordsFromText = getProminentWordsFromWords( words, retrieveAbbreviations( words ), stemmer, functionWords );
+		prominentWordsFromText = getProminentWords( words, retrieveAbbreviations( words ), stemmer, functionWords );
 	}
 
 	const collapsedWords = collapseProminentWordsOnStem( prominentWordsFromText );

@@ -1,6 +1,5 @@
 import { memoize, uniq } from "lodash";
 
-import getWords from "../word/getWords.js";
 import { getWordsFromTokens } from "../word/getAllWordsFromTree.js";
 import { normalizeSingle } from "../sanitize/quotes.js";
 import removeURLs from "../sanitize/removeURLs.js";
@@ -129,7 +128,7 @@ function retrieveAbbreviations( words ) {
 
 /**
  * Gets the words from the sentence tokens of the given nodes, without URLs, email addresses and zero-width spaces.
- * Words with a hyphen stay one word, as in `getWords`. Tokens never go through HTML tag stripping,
+ * Words with a hyphen stay one word. Tokens never go through HTML tag stripping,
  * so decoded entities such as `<` and `>` can't remove any text.
  * Zero-width spaces (for example from `&#8203;`) are removed, so they don't count as a word or make two forms of one word.
  *
@@ -241,7 +240,7 @@ const computeProminentWordsMemoized = memoize( ( words, abbreviations, stemmer, 
 
 
 /**
- * Gets prominent words from a list of words.
+ * Gets prominent words from a list of words. The result is memoized, so callers must not change the returned objects.
  *
  * @param {string[]} words         The words to retrieve the prominent words from.
  * @param {string[]} abbreviations The abbreviations that occur in the text and attributes of the paper.
@@ -250,7 +249,7 @@ const computeProminentWordsMemoized = memoize( ( words, abbreviations, stemmer, 
  *
  * @returns {ProminentWord[]} All prominent words for these words.
  */
-function getProminentWordsFromWords( words, abbreviations, stemmer, functionWords ) {
+function getProminentWords( words, abbreviations, stemmer, functionWords ) {
 	if ( words.length === 0 ) {
 		return [];
 	}
@@ -261,50 +260,22 @@ function getProminentWordsFromWords( words, abbreviations, stemmer, functionWord
 }
 
 /**
- * Gets prominent words from the paper text.
+ * Gets prominent words from the words of the keyphrase, synonyms, meta description, title and subheadings.
+ * Not memoized: the caller changes the number of occurrences of the returned objects.
  *
- * @param {string} text             The text to retrieve the prominent words from.
- * @param {string[]} abbreviations  The abbreviations that occur in the text and attributes of the paper.
- * @param {Function} stemmer        The available stemmer.
- * @param {Array} functionWords     The available function words list.
- * @param {function} getWordsCustomHelper   The custom helper to get words.
- *
- * @returns {ProminentWord[]} All prominent words sorted and filtered for this text.
- */
-function getProminentWords( text, abbreviations, stemmer, functionWords, getWordsCustomHelper ) {
-	if ( text === "" ) {
-		return [];
-	}
-
-	const words = getWordsCustomHelper
-		? getWordsCustomHelper( normalizeSingle( text ).toLocaleLowerCase() )
-		: getWords( normalizeSingle( text ).toLocaleLowerCase() );
-
-	return computeProminentWordsMemoized( words, abbreviations, stemmer, functionWords );
-}
-
-/**
- * Gets prominent words from keyphrase and synonyms, metadescription, title, and subheadings.
- *
- * @param {string[]} attributes     The array with attributes to process.
- * @param {string[]} abbreviations  The abbreviations that occur in the text and attributes of the paper.
- * @param {Function} stemmer        The available stemmer.
- * @param {Array} functionWords     The available function words list.
- * @param {function} getWordsCustomHelper   The custom helper to get words.
+ * @param {string[]} words         The words of the paper attributes.
+ * @param {string[]} abbreviations The abbreviations that occur in the text and attributes of the paper.
+ * @param {Function} stemmer       The available stemmer.
+ * @param {Array}    functionWords The available function words list.
  *
  * @returns {ProminentWord[]} Prominent words from the paper attributes.
  */
-function getProminentWordsFromPaperAttributes( attributes, abbreviations, stemmer, functionWords, getWordsCustomHelper ) {
-	const wordsFromAttributes = getWordsCustomHelper
-		? getWordsCustomHelper( attributes.join( " " ).toLocaleLowerCase() )
-		: getWords( attributes.join( " " ).toLocaleLowerCase() );
-
-	return computeProminentWords( wordsFromAttributes, abbreviations, stemmer, functionWords );
+function getProminentWordsFromPaperAttributes( words, abbreviations, stemmer, functionWords ) {
+	return computeProminentWords( words.map( word => word.toLocaleLowerCase() ), abbreviations, stemmer, functionWords );
 }
 
 export {
 	getProminentWords,
-	getProminentWordsFromWords,
 	getWordsFromNodes,
 	getWordsFromTree,
 	getProminentWordsFromPaperAttributes,
@@ -316,7 +287,6 @@ export {
 
 export default {
 	getProminentWords,
-	getProminentWordsFromWords,
 	getWordsFromNodes,
 	getWordsFromTree,
 	getProminentWordsFromPaperAttributes,

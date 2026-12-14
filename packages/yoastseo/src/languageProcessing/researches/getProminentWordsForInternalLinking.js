@@ -6,7 +6,6 @@ import {
 	filterProminentWords,
 	getProminentWords,
 	getProminentWordsFromPaperAttributes,
-	getProminentWordsFromWords,
 	getWordsFromNodes,
 	getWordsFromTree,
 	retrieveAbbreviations,
@@ -16,6 +15,7 @@ import { getSubheadingsTopLevel, removeSubheadingsTopLevel } from "../helpers/ht
 import baseStemmer from "../helpers/morphology/baseStemmer.js";
 import removeURLs from "../helpers/sanitize/removeURLs.js";
 import removeEmailAddresses from "../helpers/sanitize/removeEmailAddresses.js";
+import { normalizeSingle } from "../helpers/sanitize/quotes.js";
 import { ensureTree } from "../../parse/ensureTree.js";
 
 /**
@@ -47,43 +47,40 @@ const sanitizeText = function( text ) {
 const isTopLevelSubheading = node => /^h[2-3]$/i.test( node.name );
 
 /**
- * @typedef TextContent
- * @property {string}   text        The full text, without URLs and email addresses.
- * @property {string}   bodyText    The text without the level 2 and 3 subheadings.
- * @property {string[]} subheadings The texts of the level 2 and 3 subheadings.
+ * @typedef ContentWords
+ * @property {string[]} words           All words, used for the length check and the abbreviations. Empty for the raw-text path.
+ * @property {string[]} bodyWords       The words without the ones in level 2 and 3 subheadings.
+ * @property {string[]} subheadingWords The words in level 2 and 3 subheadings.
+ * @property {string}   [text]          The raw text without URLs and email addresses. Only for the raw-text path.
  */
 
 /**
- * Gets the content from the raw paper text, for languages with a custom helper to get words (Japanese).
+ * Gets the words from the raw paper text, for languages with a custom helper to get words (Japanese).
  *
- * @param {Paper} paper The paper.
+ * @param {Paper}    paper                The paper.
+ * @param {function} getWordsCustomHelper The custom helper to get words.
  *
- * @returns {TextContent} The content to determine the prominent words from.
+ * @returns {ContentWords} The words to determine the prominent words from.
  */
-const getContentFromText = function( paper ) {
+const getContentFromText = function( paper, getWordsCustomHelper ) {
 	const text = sanitizeText( paper.getText() );
+	const toWords = textToSplit => getWordsCustomHelper( normalizeSingle( textToSplit ).toLocaleLowerCase() );
 	return {
 		text,
-		bodyText: removeSubheadingsTopLevel( text ),
-		subheadings: getSubheadingsTopLevel( text ).map( subheading => subheading[ 2 ] ),
+		words: [],
+		bodyWords: toWords( removeSubheadingsTopLevel( text ) ),
+		subheadingWords: toWords( getSubheadingsTopLevel( text ).map( subheading => subheading[ 2 ] ).join( " " ) ),
 	};
 };
 
 /**
- * @typedef TreeContent
- * @property {string[]} words       All words, used for the length check and the abbreviations.
- * @property {string[]} bodyWords   The words without the ones in level 2 and 3 subheadings.
- * @property {string[]} subheadings The texts of the level 2 and 3 subheadings, rebuilt from their words.
- */
-
-/**
- * Gets the content from the sentence tokens in the paper's HTML tree, without URLs and email addresses.
+ * Gets the words from the sentence tokens in the paper's HTML tree, without URLs and email addresses.
  * Builds the tree if the paper has none yet (mutating the paper).
  *
  * @param {Paper}      paper      The paper.
  * @param {Researcher} researcher The researcher.
  *
- * @returns {TreeContent} The content to determine the prominent words from.
+ * @returns {ContentWords} The words to determine the prominent words from.
  */
 const getContentFromTree = function( paper, researcher ) {
 	ensureTree( paper, researcher );
@@ -91,7 +88,7 @@ const getContentFromTree = function( paper, researcher ) {
 	return {
 		words: getWordsFromTree( tree ),
 		bodyWords: getWordsFromTree( tree, node => ! isTopLevelSubheading( node ) ),
-		subheadings: tree.findAll( isTopLevelSubheading ).map( subheading => getWordsFromNodes( [ subheading ] ).join( " " ) ),
+		subheadingWords: getWordsFromNodes( tree.findAll( isTopLevelSubheading ) ),
 	};
 };
 
@@ -99,42 +96,16 @@ const getContentFromTree = function( paper, researcher ) {
  * Checks whether the text is long enough to get internal linking suggestions:
  * at least 100 words, or at least 200 characters when the language has a custom helper to count the length.
  *
- * @param {TextContent|TreeContent} content           The content of the paper.
- * @param {function}                customCountLength The optional custom helper to count the length.
+ * @param {ContentWords} content           The words of the paper.
+ * @param {function}     customCountLength The optional custom helper to count the length.
  *
  * @returns {boolean} Whether the text is long enough.
  */
 const isLongEnough = function( content, customCountLength ) {
-	if ( content.words ) {
+	if ( typeof content.text === "undefined" ) {
 		return content.words.length >= 100;
 	}
 	return customCountLength ? customCountLength( content.text ) >= 200 : countWords( content.text ) >= 100;
-};
-
-/**
- * Gets the abbreviations and the prominent words from the body of the text.
- * Languages with a custom helper to get words (Japanese) get no abbreviations.
- *
- * @param {TextContent|TreeContent} content              The content of the paper.
- * @param {string[]}                attributes           The paper attributes, such as the keyphrase and the title.
- * @param {Function}                stemmer              The available stemmer.
- * @param {Array}                   functionWords        The available function words list.
- * @param {function}                getWordsCustomHelper The optional custom helper to get words.
- *
- * @returns {{abbreviations: string[], prominentWords: ProminentWord[]}} The abbreviations and the prominent words from the body.
- */
-const getProminentWordsFromBody = function( content, attributes, stemmer, functionWords, getWordsCustomHelper ) {
-	if ( getWordsCustomHelper ) {
-		return {
-			abbreviations: [],
-			prominentWords: getProminentWords( content.bodyText, [], stemmer, functionWords, getWordsCustomHelper ),
-		};
-	}
-	const abbreviations = retrieveAbbreviations( content.words.concat( getWords( attributes.join( " " ) ) ) );
-	return {
-		abbreviations,
-		prominentWords: getProminentWordsFromWords( content.bodyWords, abbreviations, stemmer, functionWords ),
-	};
 };
 
 /**
@@ -166,7 +137,7 @@ function getProminentWordsForInternalLinking( paper, researcher ) {
 	// An optional custom helper to count length to use instead of countWords.
 	const customCountLength = researcher.getHelper( "customCountLength" );
 
-	const content = getWordsCustomHelper ? getContentFromText( paper ) : getContentFromTree( paper, researcher );
+	const content = getWordsCustomHelper ? getContentFromText( paper, getWordsCustomHelper ) : getContentFromTree( paper, researcher );
 	const metadescription = sanitizeText( paper.getDescription() );
 	const title = sanitizeText( paper.getTitle() );
 
@@ -183,19 +154,16 @@ function getProminentWordsForInternalLinking( paper, researcher ) {
 		return result;
 	}
 
-	const attributes = [
-		paper.getKeyword(),
-		paper.getSynonyms(),
-		title,
-		metadescription,
-		content.subheadings.join( " " ),
-	];
+	// The keyphrase, synonyms, title and meta description are not part of the HTML tree, so they are split into words here.
+	const textFields = [ paper.getKeyword(), paper.getSynonyms(), title, metadescription ].join( " " );
+	const textFieldWords = getWordsCustomHelper ? getWordsCustomHelper( textFields.toLocaleLowerCase() ) : getWords( textFields );
+	const attributeWords = textFieldWords.concat( content.subheadingWords );
 
-	const { abbreviations, prominentWords: prominentWordsFromText } = getProminentWordsFromBody(
-		content, attributes, stemmer, functionWords, getWordsCustomHelper );
+	// If the language has a custom helper to get words from the text, we don't retrieve the abbreviations.
+	const abbreviations = getWordsCustomHelper ? [] : retrieveAbbreviations( content.words.concat( attributeWords ) );
 
-	const prominentWordsFromPaperAttributes = getProminentWordsFromPaperAttributes(
-		attributes, abbreviations, stemmer, functionWords, getWordsCustomHelper );
+	const prominentWordsFromText = getProminentWords( content.bodyWords, abbreviations, stemmer, functionWords );
+	const prominentWordsFromPaperAttributes = getProminentWordsFromPaperAttributes( attributeWords, abbreviations, stemmer, functionWords );
 
 	/*
 	 * If a word is used in any of the attributes, its weight is automatically high.

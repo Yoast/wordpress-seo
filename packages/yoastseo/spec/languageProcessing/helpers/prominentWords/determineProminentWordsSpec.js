@@ -11,6 +11,7 @@ import {
 import Paper from "../../../../src/values/Paper";
 import EnglishResearcher from "../../../../src/languageProcessing/languages/en/Researcher";
 import buildTree from "../../../specHelpers/parse/buildTree";
+import getWords from "../../../../src/languageProcessing/helpers/word/getWords";
 import baseStemmer from "../../../../src/languageProcessing/helpers/morphology/baseStemmer";
 import getWordsCustomHelper from "../../../../src/languageProcessing/languages/ja/helpers/getWords";
 import JapaneseResearcher from "../../../../src/languageProcessing/languages/ja/Researcher";
@@ -399,7 +400,7 @@ describe( "getProminentWords", function() {
 			new ProminentWord( "words", "words", 1 ),
 		];
 
-		const words = getProminentWords( input, [], baseStemmer, [], false );
+		const words = getProminentWords( getWords( input ), [], baseStemmer, [] );
 
 		expect( words ).toEqual( expected );
 	} );
@@ -407,7 +408,7 @@ describe( "getProminentWords", function() {
 	it( "does not break if the input is empty", function() {
 		const input = "";
 
-		const words = getProminentWords( input, [], baseStemmer, [], false );
+		const words = getProminentWords( getWords( input ), [], baseStemmer, [] );
 
 		expect( words ).toEqual( [] );
 	} );
@@ -416,7 +417,7 @@ describe( "getProminentWords", function() {
 		const input = "! - ?.... ";
 		const expected = [];
 		const functionWords = [];
-		const words = getProminentWords( input, [], baseStemmer, functionWords, false );
+		const words = getProminentWords( getWords( input ), [], baseStemmer, functionWords );
 
 		expect( words ).toEqual( expected );
 	} );
@@ -428,7 +429,7 @@ describe( "getProminentWords", function() {
 			new ProminentWord( "words", "words", 1 ),
 		];
 
-		const words = getProminentWords( input, [], baseStemmer, [ "a", "of", "contains", "this", "is" ], false );
+		const words = getProminentWords( getWords( input ), [], baseStemmer, [ "a", "of", "contains", "this", "is" ] );
 
 		expect( words ).toEqual( expected );
 	} );
@@ -446,7 +447,7 @@ describe( "getProminentWords", function() {
 			new ProminentWord( "words", "words", 11 ),
 		];
 
-		const words = getProminentWords( input, [], baseStemmer, [ "more", "a", "new", "with", "here" ], false );
+		const words = getProminentWords( getWords( input ), [], baseStemmer, [ "more", "a", "new", "with", "here" ] );
 
 		expect( words ).toEqual( expected );
 	} );
@@ -477,7 +478,7 @@ describe( "getProminentWords", function() {
 			"is", "when", "it", "to", "comes", "them", "on", "it's", "so", "different", "just", "then", "tiny", "almost",
 			"no", "at", "all", "that", "and", "again" ];
 
-		const words = getProminentWords( input, [ "cta" ], baseStemmer, functionWords, false );
+		const words = getProminentWords( getWords( input ), [ "cta" ], baseStemmer, functionWords );
 
 		expect( words ).toEqual( expected );
 	} );
@@ -493,7 +494,7 @@ describe( "getProminentWords", function() {
 			new ProminentWord( "ton", "ton", 2 ),
 		];
 
-		const words = getProminentWords( input, [], baseStemmer, [], false );
+		const words = getProminentWords( getWords( input ), [], baseStemmer, [] );
 
 		expect( words ).toEqual( expected );
 	} );
@@ -524,7 +525,7 @@ describe( "getProminentWords", function() {
 		const researcher = new JapaneseResearcher( input );
 		researcher.addResearchData( getMorphologyData( "ja" ), "morphology" );
 		const japaneseStemmer = researcher.getHelper( "customGetStemmer" )( researcher );
-		const words = getProminentWords( input, [], japaneseStemmer, [ "て", "わ", "5" ], getWordsCustomHelper );
+		const words = getProminentWords( getWordsCustomHelper( input ), [], japaneseStemmer, [ "て", "わ", "5" ] );
 		expect( words ).toEqual( expected );
 	} );
 } );
@@ -544,18 +545,19 @@ describe( "getRelevantWordsFromPaperAttributes", function() {
 			new ProminentWord( "title", "title", 1 ),
 		];
 
+		const attributes = [
+			"This is a NICE keyphrase",
+			"This is a synonym one, a synonym two and an o-my synonym",
+			"This is a pretty long title!",
+			"This is an interesting metadescription of the paper that we are analysing and have interest in.",
+			"subheading one subheading two",
+		];
+
 		const words = getProminentWordsFromPaperAttributes(
-			[
-				"This is a NICE keyphrase",
-				"This is a synonym one, a synonym two and an o-my synonym",
-				"This is a pretty long title!",
-				"This is an interesting metadescription of the paper that we are analysing and have interest in.",
-				[ "subheading one", "subheading two" ].join( " " ),
-			],
+			getWords( attributes.join( " " ) ),
 			[ "nice" ],
 			baseStemmer,
-			[ "interesting", "this", "is", "a", "an", "one", "two", "and", "long", "of", "the", "that", "we", "are", "have", "in", "nice" ],
-			false
+			[ "interesting", "this", "is", "a", "an", "one", "two", "and", "long", "of", "the", "that", "we", "are", "have", "in", "nice" ]
 		);
 
 		expect( words ).toEqual( expected );
@@ -582,8 +584,10 @@ describe( "getRelevantWordsFromPaperAttributes", function() {
 		const researcher = new JapaneseResearcher( "" );
 		researcher.addResearchData( getMorphologyData( "ja" ), "morphology" );
 		const japaneseStemmer = researcher.getHelper( "customGetStemmer" )( researcher );
-		const words = getProminentWordsFromPaperAttributes( [
-			"これはいいキーフレーズです", "これは同義語1と同義語2です", "これはかなり長いタイトルです！", "これは、私たちが分析していて興味を持っている論文の興味深いメタディスクリプションです。", [ "最初の小見出し", "2番目の小見出し" ].join( " " ) ], [], japaneseStemmer, [ "2", "1", "い", "いい", "いる", "が", "かなり", "これ", "し", "たち", "て", "です", "と", "の", "は", "を", "私" ], getWordsCustomHelper );
+		const attributes = [ "これはいいキーフレーズです", "これは同義語1と同義語2です", "これはかなり長いタイトルです！",
+			"これは、私たちが分析していて興味を持っている論文の興味深いメタディスクリプションです。", "最初の小見出し 2番目の小見出し" ];
+		const words = getProminentWordsFromPaperAttributes( getWordsCustomHelper( attributes.join( " " ) ), [], japaneseStemmer,
+			[ "2", "1", "い", "いい", "いる", "が", "かなり", "これ", "し", "たち", "て", "です", "と", "の", "は", "を", "私" ] );
 		expect( words ).toEqual( expected );
 	} );
 } );
