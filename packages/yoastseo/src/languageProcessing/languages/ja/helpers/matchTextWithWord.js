@@ -1,6 +1,7 @@
+import { languageProcessing } from "yoastseo";
 import getContentWords from "./getContentWords.js";
 import processExactMatchRequest from "../../../helpers/match/processExactMatchRequest.js";
-import { normalizeSingle } from "../../../helpers/sanitize/quotes.js";
+const { normalizeSingle } = languageProcessing;
 
 /**
  * Checks for word matches in a text and returns an array containing the matched word(s).

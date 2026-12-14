@@ -1,6 +1,5 @@
 // External dependencies.
 import { debounce, isEqual } from "lodash-es";
-import buildTree from "yoastseo/src/parsedPaper/build/tree";
 import Paper from "yoastseo/src/values/Paper";
 import getMorphologyData from "yoastspec/specHelpers/getMorphologyData";
 import getLanguage from "yoastseo/src/languageProcessing/helpers/language/getLanguage";
@@ -9,7 +8,6 @@ import getLanguage from "yoastseo/src/languageProcessing/helpers/language/getLan
 import formatAnalyzeResult from "../../utils/formatAnalyzeResult";
 import { setResults } from "../actions/results";
 import { setStatus } from "../actions/worker";
-import TreeBuilder from "yoastseo/src/parsedPaper/build/tree/TreeBuilder";
 
 export default class StoreSubscriber {
 	constructor( { store, worker } ) {
@@ -23,22 +21,16 @@ export default class StoreSubscriber {
 
 		this.onStoreChange = this.onStoreChange.bind( this );
 		this.triggerAutomaticRefresh = debounce( this.triggerAutomaticRefresh, 500 );
-		this.triggerTreeBuilder = debounce( this.triggerTreeBuilder, 250 );
 	}
 
 	onStoreChange() {
 		const state = this._store.getState();
 
 		const { isAutomaticRefreshEnabled } = state.worker;
-		const { isTreeBuilderEnabled } = state.options;
 
 		if ( isAutomaticRefreshEnabled ) {
 			this.triggerAutomaticRefresh( this._prevState, state );
 			this.triggerInitialize( this._prevState, state );
-		}
-
-		if ( isTreeBuilderEnabled ) {
-			this.triggerTreeBuilder( this._prevState, state );
 		}
 
 		this._prevState = state;
@@ -99,29 +91,6 @@ export default class StoreSubscriber {
 				}
 				return this.analyzePaper( paper );
 			} );
-		}
-	}
-
-	triggerTreeBuilder( prevState, state ) {
-		const { paper: { text: prevText }, options: { isTreeBuilderEnabled: prevIsTreeBuilderEnabled } } = prevState;
-		const { paper: { text }, options: { isTreeBuilderEnabled } } = state;
-
-		/*
-		 * Extra check on the `isTreeBuilderEnabled` to build again after enabling the tree builder option.
-		 * This can have timing issues with the debounce and other store change and not work.
-		 */
-		if ( prevIsTreeBuilderEnabled !== isTreeBuilderEnabled || prevText !== text ) {
-			try {
-				const HtmlTreeBuilder = new TreeBuilder();
-				let tree = HtmlTreeBuilder.build( text );
-				// Remove any circular dependencies by using the `toString` implementation.
-				tree = JSON.parse( tree.toString() );
-				this.dispatch( setResults( { tree } ) );
-			} catch ( exception ) {
-				console.error( "An error occurred during the building of the tree " +
-					"(for the development tool's tree visualization).\n\n", exception );
-				this.dispatch( setResults( { } ) );
-			}
 		}
 	}
 

@@ -4,6 +4,7 @@ import styled from "styled-components";
 
 /* Yoast dependencies */
 import { colors } from "@yoast/style-guide";
+import { warnDeprecated } from "../warnDeprecated";
 
 const List = styled.ul`
 	margin: 0;
@@ -42,6 +43,8 @@ export function makeFullWidth( component ) {
 
 /**
  * Creates a list table component.
+ *
+ * @deprecated Unused. Do not use in new code.
  */
 class ListTable extends React.Component {
 	/**
@@ -53,6 +56,16 @@ class ListTable extends React.Component {
 	 */
 	constructor( props ) {
 		super( props );
+		warnDeprecated( this.getDeprecatedName() );
+	}
+
+	/**
+	 * Returns the name to use in the deprecation warning.
+	 *
+	 * @returns {string} The component name.
+	 */
+	getDeprecatedName() {
+		return "ListTable";
 	}
 
 	/**
@@ -84,6 +97,8 @@ class ListTable extends React.Component {
 
 /**
  * A zebrafied variant of the ListTable component.
+ *
+ * @deprecated Unused. Do not use in new code.
  */
 class ZebrafiedListTable extends ListTable {
 	/**
@@ -95,6 +110,15 @@ class ZebrafiedListTable extends ListTable {
 	constructor( props ) {
 		super( props );
 		this.zebraProps = Object.assign( {}, props );
+	}
+
+	/**
+	 * Returns the name to use in the deprecation warning.
+	 *
+	 * @returns {string} The component name.
+	 */
+	getDeprecatedName() {
+		return "ZebrafiedListTable";
 	}
 
 	/**

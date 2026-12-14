@@ -7,9 +7,6 @@ module.exports = {
 	// https://testing-library.com/docs/react-testing-library/setup#jest-27
 	testEnvironment: "jest-environment-jsdom",
 	moduleNameMapper: {
-		"\\.(jpg|jpeg|png|gif|eot|otf|webp|ttf|woff|woff2|mp4|webm|wav|mp3|m4a|aac|oga)$": "<rootDir>/tests/__mocks__/fileMock.js",
-		"\\.(svg)$": "<rootDir>/tests/__mocks__/svgMock.js",
-		"\\.(css|less)$": "<rootDir>/tests/__mocks__/styleMock.js",
 		"@yoast/ui-library": "<rootDir>/../ui-library/src",
 		// The `@wordpress/i18n` package is using this module.
 		// It defaults to an ESM import in Jest for some reason.
