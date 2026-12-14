@@ -1,4 +1,4 @@
-/* global ajaxurl, wpseoAdminGlobalL10n */
+/* global ajaxurl */
 
 ( jQuery( function( $ ) {
 	const currentScreen      = $( location ).attr( "pathname" ).split( "/" ).pop();
@@ -42,7 +42,6 @@
 			ajaxurl,
 			{
 				action: "yoast_get_notifications",
-				nonce: wpseoAdminGlobalL10n.notificationsNonce,
 				version: 2,
 			},
 			function( response ) {

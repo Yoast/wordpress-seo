@@ -1,7 +1,7 @@
 /* global ajaxurl */
 
 describe( "quick edit notifications", () => {
-	it( "includes the notification nonce when polling after a slug change", () => {
+	it( "polls for notifications after a slug change", () => {
 		const handlers = {};
 		const element = {
 			length: 1,
@@ -18,8 +18,6 @@ describe( "quick edit notifications", () => {
 		global.jQuery = jest.fn().mockReturnValue( element );
 		global.jQuery.post = jest.fn();
 		global.ajaxurl = "/wp-admin/admin-ajax.php";
-		global.wpseoAdminGlobalL10n = { notificationsNonce: "notification-nonce" };
-
 		jest.isolateModules( () => {
 			require( "../src/quick-edit-handler" );
 		} );
@@ -29,7 +27,6 @@ describe( "quick edit notifications", () => {
 			ajaxurl,
 			{
 				action: "yoast_get_notifications",
-				nonce: "notification-nonce",
 				version: 2,
 			},
 			expect.any( Function )
