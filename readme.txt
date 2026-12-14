@@ -5,7 +5,7 @@ License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl.html
 Tags: SEO, XML sitemap, Readability, Schema, llms.txt
 Tested up to: 7.2
-Stable tag: 29.0
+Stable tag: 29.1
 Requires PHP: 7.4
 
 Real-time SEO guidance, schema, and AI built in. Help search engines and AI systems understand your content. All AI tools included, no hidden fees.
@@ -263,7 +263,9 @@ Your question has most likely been answered on our help center: [yoast.com/help/
 
 = 29.1 =
 
-Release date: 2026-12-15
+Release date: 2026-12-14
+
+Yoast SEO 29.1 brings more enhancements and bugfixes. [Find more information about our software releases and updates here](https://yoa.st/releases).
 
 #### Enhancements
 
