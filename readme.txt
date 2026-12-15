@@ -267,6 +267,7 @@ Release date: 2027-01-05
 
 #### Enhancements
 
+* Adds request and permission checks to AJAX notification retrieval. Props to [jdevalk](https://github.com/jdevalk).
 * Adds the Image alt attributes assessment to the SEO analysis of posts, pages and custom post types.
 * Improves the bulk editor's layout on small viewports by making the table toolbar, action bar, and manual-review actions responsive.
 
