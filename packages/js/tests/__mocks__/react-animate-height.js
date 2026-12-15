@@ -1,8 +1,8 @@
 import { useEffect } from "@wordpress/element";
 
-// Test stub: renders children immediately and fires onAnimationEnd, so reveal effects run without animations.
-const AnimateHeight = ( { children, onAnimationEnd } ) => {
-	useEffect( () => onAnimationEnd?.() );
+// Test stub: renders children immediately and fires onHeightAnimationEnd, so reveal effects run without animations.
+const AnimateHeight = ( { children, onHeightAnimationEnd } ) => {
+	useEffect( () => onHeightAnimationEnd?.() );
 	return children;
 };
 

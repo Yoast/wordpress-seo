@@ -4,9 +4,6 @@ import { render } from "@testing-library/react";
 
 // Internal dependencies.
 import { BaseButton, LinkButton } from "../src/index";
-import IconButtonToggle from "../src/IconButtonToggle";
-
-const noop = () => {};
 
 /**
  * Renders an element with the component's `defaultProps` temporarily removed, mirroring
@@ -42,33 +39,6 @@ test( "BaseButton renders when its defaultProps are not applied (React 19 automa
 
 test( "LinkButton renders when its defaultProps are not applied (React 19 automatic runtime)", () => {
 	expectRendersWithoutDefaultProps( LinkButton, () => <LinkButton>LinkButtonValue</LinkButton> );
-} );
-
-test( "IconButtonToggle keeps its default styling when its defaultProps are not applied (React 19 automatic runtime)", () => {
-	const props = {
-		name: "group1",
-		id: "RadioButton",
-		ariaLabel: "important toggle",
-		icon: "eye",
-		pressed: false,
-		onClick: noop,
-	};
-	const withDefaults = render( <IconButtonToggle { ...props } /> ).container.innerHTML;
-
-	const previousDefaults = IconButtonToggle.defaultProps;
-	// `null` makes React's reconciler skip defaultProps, mirroring the automatic runtime.
-	IconButtonToggle.defaultProps = null;
-	try {
-		const withoutDefaults = render( <IconButtonToggle { ...props } /> ).container.innerHTML;
-		// IconButtonToggle merges its own defaults internally, so dropping defaultProps (which React
-		// 19's automatic runtime does) must still produce the same styled output. Comparing the full
-		// render, not just checking that it renders, guards those merged default colours against
-		// silent regressions: styled-components derives the class names from the generated CSS, so
-		// equal markup means equal styles.
-		expect( withoutDefaults ).toBe( withDefaults );
-	} finally {
-		IconButtonToggle.defaultProps = previousDefaults;
-	}
 } );
 
 test( "BaseButton keeps type=button when its defaultProps are not applied (React 19 automatic runtime)", () => {

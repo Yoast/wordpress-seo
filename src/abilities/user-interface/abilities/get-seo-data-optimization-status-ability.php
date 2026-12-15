@@ -73,12 +73,15 @@ class Get_SEO_Data_Optimization_Status_Ability implements Ability_Interface {
 	}
 
 	/**
-	 * Returns the SEO data optimization status.
+	 * Returns the SEO data optimization status, with the URL of the page where the SEO data optimization is started.
 	 *
-	 * @return array<string, bool> The SEO data optimization status.
+	 * @return array<string, bool|string> The SEO data optimization status.
 	 */
 	public function execute(): array {
-		return $this->collector->get();
+		$status                     = $this->collector->get();
+		$status['optimization_url'] = \admin_url( 'admin.php?page=wpseo_tools' );
+
+		return $status;
 	}
 
 	// phpcs:disable SlevomatCodingStandard.TypeHints.DisallowMixedTypeHint.DisallowedMixedTypeHint -- The JSON schema arrays are heterogeneous by nature.
@@ -93,7 +96,7 @@ class Get_SEO_Data_Optimization_Status_Ability implements Ability_Interface {
 			'label'               => \__( 'Get SEO Data Optimization Status', 'wordpress-seo' ),
 			'description'         => \sprintf(
 				/* translators: %s expands to Yoast SEO. */
-				\__( 'Get whether the SEO data optimization of %s is enabled, and whether it is complete. The abilities that get or update the SEO data of posts, terms and authors, and the abilities that get the scores, are only available when the SEO data optimization is enabled, and only find content whose SEO data has been optimized, so while the SEO data optimization has not finished, they can miss content that exists. This status explains why those abilities can be missing or not find content that exists. A user who can manage the SEO settings can start the SEO data optimization from the Tools page of the plugin.', 'wordpress-seo' ),
+				\__( 'Get whether the SEO data optimization of %s is enabled, and whether it is complete. The abilities that get or update the SEO data of posts, terms and authors, and the abilities that get the scores, are only available when the SEO data optimization is enabled, and only find content whose SEO data has been optimized, so while the SEO data optimization has not finished, they can miss content that exists. This status explains why those abilities can be missing or not find content that exists. Only a user who can manage the options of the site, like an administrator, can start the SEO data optimization, from the Tools page of the plugin.', 'wordpress-seo' ),
 				'Yoast SEO',
 			),
 			'category'            => Ability_Categories_Integration::CATEGORY_SLUG,
@@ -115,6 +118,11 @@ class Get_SEO_Data_Optimization_Status_Ability implements Ability_Interface {
 					'optimization_complete' => [
 						'type'        => 'boolean',
 						'description' => \__( 'Whether the SEO data optimization is complete for the data that the SEO data and score abilities read. Always false when the SEO data optimization is disabled.', 'wordpress-seo' ),
+					],
+					'optimization_url'      => [
+						'type'        => 'string',
+						'format'      => 'uri',
+						'description' => \__( 'The URL of the Tools page of the plugin, where a user who can manage the options of the site, like an administrator, starts the SEO data optimization.', 'wordpress-seo' ),
 					],
 				],
 			],
