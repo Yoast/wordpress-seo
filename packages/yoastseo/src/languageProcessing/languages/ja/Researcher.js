@@ -26,6 +26,7 @@ import keyphraseLength from "./config/keyphraseLength.js";
 import metaDescriptionLength from "./config/metaDescriptionLength.js";
 import altTextLength from "./config/altTextLength.js";
 import redundantPhraseInAltText from "./config/redundantPhraseInAltText.js";
+import nonDescriptiveAltText from "./config/nonDescriptiveAltText.js";
 
 // All custom researches
 import morphology from "./customResearches/getWordForms.js";
@@ -66,6 +67,7 @@ export default class Researcher extends AbstractResearcher {
 			metaDescriptionLength,
 			altTextLength,
 			redundantPhraseInAltText,
+			nonDescriptiveAltText,
 		} );
 
 		Object.assign( this.helpers, {

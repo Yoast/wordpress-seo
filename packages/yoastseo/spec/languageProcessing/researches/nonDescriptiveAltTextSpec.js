@@ -7,6 +7,7 @@ import HebrewResearcher from "../../../src/languageProcessing/languages/he/Resea
 import FarsiResearcher from "../../../src/languageProcessing/languages/fa/Researcher";
 import JapaneseResearcher from "../../../src/languageProcessing/languages/ja/Researcher";
 import GermanResearcher from "../../../src/languageProcessing/languages/de/Researcher";
+import IndonesianResearcher from "../../../src/languageProcessing/languages/id/Researcher";
 import Paper from "../../../src/values/Paper";
 import buildTree from "../../specHelpers/parse/buildTree";
 
@@ -511,5 +512,61 @@ describe( "the English phrases in other languages", () => {
 
 	it( "does not use the English phrases in a language without a researcher of its own", () => {
 		expect( researchProvidedImage( "https://example.com/photo.jpg", "Untitled", DefaultResearcher ).count ).toBe( 0 );
+	} );
+} );
+
+describe( "the non-descriptive alt text phrases for Indonesian", () => {
+	it.each( [
+		[ "Gambar" ], [ "Gambar produk" ], [ "Foto produk 2" ], [ "Produk" ], [ "Gambar galeri (3)" ], [ "Gambar andalan" ],
+		[ "Gambar utama" ], [ "Latar belakang" ], [ "Gambar latar belakang" ], [ "Ilustrasi" ], [ "Foto ilustrasi 1" ],
+		[ "Tangkapan layar" ], [ "Tanpa judul" ], [ "Unduhan" ], [ "Teks alternatif" ], [ "Atribut alt" ],
+		[ "Keterangan gambar" ], [ "Keterangan  foto" ], [ "Gbr." ], [ "Gbr. 3" ], [ "Berkas" ], [ "File" ], [ "Alt" ],
+	] )( "counts %j", ( altText ) => {
+		expect( researchProvidedImage( "https://example.com/photo.jpg", altText, IndonesianResearcher ).count ).toBe( 1 );
+	} );
+
+	it.each( [
+		[ "Utama" ], [ "Gambar sepeda merah di pantai" ], [ "Foto produk sepatu lari" ], [ "Gbrx" ], [ "Latar belakang laut biru" ],
+	] )( "does not count %j", ( altText ) => {
+		expect( researchProvidedImage( "https://example.com/photo.jpg", altText, IndonesianResearcher ).count ).toBe( 0 );
+	} );
+
+	it.each( [ [ "Featured image" ], [ "Untitled" ], [ "Thumbnail 2" ] ] )( "also counts the English phrase %j", ( altText ) => {
+		expect( researchProvidedImage( "https://example.com/photo.jpg", altText, IndonesianResearcher ).count ).toBe( 1 );
+	} );
+} );
+
+describe( "the non-descriptive alt text phrases for Japanese", () => {
+	it.each( [
+		[ "画像" ], [ "画像1" ], [ "画像 (2)" ], [ "商品画像" ], [ "商品" ], [ "アイキャッチ画像" ], [ "サムネ" ],
+		[ "メインビジュアル" ], [ "背景" ], [ "ヘッダ画像" ], [ "図3" ], [ "スクショ" ], [ "名称未設定 1" ],
+		[ "タイトルなし" ], [ "代替テキスト" ], [ "ALT属性" ], [ "説明文" ], [ "ファイル" ],
+	] )( "counts %j", ( altText ) => {
+		expect( researchProvidedImage( "https://example.com/photo.jpg", altText, JapaneseResearcher ).count ).toBe( 1 );
+	} );
+
+	it.each( [
+		[ "ｲﾒｰｼﾞ", "half-width katakana" ],
+		[ "ｻﾑﾈｲﾙ", "half-width katakana with a long vowel mark" ],
+		[ "ａｌｔテキスト", "full-width Latin letters" ],
+		[ "画像（１）", "full-width brackets and digits" ],
+	] )( "counts %j, written in %s", ( altText ) => {
+		expect( researchProvidedImage( "https://example.com/photo.jpg", altText, JapaneseResearcher ).count ).toBe( 1 );
+	} );
+
+	it.each( [
+		[ "メイン" ], [ "赤い自転車の画像" ], [ "商品画像：赤いスニーカー" ], [ "海辺の写真" ], [ "図書館" ],
+	] )( "does not count %j", ( altText ) => {
+		expect( researchProvidedImage( "https://example.com/photo.jpg", altText, JapaneseResearcher ).count ).toBe( 0 );
+	} );
+
+	it.each( [ [ "Featured image" ], [ "Untitled" ], [ "Thumbnail 2" ] ] )( "also counts the English phrase %j", ( altText ) => {
+		expect( researchProvidedImage( "https://example.com/photo.jpg", altText, JapaneseResearcher ).count ).toBe( 1 );
+	} );
+} );
+
+describe( "full-width Latin letters in other languages", () => {
+	it( "counts a full-width English phrase on an English site", () => {
+		expect( researchProvidedImage( "https://example.com/photo.jpg", "Ｐｒｏｄｕｃｔ ｉｍａｇｅ" ).count ).toBe( 1 );
 	} );
 } );
