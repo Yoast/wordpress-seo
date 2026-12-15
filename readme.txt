@@ -273,7 +273,7 @@ Release date: 2027-01-05
 #### Other
 
 * Corrects the license declared in `composer.json` to `GPL-3.0-or-later`.
-* Skips the deprecated-package comment when a fork pull request cannot post it. Props to [@faisalahammad](https://github.com/faisalahammad). 
+* Skips the deprecated-package comment when a fork pull request cannot post it. Props to [@faisalahammad](https://github.com/faisalahammad).
 
 = 29.1 =
 
