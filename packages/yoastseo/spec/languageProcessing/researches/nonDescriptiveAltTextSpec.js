@@ -395,6 +395,36 @@ describe( "the screenshot names that operating systems generate", () => {
 	} );
 } );
 
+describe( "the screenshot names that macOS generates in German, Dutch, Swedish and Norwegian", () => {
+	it.each( [
+		[ "Bildschirmfoto 2026-03-14 um 10.32.45" ],
+		[ "Schermafbeelding 2026-03-14 om 10.32.45" ],
+		[ "Skärmavbild 2026-03-14 kl. 10.32.45" ],
+		[ "Skjermbilde 2026-03-14 kl. 10.32.45" ],
+	] )( "counts %j in every language, also on an English site", ( altText ) => {
+		expect( researchProvidedImage( "https://example.com/photo.jpg", altText, DefaultResearcher ).count ).toBe( 1 );
+		expect( researchProvidedImage( "https://example.com/photo.jpg", altText ).count ).toBe( 1 );
+	} );
+
+	it( "does not count a localized screenshot name with more than five letters after it", () => {
+		expect( researchProvidedImage( "https://example.com/photo.jpg", "Bildschirmfoto 2 der Kasse", DefaultResearcher ).count ).toBe( 0 );
+	} );
+} );
+
+describe( "alt text in decomposed Unicode form (NFD)", () => {
+	it( "counts a Swedish phrase whose \"ä\" is written as \"a\" plus a combining mark", () => {
+		expect( researchProvidedImage( "https://example.com/photo.jpg", "Skärmavbild 2".normalize( "NFD" ), SwedishResearcher ).count ).toBe( 1 );
+	} );
+
+	it.each( [
+		[ "NFD", "NFC" ],
+		[ "NFC", "NFD" ],
+	] )( "matches the image's file name when the file name is in %s and the alt text in %s", ( fileNameForm, altTextForm ) => {
+		const src = `https://example.com/uploads/${ "rött-äpple".normalize( fileNameForm ) }.jpg`;
+		expect( researchProvidedImage( src, "rött-äpple".normalize( altTextForm ), DefaultResearcher ).count ).toBe( 1 );
+	} );
+} );
+
 describe( "the WhatsApp names in other scripts", () => {
 	it( "counts a translated name whose word contains combining marks, such as the Hindi \"छवि\" (image)", () => {
 		expect( researchProvidedImage( "https://example.com/photo.jpg", "WhatsApp छवि 2026-03-14 at 10.32.45", DefaultResearcher ).count )
