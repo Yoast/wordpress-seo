@@ -1,6 +1,6 @@
 import React from "react";
-import PropTypes from "prop-types";
 import styled from "styled-components";
+import { warnDeprecated } from "./warnDeprecated";
 
 /**
  * A div element that looks like it can be interacted with like a label.
@@ -18,13 +18,20 @@ export const SimulatedLabel = styled.div`
 const DEFAULT_OPTIONAL_ATTRIBUTES = {};
 
 /**
- * Represents the label HTML tag.
+ * Represents the label HTML tag, without the deprecation warning, for the deprecated components that use it.
  *
  * @param {Object} props The properties to use.
+ * @param {string} props.for The id of the element the label belongs to.
+ * @param {Object} [props.optionalAttributes] Additional attributes to add to the label element.
+ * @param {string} [props.optionalAttributes["aria-label"]] The aria-label of the label.
+ * @param {Function} [props.optionalAttributes.onClick] The function to call when the label is clicked.
+ * @param {string} [props.optionalAttributes.className] The class name of the label.
+ * @param {*} props.children The content of the label.
+ * @param {string} [props.className=""] The class name of the label.
  * @returns {JSX} A representation of the label HTML element based on the passed props.
  * @constructor
  */
-const Label = ( { className = "", optionalAttributes = DEFAULT_OPTIONAL_ATTRIBUTES, ...props } ) => {
+export const BaseLabel = ( { className = "", optionalAttributes = DEFAULT_OPTIONAL_ATTRIBUTES, ...props } ) => {
 	return (
 		<label
 			htmlFor={ props.for }
@@ -37,19 +44,17 @@ const Label = ( { className = "", optionalAttributes = DEFAULT_OPTIONAL_ATTRIBUT
 };
 
 /**
- * Adds validation for the properties.
+ * Represents the label HTML tag.
  *
- * @type {{for: string, optionalAttributes.onClick: function, optionalAttributes.className: string, children: * }}
+ * @deprecated Unused. Do not use in new code.
+ *
+ * @param {Object} props The properties to use, see `BaseLabel`.
+ *
+ * @returns {JSX.Element} The label.
  */
-Label.propTypes = {
-	"for": PropTypes.string.isRequired,
-	optionalAttributes: PropTypes.shape( {
-		"aria-label": PropTypes.string,
-		onClick: PropTypes.func,
-		className: PropTypes.string,
-	} ),
-	children: PropTypes.any.isRequired,
-	className: PropTypes.string,
+const Label = ( props ) => {
+	warnDeprecated( "Label" );
+	return <BaseLabel { ...props } />;
 };
 
 export default Label;
