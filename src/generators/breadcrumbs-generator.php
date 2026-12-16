@@ -289,15 +289,7 @@ class Breadcrumbs_Generator implements Generator_Interface {
 	 */
 	private function get_system_page_crumb( $crumb, $ancestor ) {
 		if ( $ancestor->object_sub_type === 'search-result' ) {
-			// Encode square brackets so a shortcode in the search query is not executed when the crumb passes through do_shortcode(), e.g. in the Breadcrumbs block.
-			$search_query  = \strtr(
-				\esc_html( \get_search_query() ),
-				[
-					'[' => '&#91;',
-					']' => '&#93;',
-				],
-			);
-			$crumb['text'] = $this->options->get( 'breadcrumbs-searchprefix' ) . ' ' . $search_query;
+			$crumb['text'] = $this->options->get( 'breadcrumbs-searchprefix' ) . ' ' . \esc_html( \get_search_query() );
 			$crumb['url']  = \get_search_link();
 		}
 		elseif ( $ancestor->object_sub_type === '404' ) {

@@ -579,7 +579,7 @@ final class Breadcrumbs_Generator_Test extends TestCase {
 	}
 
 	/**
-	 * Tests the search result crumb, including that shortcodes in the search query are neutralised.
+	 * Tests the search result crumb, including that square brackets stay plain so the schema keeps them unencoded.
 	 *
 	 * @covers ::generate
 	 * @covers ::get_post_type_crumb
@@ -673,7 +673,7 @@ final class Breadcrumbs_Generator_Test extends TestCase {
 			],
 			'search query with a shortcode' => [
 				'search_query' => '-[caption width="100"]CANARY[/caption]',
-				'expected'     => 'You searched for -&#91;caption width=&quot;100&quot;&#93;CANARY&#91;/caption&#93;',
+				'expected'     => 'You searched for -[caption width=&quot;100&quot;]CANARY[/caption]',
 			],
 			'search query with HTML' => [
 				'search_query' => '<script>alert(1)</script>',
