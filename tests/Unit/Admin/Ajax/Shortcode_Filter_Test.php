@@ -162,7 +162,7 @@ final class Shortcode_Filter_Test extends TestCase {
 
 		if ( ! $allowed ) {
 			Monkey\Functions\expect( 'do_shortcode' )->never();
-			Monkey\Functions\expect( 'wp_die' )->once()->with( -1, 403 )->andThrow( new RuntimeException( 'Forbidden' ) );
+			Monkey\Functions\expect( 'wp_send_json_error' )->once()->with( null, 403 )->andThrow( new RuntimeException( 'Forbidden' ) );
 			$this->expectExceptionMessage( 'Forbidden' );
 		}
 		else {

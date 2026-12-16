@@ -28,7 +28,7 @@ class WPSEO_Shortcode_Filter {
 		check_ajax_referer( 'wpseo-filter-shortcodes', 'nonce' );
 
 		if ( ! $this->can_edit_content() ) {
-			wp_die( -1, 403 );
+			wp_send_json_error( null, 403 );
 		}
 
 		if ( ! isset( $_POST['data'] ) || ! is_array( $_POST['data'] ) ) {
