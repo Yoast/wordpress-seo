@@ -41,7 +41,7 @@ const transformData = ( rawData ) => {
 };
 
 /**
- * @param {import("../services/comparison-metrics-data-formatter")} dataFormatter The data formatter.
+ * @param {import("../../services/comparison-metrics-data-formatter")} dataFormatter The data formatter.
  * @returns {function(?SearchRankingCompareData): ?FormattedSearchRankingCompareData} Function to format the widget data.
  */
 const createDataFormatter = ( dataFormatter ) => ( data ) => {
@@ -57,9 +57,9 @@ const createDataFormatter = ( dataFormatter ) => ( data ) => {
 };
 
 /**
- * @param {import("../services/data-provider")} dataProvider The data provider.
- * @param {import("../services/remote-data-provider")} remoteDataProvider The remote data provider.
- * @param {import("../services/comparison-metrics-data-formatter")} dataFormatter The data formatter.
+ * @param {import("../../services/data-provider")} dataProvider The data provider.
+ * @param {import("../../services/remote-data-provider")} remoteDataProvider The remote data provider.
+ * @param {import("../../services/comparison-metrics-data-formatter")} dataFormatter The data formatter.
  * @returns {{data?: FormattedSearchRankingCompareData, error?: Error, isPending: boolean}} The remote data info.
  */
 export const useSearchRankingCompare = ( { dataProvider, remoteDataProvider, dataFormatter } ) => {

@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file. Releases without a changelog entry contain only minor changes that are irrelevant for users of this library.
 We will follow [Semantic Versioning](http://semver.org/) from version 3.0.0 and onwards.
 
+## Future Release
+
+### Non user facing:
+
+* Removes unused helper files and stale Hebrew and Russian passive-voice word lists.
+* Removes the unused `parsedPaper` tree parser, which `parse` replaced, and the unused `js-yaml` dev dependency.
+
 ## 3.7.0 (2026-11-18)
 
 ### Enhancements:
