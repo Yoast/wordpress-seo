@@ -3,6 +3,7 @@
 namespace Yoast\WP\SEO\Initializers;
 
 use WP_Post;
+use WP_REST_Request;
 use WP_REST_Response;
 use WPSEO_Meta;
 use WPSEO_Primary_Term;
@@ -202,7 +203,7 @@ class Post_Meta_Rest_Fields implements Initializer_Interface {
 				\add_action(
 					'rest_after_insert_' . $post_type,
 					function ( $post, $request, $creating ) {
-						$this->ensure_primary_terms( $post->ID );
+						$this->ensure_primary_terms( $post->ID, $request );
 						if ( ! $creating ) {
 							\do_action( 'wpseo_saved_postdata' );
 						}
@@ -218,24 +219,64 @@ class Post_Meta_Rest_Fields implements Initializer_Interface {
 	 * Ensures a primary term is stored for every hierarchical taxonomy on the post.
 	 *
 	 * Called after a REST save. When no primary is set (or the stored primary is no longer
-	 * among the post's terms), picks the first assigned term so the client never needs to
-	 * write it back — matching the classic-editor metabox path in trunk.
+	 * among the post's terms), picks the most used assigned term so the client never needs to
+	 * write it back. The block editor loads the terms ordered by post count descending and
+	 * keeps that order when it picks a default, so any other choice would show one category
+	 * as selected in the editor while the front end uses a different one.
 	 *
-	 * @param int $post_id The post ID.
+	 * Only taxonomies whose primary term meta is part of the request are handled. The block
+	 * editor sends that meta when it saves, while other REST clients usually don't. Without
+	 * this check any REST update of a post would store a primary term and, with %category%
+	 * in the permalink structure, silently change the URL of a published post.
+	 *
+	 * @param int                  $post_id The post ID.
+	 * @param WP_REST_Request|null $request The request that saved the post.
 	 *
 	 * @return void
 	 */
-	private function ensure_primary_terms( int $post_id ): void {
+	private function ensure_primary_terms( int $post_id, $request = null ): void {
 		foreach ( $this->primary_term_helper->get_primary_term_taxonomies( $post_id ) as $taxonomy ) {
+			if ( ! $this->request_contains_primary_term( $request, $taxonomy->name ) ) {
+				continue;
+			}
 			$primary = new WPSEO_Primary_Term( $taxonomy->name, $post_id );
 			if ( $primary->get_primary_term() !== false ) {
 				continue;
 			}
-			$terms = \wp_get_object_terms( $post_id, $taxonomy->name, [ 'fields' => 'ids' ] );
+			$terms = \wp_get_object_terms(
+				$post_id,
+				$taxonomy->name,
+				[
+					'fields'  => 'ids',
+					'orderby' => 'count',
+					'order'   => 'DESC',
+				],
+			);
 			if ( ! \is_wp_error( $terms ) && $terms !== [] ) {
 				$primary->set_primary_term( (string) $terms[0] );
 			}
 		}
+	}
+
+	/**
+	 * Checks whether the request contains the primary term meta for a taxonomy.
+	 *
+	 * @param WP_REST_Request|null $request       The request that saved the post.
+	 * @param string               $taxonomy_name The taxonomy name.
+	 *
+	 * @return bool Whether the request contains the primary term meta for the taxonomy.
+	 */
+	private function request_contains_primary_term( $request, string $taxonomy_name ): bool {
+		if ( ! $request instanceof WP_REST_Request ) {
+			return false;
+		}
+
+		$meta = $request->get_param( 'meta' );
+		if ( ! \is_array( $meta ) ) {
+			return false;
+		}
+
+		return \array_key_exists( WPSEO_Meta::$meta_prefix . 'primary_' . $taxonomy_name, $meta );
 	}
 
 	/**
