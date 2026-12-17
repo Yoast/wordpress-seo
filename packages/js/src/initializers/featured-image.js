@@ -194,7 +194,7 @@ export default function initFeaturedImageIntegration( $ ) {
 			return;
 		}
 
-		imageData = select( "core" ).getMedia( featuredImageId );
+		imageData = select( "core" ).getEntityRecord( "postType", "attachment", featuredImageId );
 
 		if ( typeof imageData === "undefined" ) {
 			return;
