@@ -26,14 +26,65 @@ final class Post_Type_Helper_Test extends TestCase {
 	private $instance;
 
 	/**
+	 * The options helper.
+	 *
+	 * @var Options_Helper|Mockery\MockInterface
+	 */
+	private $options;
+
+	/**
 	 * The setup function.
 	 *
 	 * @return void
 	 */
 	protected function set_up(): void {
 		parent::set_up();
-		$options_helper = Mockery::mock( Options_Helper::class );
-		$this->instance = new Post_Type_Helper( $options_helper );
+		$this->options  = Mockery::mock( Options_Helper::class );
+		$this->instance = new Post_Type_Helper( $this->options );
+	}
+
+	/**
+	 * Tests how post type settings determine indexability.
+	 *
+	 * @covers ::is_indexable
+	 *
+	 * @dataProvider indexable_provider
+	 *
+	 * @param string $post_type The post type.
+	 * @param bool   $disabled  Whether the post type is disabled.
+	 * @param mixed  $noindex   The stored noindex value.
+	 * @param bool   $expected  Whether the post type is indexable.
+	 *
+	 * @return void
+	 */
+	public function test_is_indexable( $post_type, $disabled, $noindex, $expected ): void {
+		$this->options->expects( 'get' )
+			->with( 'disable-' . $post_type, false )
+			->andReturn( $disabled );
+		$this->options->allows( 'get' )
+			->with( 'noindex-' . $post_type, false )
+			->andReturn( $noindex );
+
+		$this->assertSame( $expected, $this->instance->is_indexable( $post_type ) );
+	}
+
+	/**
+	 * Data provider for test_is_indexable().
+	 *
+	 * @return array<array<string|bool|int>>
+	 */
+	public static function indexable_provider(): array {
+		return [
+			[ 'page', false, '', true ],
+			[ 'post', false, '', true ],
+			[ 'product', false, '', true ],
+			[ 'post', false, false, true ],
+			[ 'post', false, 0, true ],
+			[ 'post', false, '0', true ],
+			[ 'post', false, true, false ],
+			[ 'post', false, '1', false ],
+			[ 'post', true, '', false ],
+		];
 	}
 
 	/**
