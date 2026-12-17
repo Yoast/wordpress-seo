@@ -97,6 +97,8 @@ class Post_Meta_Rest_Fields implements Initializer_Interface {
 	 */
 	public function register_rest_hooks() {
 		\add_filter( 'get_post_metadata', [ $this, 'normalize_primary_term_meta' ], \PHP_INT_MAX, 3 );
+		// Autosave responses use their own prepare filter, so the per-post-type filters do not run for them.
+		\add_filter( 'rest_prepare_autosave', [ $this, 'hide_meta_from_unauthorized_rest_response' ], 10, 2 );
 	}
 
 	/**
