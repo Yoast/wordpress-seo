@@ -237,6 +237,31 @@ describe( "Paper", function() {
 		} );
 	} );
 
+	describe( "rendered content", function() {
+		it( "returns an empty string when no rendered content is provided", function() {
+			const paper = new Paper( "text" );
+			expect( paper.getRenderedContent() ).toBe( "" );
+		} );
+
+		it( "returns the rendered content when provided", function() {
+			const paper = new Paper( "<!-- wp:custom/dynamic /-->", { renderedContent: "<p>Rendered output</p>" } );
+			expect( paper.getRenderedContent() ).toBe( "<p>Rendered output</p>" );
+			expect( paper.getText() ).toBe( "<!-- wp:custom/dynamic /-->" );
+		} );
+
+		it( "round-trips the rendered content through serialize and parse", function() {
+			const paper = new Paper( "text", { renderedContent: "<p>Rendered output</p>" } );
+			const parsed = Paper.parse( paper.serialize() );
+			expect( parsed.getRenderedContent() ).toBe( "<p>Rendered output</p>" );
+		} );
+
+		it( "should identify two papers with different rendered content as not equal", function() {
+			const paper1 = new Paper( "This is a test", { renderedContent: "<p>First output</p>" } );
+			const paper2 = new Paper( "This is a test", { renderedContent: "<p>Second output</p>" } );
+			expect( paper1.equals( paper2 ) ).toBe( false );
+		} );
+	} );
+
 	describe( "hasSameTreeInputsAs", function() {
 		it( "returns true for two papers with identical text and tree-relevant attributes", function() {
 			const paper1 = new Paper( "<p>Hello world.</p>" );
@@ -254,6 +279,13 @@ describe( "Paper", function() {
 			// Provided images don't feed the tree builder, so a change must not invalidate the cached tree.
 			const paper1 = new Paper( "<p>Hello world.</p>", { providedImages: [ { id: 1, src: "https://example.com/image.jpg", alt: "An image" } ] } );
 			const paper2 = new Paper( "<p>Hello world.</p>", { providedImages: [ { id: 2, src: "https://example.com/other.jpg", alt: "" } ] } );
+			expect( paper1.hasSameTreeInputsAs( paper2 ) ).toBe( true );
+		} );
+
+		it( "returns true when only the rendered content differs", function() {
+			// The rendered content is not a tree input, so saving dynamic block output must not invalidate the tree.
+			const paper1 = new Paper( "<p>Hello world.</p>", { renderedContent: "<p>First output</p>" } );
+			const paper2 = new Paper( "<p>Hello world.</p>", { renderedContent: "<p>Second output</p>" } );
 			expect( paper1.hasSameTreeInputsAs( paper2 ) ).toBe( true );
 		} );
 
