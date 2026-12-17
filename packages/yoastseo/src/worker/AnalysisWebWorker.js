@@ -401,9 +401,10 @@ export default class AnalysisWebWorker {
 				: new CornerstoneContentAssessor( this._researcher );
 
 			// Add the readability assessment for cornerstone content to the cornerstone content assessor.
-			this._registeredAssessments.forEach( ( { name, assessment, type } ) => {
-				if ( isUndefined( assessor.getAssessment( name ) ) && type === "cornerstoneReadability" ) {
-					assessor.addAssessment( name, assessment );
+			this._registeredAssessments.forEach( ( { combinedName, assessment, type, customAnalysisTypes } ) => {
+				if ( isUndefined( assessor.getAssessment( combinedName ) ) && type === "cornerstoneReadability" &&
+					this._appliesToAnalysisType( customAnalysisTypes ) ) {
+					assessor.addAssessment( combinedName, assessment );
 				}
 			} );
 		} else {
@@ -418,9 +419,10 @@ export default class AnalysisWebWorker {
 				: new ContentAssessor( this._researcher );
 
 			// Add the readability assessment for regular content to the regular content assessor.
-			this._registeredAssessments.forEach( ( { name, assessment, type } ) => {
-				if ( isUndefined( assessor.getAssessment( name ) ) && type === "readability" ) {
-					assessor.addAssessment( name, assessment );
+			this._registeredAssessments.forEach( ( { combinedName, assessment, type, customAnalysisTypes } ) => {
+				if ( isUndefined( assessor.getAssessment( combinedName ) ) && type === "readability" &&
+					this._appliesToAnalysisType( customAnalysisTypes ) ) {
+					assessor.addAssessment( combinedName, assessment );
 				}
 			} );
 		}
@@ -471,9 +473,9 @@ export default class AnalysisWebWorker {
 			}
 		}
 
-		this._registeredAssessments.forEach( ( { name, assessment, type } ) => {
-			if ( isUndefined( assessor.getAssessment( name ) ) && type === "seo" ) {
-				assessor.addAssessment( name, assessment );
+		this._registeredAssessments.forEach( ( { combinedName, assessment, type, customAnalysisTypes } ) => {
+			if ( isUndefined( assessor.getAssessment( combinedName ) ) && type === "seo" && this._appliesToAnalysisType( customAnalysisTypes ) ) {
+				assessor.addAssessment( combinedName, assessment );
 			}
 		} );
 
@@ -539,9 +541,10 @@ export default class AnalysisWebWorker {
 			}
 		}
 
-		this._registeredAssessments.forEach( ( { name, assessment, type } ) => {
-			if ( isUndefined( assessor.getAssessment( name ) ) && type === "relatedKeyphrase" ) {
-				assessor.addAssessment( name, assessment );
+		this._registeredAssessments.forEach( ( { combinedName, assessment, type, customAnalysisTypes } ) => {
+			if ( isUndefined( assessor.getAssessment( combinedName ) ) && type === "relatedKeyphrase" &&
+				this._appliesToAnalysisType( customAnalysisTypes ) ) {
+				assessor.addAssessment( combinedName, assessment );
 			}
 		} );
 
@@ -711,16 +714,30 @@ export default class AnalysisWebWorker {
 
 
 	/**
+	 * Checks whether a registered assessment applies to the current `customAnalysisType`.
+	 *
+	 * @param {string[]|undefined} customAnalysisTypes The analysis types the assessment is registered for.
+	 *                                                 Undefined means all types.
+	 *
+	 * @returns {boolean} Whether the assessment applies to the current analysis type.
+	 */
+	_appliesToAnalysisType( customAnalysisTypes ) {
+		return isUndefined( customAnalysisTypes ) || customAnalysisTypes.includes( this._configuration.customAnalysisType );
+	}
+
+	/**
 	 * Register an assessment for a specific plugin.
 	 *
-	 * @param {string}   name       The name of the assessment.
-	 * @param {Assessment} assessment The assessment to add.
-	 * @param {string}   pluginName The name of the plugin associated with the assessment.
-	 * @param {string}   type       The type of the assessment. The default type is "seo".
+	 * @param {string}     name                  The name of the assessment.
+	 * @param {Assessment} assessment            The assessment to add.
+	 * @param {string}     pluginName            The name of the plugin associated with the assessment.
+	 * @param {string}     [type="seo"]          The type of the assessment.
+	 * @param {string[]}   [customAnalysisTypes] The `customAnalysisType` values the assessment applies to, e.g. `[ "productPage" ]`.
+	 *                                           `""` is the default analysis type. Omit to apply the assessment to all types.
 	 *
 	 * @returns {boolean} Whether registering the assessment was successful.
 	 */
-	registerAssessment( name, assessment, pluginName, type = "seo" ) {
+	registerAssessment( name, assessment, pluginName, type = "seo", customAnalysisTypes ) {
 		const { useCornerstone } = this._configuration;
 
 		if ( ! isString( name ) ) {
@@ -737,22 +754,28 @@ export default class AnalysisWebWorker {
 										". Expected parameter `pluginName` to be a string." );
 		}
 
+		if ( ! isUndefined( customAnalysisTypes ) && ! ( Array.isArray( customAnalysisTypes ) && customAnalysisTypes.every( isString ) ) ) {
+			throw new InvalidTypeError( "Failed to register assessment for plugin " + pluginName +
+										". Expected parameter `customAnalysisTypes` to be an array of strings." );
+		}
+
 		// Prefix the name with the pluginName so the test name is always unique.
 		const combinedName = pluginName + "-" + name;
+		const applies = this._appliesToAnalysisType( customAnalysisTypes );
 
-		if ( this._seoAssessor !== null && type === "seo" ) {
+		if ( this._seoAssessor !== null && type === "seo" && applies ) {
 			this._seoAssessor.addAssessment( combinedName, assessment );
 		}
-		if ( this._contentAssessor !== null && type === "readability" ) {
+		if ( this._contentAssessor !== null && type === "readability" && applies ) {
 			this._contentAssessor.addAssessment( combinedName, assessment );
 		}
-		if ( this._contentAssessor !== null && type === "cornerstoneReadability" && useCornerstone ) {
+		if ( this._contentAssessor !== null && type === "cornerstoneReadability" && useCornerstone && applies ) {
 			this._contentAssessor.addAssessment( combinedName, assessment );
 		}
-		if ( this._relatedKeywordAssessor !== null && type === "relatedKeyphrase" ) {
+		if ( this._relatedKeywordAssessor !== null && type === "relatedKeyphrase" && applies ) {
 			this._relatedKeywordAssessor.addAssessment( combinedName, assessment );
 		}
-		this._registeredAssessments.push( { combinedName, assessment, type } );
+		this._registeredAssessments.push( { combinedName, assessment, type, customAnalysisTypes } );
 
 		this.refreshAssessment( name, pluginName );
 
