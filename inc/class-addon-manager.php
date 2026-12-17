@@ -132,7 +132,6 @@ class WPSEO_Addon_Manager {
 	 */
 	public function register_hooks() {
 		add_action( 'admin_init', [ $this, 'validate_addons' ], 15 );
-		add_filter( 'pre_set_site_transient_update_plugins', [ $this, 'check_for_updates' ] );
 		add_filter( 'plugins_api', [ $this, 'get_plugin_information' ], 10, 3 );
 		add_action( 'plugins_loaded', [ $this, 'register_expired_messages' ], 10 );
 	}
@@ -291,7 +290,11 @@ class WPSEO_Addon_Manager {
 			return $this->site_information;
 		}
 
-		return $this->get_site_information_default();
+		$this->site_information = $this->get_site_information_default();
+
+		$this->set_site_information_transient( $this->site_information, ( 5 * MINUTE_IN_SECONDS ) );
+
+		return $this->site_information;
 	}
 
 	/**
@@ -349,7 +352,9 @@ class WPSEO_Addon_Manager {
 					continue;
 				}
 
-				if ( version_compare( $plugin_data->requires, $wp_version, '<=' ) ) {
+				if ( version_compare( $plugin_data->requires, $wp_version, '<=' )
+					&& ! $this->is_held_back_until_free_available( $subscription_slug, $installed_plugin['Version'], $plugin_data->new_version, $yoast_free_data )
+				) {
 					// The add-on has an available update *and* the Yoast Free requirements for the WP version are also met, so go ahead and show the upgrade info to the user.
 					$is_no_update                   = false;
 					$data->response[ $plugin_file ] = $plugin_data;
@@ -363,6 +368,7 @@ class WPSEO_Addon_Manager {
 			if ( $is_no_update ) {
 				// Still convert subscription when no updates is available.
 				$data->no_update[ $plugin_file ] = $plugin_data;
+				unset( $data->response[ $plugin_file ] );
 
 				if ( $this->has_subscription_expired( $subscription ) ) {
 					unset( $data->no_update[ $plugin_file ]->package, $data->no_update[ $plugin_file ]->download_link );
@@ -371,6 +377,58 @@ class WPSEO_Addon_Manager {
 		}
 
 		return $data;
+	}
+
+	/**
+	 * Checks whether the update of Yoast SEO Premium has to wait for the matching Yoast SEO version.
+	 *
+	 * Yoast SEO Premium shares its major and minor version with Yoast SEO. The update is held back when it would
+	 * bring Premium to a newer major or minor version than both the installed Yoast SEO and the Yoast SEO that
+	 * WordPress.org offers to this site.
+	 *
+	 * @param string $subscription_slug The subscription slug of the add-on.
+	 * @param string $installed_version The installed version of the add-on.
+	 * @param string $offered_version   The version of the add-on that is on offer.
+	 * @param object $yoast_free_data   Yoast Free's data from wp.org.
+	 *
+	 * @return bool Whether the update has to wait.
+	 */
+	private function is_held_back_until_free_available( $subscription_slug, $installed_version, $offered_version, $yoast_free_data ) {
+		if ( $subscription_slug !== self::PREMIUM_SLUG ) {
+			return false;
+		}
+
+		if ( ! isset( $yoast_free_data->new_version ) ) {
+			return false;
+		}
+
+		$offered_addon   = $this->get_major_minor( $offered_version );
+		$installed_addon = $this->get_major_minor( $installed_version );
+		$installed_free  = $this->get_major_minor( $this->get_yoast_seo_version() );
+		$offered_free    = $this->get_major_minor( $yoast_free_data->new_version );
+
+		if ( $offered_addon === null || $installed_addon === null || $installed_free === null || $offered_free === null ) {
+			return false;
+		}
+
+		return version_compare( $offered_addon, $installed_addon, '>' )
+			&& version_compare( $offered_addon, $installed_free, '>' )
+			&& version_compare( $offered_addon, $offered_free, '>' );
+	}
+
+	/**
+	 * Retrieves the major and minor part of a version.
+	 *
+	 * @param string $version The version.
+	 *
+	 * @return string|null The major and minor part, e.g. `27.8`. Null when the version has an unknown format.
+	 */
+	private function get_major_minor( $version ) {
+		if ( ! is_string( $version ) || ! preg_match( '/^(\d+)\.(\d+)/', $version, $matches ) ) {
+			return null;
+		}
+
+		return $matches[1] . '.' . $matches[2];
 	}
 
 	/**
@@ -728,7 +786,7 @@ class WPSEO_Addon_Manager {
 			return $api_request->get_response();
 		}
 
-		return $this->get_site_information_default();
+		return false;
 	}
 
 	/**
@@ -769,12 +827,30 @@ class WPSEO_Addon_Manager {
 	 * @codeCoverageIgnore
 	 *
 	 * @param stdClass $site_information The site information to save.
+	 * @param int      $expiration       The time until the site information expires, in seconds.
 	 *
 	 * @return void
 	 */
-	protected function set_site_information_transient( $site_information ) {
-		set_transient( self::SITE_INFORMATION_TRANSIENT, $site_information, DAY_IN_SECONDS );
+	protected function set_site_information_transient( $site_information, $expiration = DAY_IN_SECONDS ) {
+		set_transient( self::SITE_INFORMATION_TRANSIENT, $site_information, $expiration );
 		set_transient( self::SITE_INFORMATION_TRANSIENT_QUICK, $site_information, 60 );
+	}
+
+	/**
+	 * Retrieves the version of Yoast SEO that is on disk.
+	 *
+	 * This can be newer than the version that is loaded, when Yoast SEO was updated earlier in the same request.
+	 *
+	 * @return string The version of Yoast SEO.
+	 */
+	protected function get_yoast_seo_version() {
+		$plugins = $this->get_plugins();
+
+		if ( ! empty( $plugins[ WPSEO_BASENAME ]['Version'] ) ) {
+			return $plugins[ WPSEO_BASENAME ]['Version'];
+		}
+
+		return WPSEO_VERSION;
 	}
 
 	/**
