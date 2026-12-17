@@ -3,7 +3,6 @@
 namespace Yoast\WP\SEO\Integrations\Third_Party;
 
 use Yoast\WP\SEO\Conditionals\Front_End_Conditional;
-use Yoast\WP\SEO\Conditionals\Jetpack_Conditional;
 use Yoast\WP\SEO\Conditionals\Open_Graph_Conditional;
 use Yoast\WP\SEO\Integrations\Integration_Interface;
 
@@ -15,10 +14,12 @@ class Jetpack implements Integration_Interface {
 	/**
 	 * Returns the conditionals based in which this loadable should be active.
 	 *
+	 * Doesn't depend on the Jetpack plugin: standalone plugins such as Jetpack Social apply the same filter.
+	 *
 	 * @return array
 	 */
 	public static function get_conditionals() {
-		return [ Front_End_Conditional::class, Jetpack_Conditional::class, Open_Graph_Conditional::class ];
+		return [ Front_End_Conditional::class, Open_Graph_Conditional::class ];
 	}
 
 	/**
