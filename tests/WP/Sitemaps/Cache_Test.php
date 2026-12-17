@@ -26,6 +26,30 @@ final class Cache_Test extends TestCase {
 	}
 
 	/**
+	 * Test invalidate_helper with an array of taxonomies, as passed by
+	 * the `clean_object_term_cache` action.
+	 *
+	 * @covers WPSEO_Sitemaps_Cache::invalidate_helper
+	 *
+	 * @return void
+	 */
+	public function test_invalidate_helper_with_array_of_taxonomies() {
+
+		\add_filter( 'wpseo_enable_xml_sitemap_transient_caching', '__return_true' );
+		$cache = new WPSEO_Sitemaps_Cache();
+		$cache->init();
+		$cache->store_sitemap( 'category', 1, 'category_sitemap', true );
+		$cache->store_sitemap( 'post_tag', 1, 'post_tag_sitemap', true );
+
+		// Should not raise an "Array to string conversion" warning.
+		WPSEO_Sitemaps_Cache::invalidate_helper( 1, [ 'category', 'post_tag' ] );
+		WPSEO_Sitemaps_Cache::clear_queued();
+
+		$this->assertFalse( $cache->get_sitemap( 'category', 1 ) );
+		$this->assertFalse( $cache->get_sitemap( 'post_tag', 1 ) );
+	}
+
+	/**
 	 * Test sitemap cache not set.
 	 *
 	 * @covers WPSEO_Sitemaps_Cache::get_sitemap_data
