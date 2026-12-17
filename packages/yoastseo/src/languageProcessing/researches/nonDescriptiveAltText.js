@@ -185,7 +185,9 @@ const matchesPhrase = ( text, patterns ) => patterns.some( ( pattern ) => !! pat
  *   has no `language` config: its language is unknown;
  * - language-specific phrases. A language supplies them as a regex through the `nonDescriptiveAltText` config.
  *   The regex is tested against the alt text without a trailing number, so a phrase such as "image" also matches
- *   "image 1", "image1" and "image (1)". The regex has to match the whole text, so it needs `^` and `$`.
+ *   "image 1", "image1" and "image (1)". The regex has to match the whole text, so it needs `^` and `$`. The text
+ *   is normalized to NFKC first, so half-width katakana ("ｶﾞｿﾞｳ"), full-width Latin letters ("ａｌｔ") and
+ *   full-width brackets and digits ("画像（１）") match the forms in the phrase lists.
  *
  * Images without alt text are not counted: that case is covered by the _image alt attributes_ assessment.
  *
@@ -222,7 +224,7 @@ export default function nonDescriptiveAltText( paper, researcher ) {
 		// Empty after preparing means the alt text is only direction marks, which is as meaningless as "-".
 		const altText = prepareAltText( rawAltText );
 		const isNonDescriptive = altText === "" || isNonDescriptiveInAnyLanguage( altText, image.attributes?.src || "" ) ||
-			matchesPhrase( removeTrailingNumber( altText ), [ phrasePattern, englishPhrasePattern ] );
+			matchesPhrase( removeTrailingNumber( altText.normalize( "NFKC" ) ), [ phrasePattern, englishPhrasePattern ] );
 
 		if ( ! isNonDescriptive ) {
 			return;
