@@ -9,6 +9,7 @@ import { colors, breakpoints } from "@yoast/style-guide";
 /* Internal dependencies */
 import Paper from "./Paper";
 import SvgIcon from "./SvgIcon";
+import { warnDeprecated } from "./warnDeprecated";
 
 const NotificationContainer = styled.div`
 	display: flex;
@@ -75,6 +76,7 @@ const StyledIcon = styled( SvgIcon )`
 /**
  * Returns a Notification wrapped in a styled Paper.
  *
+ * @deprecated Unused. Do not use in new code.
  * @param {Object} props Component props.
  * @param {string} [props.imageSrc] The source of the notification image.
  * @param {string} [props.imageWidth] The width of the notification image.
@@ -88,6 +90,7 @@ const StyledIcon = styled( SvgIcon )`
  * @returns {ReactElement} styled notification.
  */
 function Notification( { isDismissable = false, headingLevel = "h3", ...props } ) {
+	warnDeprecated( "Notification" );
 	const Heading = `${ headingLevel }`;
 
 	return <Paper>
