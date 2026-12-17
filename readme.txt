@@ -271,6 +271,10 @@ Release date: 2027-01-05
 * Adds the Image alt attributes assessment to the SEO analysis of posts, pages and custom post types.
 * Improves the bulk editor's layout on small viewports by making the table toolbar, action bar, and manual-review actions responsive.
 
+#### Bugfixes
+
+* Fixes a bug where shortcodes in the search query were executed when the Breadcrumbs block was shown on search results pages.
+
 #### Other
 
 * Corrects the license declared in `composer.json` to `GPL-3.0-or-later`.
