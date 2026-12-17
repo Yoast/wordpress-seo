@@ -92,4 +92,28 @@ final class Title_Test extends TestCase {
 
 		$this->assertEquals( 'This is the default options title', $this->instance->generate_title() );
 	}
+
+	/**
+	 * Tests the situation where the title is not set and the source is null.
+	 *
+	 * @covers ::generate_title
+	 *
+	 * @return void
+	 */
+	public function test_with_null_source() {
+		$this->instance
+			->expects( 'generate_source' )
+			->once()
+			->andReturn( null );
+
+		$this->options
+			->expects( 'get' )
+			->never();
+
+		$this->options
+			->expects( 'get_title_default' )
+			->never();
+
+		$this->assertEmpty( $this->instance->generate_title() );
+	}
 }
