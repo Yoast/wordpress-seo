@@ -7,7 +7,7 @@ This page explains our accessibility goals, how we build and test for accessibil
 
 ## Our priorities
 
-The focus of this repository is on the Yoast interfaces people use in the WordPress admin and editors:
+This repository refers to the Yoast interfaces people use in the WordPress admin and editors:
 
 - The Yoast SEO metabox and sidebar in the block editor, the classic editor, and the Elementor editor.
 - The SEO and readability analysis results, and the search and social previews.
