@@ -3,6 +3,7 @@ import createAlternation from "../../../helpers/regex/createAlternation.js";
 /*
  * The Indonesian non-descriptive alt texts: a phrase that says nothing about the image. Indonesian has no articles.
  * "Utama" (main) is not in the list on its own: like the English "main", it only counts with a noun after it.
+ * "Citra" (image) is left out: it is rare in this sense, and common as a name and a brand.
  * The English phrases are checked as well (see `inOtherLanguages` in the English config).
  */
 const phrases = [
@@ -13,7 +14,7 @@ const phrases = [
 	"gambar utama", "foto utama",
 	"latar belakang", "latar", "gambar latar", "gambar latar belakang", "foto latar belakang", "gambar background",
 	"header", "tajuk", "gambar header", "gambar tajuk",
-	"gambar", "ilustrasi", "gambar ilustrasi", "foto ilustrasi", "foto", "potret", "citra",
+	"gambar", "ilustrasi", "gambar ilustrasi", "foto ilustrasi", "foto", "potret",
 	"tangkapan layar", "cuplikan layar", "ss",
 	"tanpa judul", "tanpa nama", "tidak berjudul", "unduhan", "berkas", "file",
 	"teks alternatif", "teks alt", "alt teks", "atribut alt", "tag alt", "alt",

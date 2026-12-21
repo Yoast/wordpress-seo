@@ -183,6 +183,21 @@ const prepareAltText = ( altText ) => altText.replace( DIRECTION_MARKS, "" ).rep
 const matchesPhrase = ( text, patterns ) => patterns.some( ( pattern ) => !! pattern && pattern.test( text ) );
 
 /**
+ * Returns the two forms of an alt text that the phrase patterns are tested against: normalized to NFKC and then
+ * without a trailing number, and the other way round. Each form catches numbers the other misses: full-width brackets
+ * ("画像（１）") can only be removed after NFKC, and NFKC turns some number characters into letters ("Ⅱ" into "II"),
+ * so those can only be removed before it.
+ *
+ * @param {string} altText The prepared alt text.
+ *
+ * @returns {string[]} The two forms.
+ */
+const getPhraseCandidates = ( altText ) => [
+	removeTrailingNumber( altText.normalize( "NFKC" ) ),
+	removeTrailingNumber( altText ).normalize( "NFKC" ),
+];
+
+/**
  * Counts how many of the images in scope have alt text that consists only of a meaningless phrase: a placeholder,
  * a file name, or a generic default such as "Product image" that says nothing about the image.
  *
@@ -202,8 +217,8 @@ const matchesPhrase = ( text, patterns ) => patterns.some( ( pattern ) => !! pat
  * - language-specific phrases. A language supplies them as a regex through the `nonDescriptiveAltText` config.
  *   The regex is tested against the alt text without a trailing number, so a phrase such as "image" also matches
  *   "image 1", "image1" and "image (1)". The regex has to match the whole text, so it needs `^` and `$`. The text
- *   is normalized to NFKC first, so half-width katakana ("ｶﾞｿﾞｳ"), full-width Latin letters ("ａｌｔ") and
- *   full-width brackets and digits ("画像（１）") match the forms in the phrase lists.
+ *   is also normalized to NFKC, so half-width katakana ("ｶﾞｿﾞｳ"), full-width Latin letters ("ａｌｔ") and
+ *   full-width brackets and digits ("画像（１）") match the forms in the phrase lists (see `getPhraseCandidates`).
  *
  * Images without alt text are not counted: that case is covered by the _image alt attributes_ assessment.
  *
@@ -240,7 +255,7 @@ export default function nonDescriptiveAltText( paper, researcher ) {
 		// Empty after preparing means the alt text is only direction marks, which is as meaningless as "-".
 		const altText = prepareAltText( rawAltText );
 		const isNonDescriptive = altText === "" || isNonDescriptiveInAnyLanguage( altText, image.attributes?.src || "" ) ||
-			matchesPhrase( removeTrailingNumber( altText.normalize( "NFKC" ) ), [ phrasePattern, englishPhrasePattern ] );
+			getPhraseCandidates( altText ).some( ( text ) => matchesPhrase( text, [ phrasePattern, englishPhrasePattern ] ) );
 
 		if ( ! isNonDescriptive ) {
 			return;
