@@ -236,6 +236,7 @@ describe( "the non-descriptive alt text phrases for English", () => {
 		[ "Image 2.1" ],
 		[ "Image Ⅱ" ],
 		[ "Image ½" ],
+		[ "Image（Ⅱ）" ],
 		[ "Image 1-3" ],
 		[ "An image" ],
 		[ "The picture" ],
@@ -558,7 +559,7 @@ describe( "the non-descriptive alt text phrases for Japanese", () => {
 		[ "メインビジュアル" ], [ "背景" ], [ "ヘッダ画像" ], [ "図3" ], [ "スクショ" ], [ "名称未設定 1" ],
 		[ "タイトルなし" ], [ "代替テキスト" ], [ "ALT属性" ], [ "説明文" ], [ "ファイル" ],
 		[ "スクリーンショット 2026-03-14 10.32.45" ], [ "スクリーンショット 2026-03-14 103245" ], [ "スクリーンショット (12)" ],
-		[ "図1-1" ], [ "図2.1" ], [ "画像Ⅲ" ],
+		[ "図1-1" ], [ "図2.1" ], [ "画像Ⅲ" ], [ "画像（Ⅱ）" ],
 	] )( "counts %j", ( altText ) => {
 		expect( researchProvidedImage( "https://example.com/photo.jpg", altText, JapaneseResearcher ).count ).toBe( 1 );
 	} );

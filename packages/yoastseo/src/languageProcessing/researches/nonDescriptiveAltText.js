@@ -39,6 +39,9 @@ const DIRECTION_MARKS = /[\u200E\u200F\u061C\u202A-\u202E\u2066-\u2069]/g;
 const SPACE_OR_PUNCTUATION = /[\s\p{P}]/u;
 const DIGIT = /\p{N}/u;
 const NUMBER_SEPARATOR = /[.-]/;
+// An opening bracket, half-width or full-width ("画像（Ⅱ）"). NFKC turns "（" into "(", but some numbers are only
+// removed before NFKC (see `getPhraseCandidates`), so both forms are accepted.
+const OPENING_BRACKET = /[(（]/;
 const SPACE_UNDERSCORE_OR_HYPHEN = /[\s_-]/;
 
 // The suffixes of a scaled, edited or resized copy at the end of a file name: "-scaled", "-edited", "-edited-1" or an
@@ -91,7 +94,7 @@ const removeTrailingNumber = ( text ) => {
 		return text.slice( 0, end );
 	}
 
-	if ( text[ start - 1 ] === "(" ) {
+	if ( OPENING_BRACKET.test( text[ start - 1 ] ) ) {
 		start--;
 	}
 	while ( start > 0 && SPACE_UNDERSCORE_OR_HYPHEN.test( text[ start - 1 ] ) ) {
