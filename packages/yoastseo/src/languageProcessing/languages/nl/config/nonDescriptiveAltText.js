@@ -24,10 +24,16 @@ const phrases = [
 // "afb." (as in "afb. 1"). The dot is optional: the research removes it when no number follows.
 const abbreviation = "afb\\.?";
 
+// The name macOS gives a screenshot in Dutch, as the research passes it: without the trailing number, so
+// "Schermafbeelding 2026-03-14 om 10.32.45" arrives as "Schermafbeelding 2026-03-14 om 10.32.". Only digits, separators
+// and the connecting word are allowed after the name, so a description after the number ("Schermafbeelding 3 kassa") is
+// not matched. It is checked here, not with the English names in the research: it is only expected on a Dutch site.
+const screenshotName = "schermafbeelding[\\s_(-]*\\p{N}[\\p{N}\\s.:_-]*(?:om\\s+[\\p{N}\\s.:_-]*)?";
+
+// An optional article and a phrase, e.g. "de achtergrond".
+const phrasePattern = `(?:(?:${ createAlternation( articles ) })\\s+)?(?:${ createAlternation( phrases ) }|${ abbreviation })`;
+
 /**
  * The pattern the `nonDescriptiveAltText` research tests Dutch alt texts against.
  */
-export default new RegExp(
-	`^(?:(?:${ createAlternation( articles ) })\\s+)?(?:${ createAlternation( phrases ) }|${ abbreviation })$`,
-	"iu"
-);
+export default new RegExp( `^(?:${ phrasePattern }|${ screenshotName })$`, "iu" );

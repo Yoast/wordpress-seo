@@ -27,7 +27,16 @@ const phrases = [
 	"fotobeskrivelse",
 ];
 
+// The name macOS gives a screenshot in Norwegian, as the research passes it: without the trailing number, so
+// "Skjermbilde 2026-03-14 kl. 10.32.45" arrives as "Skjermbilde 2026-03-14 kl. 10.32.". Only digits, separators and the
+// connecting word are allowed after the name, so a description after the number ("Skjermbilde 1 kasse") is not matched.
+// It is checked here, not with the English names in the research: it is only expected on a Norwegian site.
+const screenshotName = "skjermbilde[\\s_(-]*\\p{N}[\\p{N}\\s.:_-]*(?:kl\\.?\\s+[\\p{N}\\s.:_-]*)?";
+
+// An optional article and a phrase, e.g. "et bilde".
+const phrasePattern = `(?:(?:${ createAlternation( articles ) })\\s+)?(?:${ createAlternation( phrases ) })`;
+
 /**
  * The pattern the `nonDescriptiveAltText` research tests Norwegian alt texts against.
  */
-export default new RegExp( `^(?:(?:${ createAlternation( articles ) })\\s+)?(?:${ createAlternation( phrases ) })$`, "iu" );
+export default new RegExp( `^(?:${ phrasePattern }|${ screenshotName })$`, "iu" );

@@ -2,7 +2,6 @@ import getImagesInScope from "../helpers/image/getImagesInScope.js";
 import getAltAttribute from "../helpers/image/getAltAttribute.js";
 import getImageIdentifier from "../helpers/image/getImageIdentifier.js";
 import { atMostFiveLetters } from "../helpers/regex/wordBoundaries.js";
-import createAlternation from "../helpers/regex/createAlternation.js";
 import { inOtherLanguages as englishPhrasesInOtherLanguages } from "../languages/en/config/nonDescriptiveAltText.js";
 
 /**
@@ -24,14 +23,13 @@ const CAMERA_FILE_NAME = /^(?:img|dscn?|pxl|dji|gopr|mvimg)[_-]?\d[\d_-]*(?:\s*\
 // such as the vowel signs in "छवि" (Hindi for "image").
 const WHATSAPP_FILE_NAME = new RegExp( `^whatsapp\\s+[\\p{L}\\p{M}]+(?=\\s+\\p{N})${ atMostFiveLetters }$`, "iu" );
 
-// Screenshot names that operating systems generate: "Screenshot 2026-03-14 at 10.32.45" (macOS),
+// Screenshot names that operating systems generate in English: "Screenshot 2026-03-14 at 10.32.45" (macOS),
 // "Screen Shot 2026-03-14 at 10.32.45 AM" (older macOS), "Screenshot (12)" (Windows), "Screenshot_20260314_103245"
-// (Android) and "Screenshot from 2026-03-14 10-32-45" (GNOME), plus the macOS names in German, Dutch, Swedish and
-// Norwegian, e.g. "Bildschirmfoto 2026-03-14 um 10.32.45". The number has to follow the name directly, so
+// (Android) and "Screenshot from 2026-03-14 10-32-45" (GNOME). The number has to follow the name directly, so
 // "Screenshot of iOS 17.5" is not matched. These count in every language, because the language of the computer that
-// took the screenshot is often not the language of the site.
-const SCREENSHOT_NAMES = [ "screenshot", "screen shot", "bildschirmfoto", "schermafbeelding", "skärmavbild", "skjermbilde" ];
-const SCREENSHOT_FILE_NAME = new RegExp( `^(?:${ createAlternation( SCREENSHOT_NAMES ) })(?:\\s+from)?[\\s_(-]*(?=\\p{N})${ atMostFiveLetters }$`, "iu" );
+// took the screenshot is often not the language of the site. Screenshot names in other languages are checked in that
+// language's own config.
+const SCREENSHOT_FILE_NAME = new RegExp( `^(?:screenshot|screen\\s+shot)(?:\\s+from)?[\\s_(-]*(?=\\p{N})${ atMostFiveLetters }$`, "iu" );
 
 // Invisible characters that only set the text direction: the left-to-right and right-to-left marks, the Arabic letter
 // mark, and the embedding, override and isolate controls. Zero-width (non-)joiners are not here: they are part of the

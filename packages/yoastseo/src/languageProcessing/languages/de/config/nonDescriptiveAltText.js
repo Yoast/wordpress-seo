@@ -23,10 +23,16 @@ const phrases = [
 // "Abb." (as in "Abb. 1"). The dot is optional: the research removes it when no number follows.
 const abbreviation = "abb\\.?";
 
+// The name macOS gives a screenshot in German, as the research passes it: without the trailing number, so
+// "Bildschirmfoto 2026-03-14 um 10.32.45" arrives as "Bildschirmfoto 2026-03-14 um 10.32.". Only digits, separators and
+// the connecting word are allowed after the name, so a description after the number ("Bildschirmfoto 2 Kasse") is not
+// matched. It is checked here, not with the English names in the research: it is only expected on a German site.
+const screenshotName = "bildschirmfoto[\\s_(-]*\\p{N}[\\p{N}\\s.:_-]*(?:um\\s+[\\p{N}\\s.:_-]*)?";
+
+// An optional article and a phrase, e.g. "das Produktbild".
+const phrasePattern = `(?:(?:${ createAlternation( articles ) })\\s+)?(?:${ createAlternation( phrases ) }|${ abbreviation })`;
+
 /**
  * The pattern the `nonDescriptiveAltText` research tests German alt texts against.
  */
-export default new RegExp(
-	`^(?:(?:${ createAlternation( articles ) })\\s+)?(?:${ createAlternation( phrases ) }|${ abbreviation })$`,
-	"iu"
-);
+export default new RegExp( `^(?:${ phrasePattern }|${ screenshotName })$`, "iu" );

@@ -397,17 +397,35 @@ describe( "the screenshot names that operating systems generate", () => {
 
 describe( "the screenshot names that macOS generates in German, Dutch, Swedish and Norwegian", () => {
 	it.each( [
+		[ "Bildschirmfoto 2026-03-14 um 10.32.45", GermanResearcher ],
+		[ "Bildschirmfoto_2026-03-14", GermanResearcher ],
+		[ "Schermafbeelding 2026-03-14 om 10.32.45", DutchResearcher ],
+		[ "Skärmavbild 2026-03-14 kl. 10.32.45", SwedishResearcher ],
+		[ "Skärmavbild 2026-03-14 kl 10.32.45", SwedishResearcher ],
+		[ "Skjermbilde 2026-03-14 kl. 10.32.45", NorwegianResearcher ],
+		[ "Skjermbilde (3)", NorwegianResearcher ],
+	] )( "counts %j in its own language", ( altText, ResearcherType ) => {
+		expect( researchProvidedImage( "https://example.com/photo.jpg", altText, ResearcherType ).count ).toBe( 1 );
+	} );
+
+	it.each( [
 		[ "Bildschirmfoto 2026-03-14 um 10.32.45" ],
 		[ "Schermafbeelding 2026-03-14 om 10.32.45" ],
 		[ "Skärmavbild 2026-03-14 kl. 10.32.45" ],
 		[ "Skjermbilde 2026-03-14 kl. 10.32.45" ],
-	] )( "counts %j in every language, also on an English site", ( altText ) => {
-		expect( researchProvidedImage( "https://example.com/photo.jpg", altText, DefaultResearcher ).count ).toBe( 1 );
-		expect( researchProvidedImage( "https://example.com/photo.jpg", altText ).count ).toBe( 1 );
+	] )( "does not count %j on an English site or in a language without a researcher of its own", ( altText ) => {
+		expect( researchProvidedImage( "https://example.com/photo.jpg", altText ).count ).toBe( 0 );
+		expect( researchProvidedImage( "https://example.com/photo.jpg", altText, DefaultResearcher ).count ).toBe( 0 );
 	} );
 
-	it( "does not count a localized screenshot name with more than five letters after it", () => {
-		expect( researchProvidedImage( "https://example.com/photo.jpg", "Bildschirmfoto 2 der Kasse", DefaultResearcher ).count ).toBe( 0 );
+	it.each( [
+		[ "Bildschirmfoto 2 Kasse", GermanResearcher ],
+		[ "Bildschirmfoto 2026-03-14 um 10.32.45 Kasse", GermanResearcher ],
+		[ "Schermafbeelding 3 kassa", DutchResearcher ],
+		[ "Skärmavbild 1 kassa", SwedishResearcher ],
+		[ "Skjermbilde 1 kasse", NorwegianResearcher ],
+	] )( "does not count %j: a description follows the number", ( altText, ResearcherType ) => {
+		expect( researchProvidedImage( "https://example.com/photo.jpg", altText, ResearcherType ).count ).toBe( 0 );
 	} );
 } );
 
