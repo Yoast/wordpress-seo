@@ -5,7 +5,7 @@ License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl.html
 Tags: SEO, XML sitemap, Readability, Schema, llms.txt
 Tested up to: 7.2
-Stable tag: 29.0
+Stable tag: 29.1
 Requires PHP: 7.4
 
 Real-time SEO guidance, schema, and AI built in. Help search engines and AI systems understand your content. All AI tools included, no hidden fees.
@@ -261,9 +261,30 @@ Your question has most likely been answered on our help center: [yoast.com/help/
 
 == Changelog ==
 
+= 29.2 =
+
+Release date: 2027-01-05
+
+#### Enhancements
+
+* Adds request and permission checks to AJAX notification retrieval. Props to [jdevalk](https://github.com/jdevalk).
+* Adds the Image alt attributes assessment to the SEO analysis of posts, pages and custom post types.
+* Improves the bulk editor's layout on small viewports by making the table toolbar, action bar, and manual-review actions responsive.
+
+#### Bugfixes
+
+* Fixes a bug where shortcodes in the search query were executed when the Breadcrumbs block was shown on search results pages.
+
+#### Other
+
+* Corrects the license declared in `composer.json` to `GPL-3.0-or-later`.
+* Skips the deprecated-package comment when a fork pull request cannot post it. Props to [@faisalahammad](https://github.com/faisalahammad).
+
 = 29.1 =
 
-Release date: 2026-12-15
+Release date: 2026-12-14
+
+Yoast SEO 29.1 brings more enhancements and bugfixes. [Find more information about our software releases and updates here](https://yoa.st/releases).
 
 #### Enhancements
 
@@ -282,41 +303,6 @@ Release date: 2026-12-15
 
 * Aligns the `yoast-seo/update-post-seo-data` ability with the settings UI for WooCommerce products.
 * Improves compatibility with WooCommerce 11.4 by keeping the `og:type` set by Yoast SEO on the shop page, products and product category, brand and tag pages.
-
-= 29.0 =
-
-Release date: 2026-12-02
-
-Yoast SEO 29.0 brings more enhancements and bugfixes. [Find more information about our software releases and updates here](https://yoa.st/releases).
-
-#### Enhancements
-
-* Adds a sidebar-only mode for the block editor, so Yoast SEO can save your SEO data without the metabox below your content. It’s off by default, and developers can turn it on with the `wpseo_disable_metabox_in_block_editor` filter. Learn how to turn it on [in our developer portal](https://developer.yoast.com/customization/yoast-seo/filters/disable-metabox-in-block-editor-filter/).
-* Introduces two new Yoast abilities that let agents get and set SEO data for specific author archives.
-* Improves how Yoast abilities explain their responses, settings and limitations to agents.
-* Improves the way we describe post titles and term names to agents to cover cases where custom breadcrumb titles are set.
-* Improves the way we describe to agents how to use permalinks to get and set SEO data of specific posts and terms.
-* Makes the MyYoast connection available on all sites.
-* Styles the XML sitemaps with a CSS stylesheet.
-* Adds an "Edit in bulk" call-to-action button to the "Improve default meta descriptions" task in the task list, linking directly to the bulk editor.
-
-#### Bugfixes
-
-* Fixes a bug where configuration notices were dismissed by users without settings access. Props to [@jdevalk](https://github.com/jdevalk).
-* Fixes a bug where dismissed notifications were restored without request verification. Props to [@jdevalk](https://github.com/jdevalk).
-* Fixes a bug where elements other than the intended settings tab were clicked when the URL fragment contained selector syntax. Props to jellyo.
-* Fixes a bug where PHP deprecation notices were logged when editing a post on PHP 8.5 and later.
-* Fixes a bug where searching by title in the `get-post-seo-data` ability only returned posts and not pages or other post types.
-* Fixes a bug where site-wide notices were dismissed when contributors called the content-type dismissal routes. Props to [@jdevalk](https://github.com/jdevalk).
-* Fixes a bug where the highlight buttons of several assessments, e.g. the *consecutive sentences* assessment, would not highlight anything in the block editor when the post content had no line break after the block comments.
-* Fixes a bug where the highlight buttons would not highlight anything in blocks nested inside other blocks, e.g. paragraphs in columns.
-* Fixes a bug where the Premium activation notice was hidden by unverified dismissal requests. Props to [@jdevalk](https://github.com/jdevalk).
-* Fixes a bug where values that were cleaned up before saving were reported as not saved by the Yoast Abilities that update settings.
-
-#### Other
-
-* Sets the _WordPress tested up to_ version to 7.2.
-* Deprecates `WPSEO_Sitemaps::register_xsl()`, `WPSEO_Sitemaps::xsl_output()` and the `wpseo_xsl_<type>` action.
 
 = Earlier versions =
 For the changelog of earlier versions, please refer to [the changelog on yoast.com](https://yoa.st/yoast-seo-changelog).

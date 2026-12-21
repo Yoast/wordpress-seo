@@ -2,7 +2,7 @@ import { createEntityAdapter, createSelector, createSlice } from "@reduxjs/toolk
 import { filter, get, map } from "lodash";
 import { ADD_ONS } from "../constants";
 
-/** @type {import("./types").AddOn} AddOn */
+/** @type {import("../types").AddOn} AddOn */
 
 /**
  * @type {string} The name of the add-ons slice in the Redux store.

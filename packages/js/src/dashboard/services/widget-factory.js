@@ -23,8 +23,8 @@ export class WidgetFactory {
 
 	/**
 	 * @param {import("./data-provider").DataProvider} dataProvider
-	 * @param {import("./remote-data-provider").RemoteDataProvider} remoteDataProvider
-	 * @param {Object<WidgetType,import("./remote-cached-data-provider").RemoteCachedDataProvider>} remoteCachedDataProviders
+	 * @param {import("@yoast/dashboard-frontend").RemoteDataProvider} remoteDataProvider
+	 * @param {Object<WidgetType,import("@yoast/dashboard-frontend").RemoteCachedDataProvider>} remoteCachedDataProviders
 	 * @param {Object} dataFormatters
 	 * @param {Object} dataTrackers
 	 */
@@ -38,7 +38,7 @@ export class WidgetFactory {
 
 	/**
 	 * @param {WidgetType} widgetType The widget type.
-	 * @returns {import("./remote-data-provider").RemoteDataProvider} The remote data provider for that widget type.
+	 * @returns {import("@yoast/dashboard-frontend").RemoteDataProvider} The remote data provider for that widget type.
 	 */
 	getRemoteDataProvider( widgetType ) {
 		return this.#remoteCachedDataProviders[ widgetType ] ?? this.#remoteDataProvider;
