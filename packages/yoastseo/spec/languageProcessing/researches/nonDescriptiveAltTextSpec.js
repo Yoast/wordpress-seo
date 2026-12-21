@@ -233,6 +233,8 @@ describe( "the non-descriptive alt text phrases for English", () => {
 		[ "Image (1)" ],
 		[ "Image(2)" ],
 		[ "Image 1." ],
+		[ "Image 2.1" ],
+		[ "Image 1-3" ],
 		[ "An image" ],
 		[ "The picture" ],
 		[ "Product image" ],
@@ -344,6 +346,17 @@ describe( "the research on very long input", () => {
 		[ "hyphens", "a" + "-".repeat( LENGTH ) + "b" ],
 		[ "spaces and hyphens", "a" + " -".repeat( LENGTH / 2 ) + "b" ],
 	] )( "checks an alt text of %s ending in a letter quickly, and does not count it", ( name, altText ) => {
+		const start = Date.now();
+		const result = researchProvidedImage( "https://example.com/photo.jpg", altText );
+
+		expect( Date.now() - start ).toBeLessThan( 1000 );
+		expect( result.count ).toBe( 0 );
+	} );
+
+	it.each( [
+		[ "digits joined by dots", "a" + "1.".repeat( LENGTH / 2 ) + "1" ],
+		[ "digits joined by hyphens", "a" + "1-".repeat( LENGTH / 2 ) + "1" ],
+	] )( "checks an alt text of %s ending in a number quickly", ( name, altText ) => {
 		const start = Date.now();
 		const result = researchProvidedImage( "https://example.com/photo.jpg", altText );
 
@@ -521,6 +534,7 @@ describe( "the non-descriptive alt text phrases for Indonesian", () => {
 		[ "Gambar utama" ], [ "Latar belakang" ], [ "Gambar latar belakang" ], [ "Ilustrasi" ], [ "Foto ilustrasi 1" ],
 		[ "Tangkapan layar" ], [ "Tanpa judul" ], [ "Unduhan" ], [ "Teks alternatif" ], [ "Atribut alt" ],
 		[ "Keterangan gambar" ], [ "Keterangan  foto" ], [ "Gbr." ], [ "Gbr. 3" ], [ "Berkas" ], [ "File" ], [ "Alt" ],
+		[ "Gambar 2.1" ], [ "Gbr. 3.2" ], [ "Gambar 1-3" ],
 	] )( "counts %j", ( altText ) => {
 		expect( researchProvidedImage( "https://example.com/photo.jpg", altText, IndonesianResearcher ).count ).toBe( 1 );
 	} );
@@ -541,6 +555,8 @@ describe( "the non-descriptive alt text phrases for Japanese", () => {
 		[ "画像" ], [ "画像1" ], [ "画像 (2)" ], [ "商品画像" ], [ "商品" ], [ "アイキャッチ画像" ], [ "サムネ" ],
 		[ "メインビジュアル" ], [ "背景" ], [ "ヘッダ画像" ], [ "図3" ], [ "スクショ" ], [ "名称未設定 1" ],
 		[ "タイトルなし" ], [ "代替テキスト" ], [ "ALT属性" ], [ "説明文" ], [ "ファイル" ],
+		[ "スクリーンショット 2026-03-14 10.32.45" ], [ "スクリーンショット 2026-03-14 103245" ], [ "スクリーンショット (12)" ],
+		[ "図1-1" ], [ "図2.1" ],
 	] )( "counts %j", ( altText ) => {
 		expect( researchProvidedImage( "https://example.com/photo.jpg", altText, JapaneseResearcher ).count ).toBe( 1 );
 	} );
@@ -556,12 +572,17 @@ describe( "the non-descriptive alt text phrases for Japanese", () => {
 
 	it.each( [
 		[ "メイン" ], [ "赤い自転車の画像" ], [ "商品画像：赤いスニーカー" ], [ "海辺の写真" ], [ "図書館" ],
+		[ "スクリーンショット 2 設定画面" ],
 	] )( "does not count %j", ( altText ) => {
 		expect( researchProvidedImage( "https://example.com/photo.jpg", altText, JapaneseResearcher ).count ).toBe( 0 );
 	} );
 
 	it.each( [ [ "Featured image" ], [ "Untitled" ], [ "Thumbnail 2" ] ] )( "also counts the English phrase %j", ( altText ) => {
 		expect( researchProvidedImage( "https://example.com/photo.jpg", altText, JapaneseResearcher ).count ).toBe( 1 );
+	} );
+
+	it( "does not count a Japanese screenshot name on an English site", () => {
+		expect( researchProvidedImage( "https://example.com/photo.jpg", "スクリーンショット 2026-03-14 10.32.45" ).count ).toBe( 0 );
 	} );
 } );
 

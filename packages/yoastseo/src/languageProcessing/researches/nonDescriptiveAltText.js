@@ -38,6 +38,7 @@ const DIRECTION_MARKS = /[\u200E\u200F\u061C\u202A-\u202E\u2066-\u2069]/g;
 // Single characters for `removeTrailingNumber`.
 const SPACE_OR_PUNCTUATION = /[\s\p{P}]/u;
 const DIGIT = /\p{N}/u;
+const NUMBER_SEPARATOR = /[.-]/;
 const SPACE_UNDERSCORE_OR_HYPHEN = /[\s_-]/;
 
 // The suffixes of a scaled, edited or resized copy at the end of a file name: "-scaled", "-edited", "-edited-1" or an
@@ -48,8 +49,26 @@ const SIZE_SUFFIX = /(?:-(?:scaled|edited(?:-\d+)?|e\d{10,}))*(?:[-_](?:\d+x\d*|
 const SIZE_SUFFIX_SEARCH_LENGTH = 64;
 
 /**
+ * Walks back from `end` over a number: digits, and a dot or hyphen between two digits, as in "2.1" or "1-3".
+ *
+ * @param {string} text The text.
+ * @param {number} end  The position right after the last character of the number.
+ *
+ * @returns {number} The position of the first character of the number, or `end` when there is no number.
+ */
+const findNumberStart = ( text, end ) => {
+	let start = end;
+	while ( start > 0 && ( DIGIT.test( text[ start - 1 ] ) ||
+		( start > 1 && NUMBER_SEPARATOR.test( text[ start - 1 ] ) && DIGIT.test( text[ start - 2 ] ) ) ) ) {
+		start--;
+	}
+	return start;
+};
+
+/**
  * Removes a trailing number with optional brackets and the surrounding punctuation, e.g. " 1", "1", " (1)" or "-1.",
- * so "Image (1)." becomes "Image".
+ * so "Image (1)." becomes "Image". A number may have parts joined by a dot or a hyphen, as in the chapter-based figure
+ * numbers "Gambar 2.1" (Indonesian) and "図1-1" (Japanese), which become "Gambar" and "図".
  *
  * This walks back from the end once instead of using a regex. The equivalent regex,
  * `/(?:[\s_-]*\(?\p{N}+\)?)?[\s\p{P}]*$/u`, cannot be anchored at the start, so it is retried at every position, and its
@@ -67,10 +86,7 @@ const removeTrailingNumber = ( text ) => {
 		end--;
 	}
 
-	let start = end;
-	while ( start > 0 && DIGIT.test( text[ start - 1 ] ) ) {
-		start--;
-	}
+	let start = findNumberStart( text, end );
 	if ( start === end ) {
 		return text.slice( 0, end );
 	}
