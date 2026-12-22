@@ -8,7 +8,7 @@
 /**
  * Class Yoast_Plugin_Conflict_Ajax.
  *
- * @deprecated 29.2
+ * @deprecated 29.3
  * @codeCoverageIgnore
  */
 class Yoast_Plugin_Conflict_Ajax {
@@ -30,24 +30,24 @@ class Yoast_Plugin_Conflict_Ajax {
 	/**
 	 * Initialize the hooks for the AJAX request.
 	 *
-	 * @deprecated 29.2
+	 * @deprecated 29.3
 	 * @codeCoverageIgnore
 	 */
 	public function __construct() {
-		_deprecated_function( __METHOD__, 'Yoast SEO 29.2' );
+		_deprecated_function( __METHOD__, 'Yoast SEO 29.3' );
 		add_action( 'wp_ajax_wpseo_dismiss_plugin_conflict', [ $this, 'dismiss_notice' ] );
 	}
 
 	/**
 	 * Handles the dismiss notice request.
 	 *
-	 * @deprecated 29.2
+	 * @deprecated 29.3
 	 * @codeCoverageIgnore
 	 *
 	 * @return void
 	 */
 	public function dismiss_notice() {
-		_deprecated_function( __METHOD__, 'Yoast SEO 29.2' );
+		_deprecated_function( __METHOD__, 'Yoast SEO 29.3' );
 		check_ajax_referer( 'dismiss-plugin-conflict' );
 
 		if ( ! isset( $_POST['data'] ) || ! is_array( $_POST['data'] ) ) {
@@ -75,7 +75,7 @@ class Yoast_Plugin_Conflict_Ajax {
 	/**
 	 * Getting the user option from the database.
 	 *
-	 * @deprecated 29.2
+	 * @deprecated 29.3
 	 * @codeCoverageIgnore
 	 *
 	 * @return array<string, string[]>|false
@@ -87,7 +87,7 @@ class Yoast_Plugin_Conflict_Ajax {
 	/**
 	 * Getting the dismissed conflicts from the database.
 	 *
-	 * @deprecated 29.2
+	 * @deprecated 29.3
 	 * @codeCoverageIgnore
 	 *
 	 * @param string $plugin_section Type of conflict group (such as Open Graph or sitemap).
@@ -107,7 +107,7 @@ class Yoast_Plugin_Conflict_Ajax {
 	/**
 	 * Storing the conflicting plugins as an user option in the database.
 	 *
-	 * @deprecated 29.2
+	 * @deprecated 29.3
 	 * @codeCoverageIgnore
 	 *
 	 * @param string $plugin_section Plugin conflict type (such as Open Graph or sitemap).
@@ -125,7 +125,7 @@ class Yoast_Plugin_Conflict_Ajax {
 	/**
 	 * Loop through the plugins to compare them with the already stored dismissed plugin conflicts.
 	 *
-	 * @deprecated 29.2
+	 * @deprecated 29.3
 	 * @codeCoverageIgnore
 	 *
 	 * @param string[] $posted_plugins Plugin set to check.
@@ -141,7 +141,7 @@ class Yoast_Plugin_Conflict_Ajax {
 	/**
 	 * Check if plugin is already dismissed, if not store it in the array that will be saved later.
 	 *
-	 * @deprecated 29.2
+	 * @deprecated 29.3
 	 * @codeCoverageIgnore
 	 *
 	 * @param string $posted_plugin Plugin to check against dismissed conflicts.
