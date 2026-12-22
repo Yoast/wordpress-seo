@@ -51,6 +51,7 @@ final class Indexable_Post_Indexation_Action_Test extends TestCase {
 	 * @return void
 	 */
 	public function tear_down(): void {
+		\remove_filter( 'wpseo_indexable_excluded_post_types', [ $this, 'remove_attachment_from_excluded_post_types' ], \PHP_INT_MAX );
 		$this->clear_transients();
 
 		parent::tear_down();
@@ -302,6 +303,44 @@ final class Indexable_Post_Indexation_Action_Test extends TestCase {
 		$this->delete_all_indexables();
 
 		$this->assertSame( 2, $this->instance->get_limited_unindexed_count( 25 ) );
+	}
+
+	/**
+	 * Tests that attachments whose parent is an auto-draft are excluded from the count,
+	 * because Post_Helper::is_post_indexable() resolves their status to the parent's.
+	 *
+	 * @covers ::get_count_query
+	 * @covers \Yoast\WP\SEO\Actions\Indexing\Abstract_Indexing_Action::get_total_unindexed
+	 *
+	 * @return void
+	 */
+	public function test_get_total_unindexed_excludes_attachments_of_auto_draft() {
+		$this->include_attachments();
+
+		$this->create_attachments_with_parents();
+
+		$this->delete_all_indexables();
+
+		// Everything except the auto-draft and its attachment should be counted.
+		$this->assertSame( 5, $this->instance->get_total_unindexed() );
+	}
+
+	/**
+	 * Tests that attachments whose parent is an auto-draft are excluded from the limited count.
+	 *
+	 * @covers ::get_select_query
+	 * @covers \Yoast\WP\SEO\Actions\Indexing\Abstract_Indexing_Action::get_limited_unindexed_count
+	 *
+	 * @return void
+	 */
+	public function test_get_limited_unindexed_count_excludes_attachments_of_auto_draft() {
+		$this->include_attachments();
+
+		$this->create_attachments_with_parents();
+
+		$this->delete_all_indexables();
+
+		$this->assertSame( 5, $this->instance->get_limited_unindexed_count( 25 ) );
 	}
 
 	/**
@@ -745,6 +784,59 @@ final class Indexable_Post_Indexation_Action_Test extends TestCase {
 				'updated_at'  => \current_time( 'mysql' ),
 			],
 		);
+	}
+
+	/**
+	 * Makes attachments indexable, as when the media pages are enabled.
+	 *
+	 * @return void
+	 */
+	private function include_attachments(): void {
+		\add_filter( 'wpseo_indexable_excluded_post_types', [ $this, 'remove_attachment_from_excluded_post_types' ], \PHP_INT_MAX );
+	}
+
+	/**
+	 * Removes the attachment post type from the excluded post types.
+	 *
+	 * @param string[] $excluded_post_types The excluded post types.
+	 *
+	 * @return string[] The excluded post types without the attachment post type.
+	 */
+	public function remove_attachment_from_excluded_post_types( $excluded_post_types ) {
+		return \array_values( \array_diff( $excluded_post_types, [ 'attachment' ] ) );
+	}
+
+	/**
+	 * Creates a draft and attachments with different parents: an auto-draft, the draft, none,
+	 * the attachment itself and a post that does not exist.
+	 *
+	 * Only the attachment of the auto-draft resolves to the auto-draft status in get_post_status().
+	 *
+	 * @return void
+	 */
+	private function create_attachments_with_parents(): void {
+		global $wpdb;
+
+		$auto_draft_id = $this->factory()->post->create( [ 'post_status' => 'auto-draft' ] );
+		$draft_id      = $this->factory()->post->create( [ 'post_status' => 'draft' ] );
+
+		$attachment_ids = [];
+		foreach ( [ $auto_draft_id, $draft_id, 0, 0, 0 ] as $parent_id ) {
+			$attachment_ids[] = $this->factory()->attachment->create_object(
+				'image.jpg',
+				$parent_id,
+				[
+					'post_mime_type' => 'image/jpeg',
+					'post_type'      => 'attachment',
+				],
+			);
+		}
+
+		// WordPress refuses these parents on insert, so set them directly.
+		$wpdb->update( $wpdb->posts, [ 'post_parent' => $attachment_ids[3] ], [ 'ID' => $attachment_ids[3] ] );
+		$wpdb->update( $wpdb->posts, [ 'post_parent' => \PHP_INT_MAX ], [ 'ID' => $attachment_ids[4] ] );
+		\clean_post_cache( $attachment_ids[3] );
+		\clean_post_cache( $attachment_ids[4] );
 	}
 
 	/**

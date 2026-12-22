@@ -144,10 +144,13 @@ class Indexable_Post_Indexation_Action extends Abstract_Indexing_Action {
 		$replacements           = \array_merge(
 			$post_types,
 			$excluded_post_statuses,
+			[ $this->wpdb->posts ],
+			$excluded_post_statuses,
 		);
 
 		$replacements[] = $this->version;
 
+		// Post_Helper::is_post_indexable() uses get_post_status(), which gives inherit attachments their parent's status, so exclude them the same way.
 		// Warning: If this query is changed, makes sure to update the query in get_select_query as well.
 		// @phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
 		return $this->wpdb->prepare(
@@ -156,6 +159,15 @@ class Indexable_Post_Indexation_Action extends Abstract_Indexing_Action {
 			FROM {$this->wpdb->posts} AS P
 			WHERE P.post_type IN (" . \implode( ', ', \array_fill( 0, \count( $post_types ), '%s' ) ) . ')
 			AND P.post_status NOT IN (' . \implode( ', ', \array_fill( 0, \count( $excluded_post_statuses ), '%s' ) ) . ")
+			AND NOT (
+				P.post_type = 'attachment'
+				AND P.post_status = 'inherit'
+				AND EXISTS (
+					SELECT 1 FROM %i AS PP
+					WHERE PP.ID = P.post_parent
+					AND PP.post_status IN (" . \implode( ', ', \array_fill( 0, \count( $excluded_post_statuses ), '%s' ) ) . ")
+				)
+			)
 			AND NOT EXISTS (
 				SELECT 1 FROM $indexable_table AS I
 				WHERE I.object_id = P.ID
@@ -180,6 +192,8 @@ class Indexable_Post_Indexation_Action extends Abstract_Indexing_Action {
 		$replacements           = \array_merge(
 			$post_types,
 			$excluded_post_statuses,
+			[ $this->wpdb->posts ],
+			$excluded_post_statuses,
 		);
 		$replacements[]         = $this->version;
 
@@ -189,6 +203,7 @@ class Indexable_Post_Indexation_Action extends Abstract_Indexing_Action {
 			$replacements[] = $limit;
 		}
 
+		// Post_Helper::is_post_indexable() uses get_post_status(), which gives inherit attachments their parent's status, so exclude them the same way.
 		// Warning: If this query is changed, makes sure to update the query in get_count_query as well.
 		// @phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
 		return $this->wpdb->prepare(
@@ -197,6 +212,15 @@ class Indexable_Post_Indexation_Action extends Abstract_Indexing_Action {
 			FROM {$this->wpdb->posts} AS P
 			WHERE P.post_type IN (" . \implode( ', ', \array_fill( 0, \count( $post_types ), '%s' ) ) . ')
 			AND P.post_status NOT IN (' . \implode( ', ', \array_fill( 0, \count( $excluded_post_statuses ), '%s' ) ) . ")
+			AND NOT (
+				P.post_type = 'attachment'
+				AND P.post_status = 'inherit'
+				AND EXISTS (
+					SELECT 1 FROM %i AS PP
+					WHERE PP.ID = P.post_parent
+					AND PP.post_status IN (" . \implode( ', ', \array_fill( 0, \count( $excluded_post_statuses ), '%s' ) ) . ")
+				)
+			)
 			AND NOT EXISTS (
 				SELECT 1 FROM $indexable_table AS I
 				WHERE I.object_id = P.ID
