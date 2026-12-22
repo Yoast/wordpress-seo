@@ -3,6 +3,7 @@
 // phpcs:disable Yoast.NamingConventions.NamespaceName.TooLong
 namespace Yoast\WP\SEO\Editors\Framework;
 
+use WPSEO_Language_Utils;
 use Yoast\WP\SEO\Editors\Domain\Analysis_Features\Analysis_Feature_Interface;
 use Yoast\WP\SEO\Helpers\Language_Helper;
 use Yoast\WP\SEO\Helpers\Options_Helper;
@@ -60,7 +61,7 @@ class Inclusive_Language_Analysis implements Analysis_Feature_Interface {
 	 */
 	public function is_enabled(): bool {
 		return $this->is_globally_enabled() && $this->is_user_enabled() && $this->is_current_version_supported()
-				&& $this->language_helper->has_inclusive_language_support( $this->language_helper->get_language() );
+				&& $this->language_helper->has_inclusive_language_support( WPSEO_Language_Utils::get_language( $this->language_helper->get_content_locale() ) );
 	}
 
 	/**
