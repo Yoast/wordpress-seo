@@ -23,6 +23,9 @@ final class Register_Hooks_Test extends Abstract_Test {
 		Monkey\Actions\expectAdded( 'admin_init' )
 			->once()
 			->with( [ $this->instance, 'store_version_on_page_load' ] );
+		Monkey\Filters\expectAdded( 'removable_query_args' )
+			->once()
+			->with( [ $this->instance, 'add_removable_query_args' ] );
 
 		$this->instance->register_hooks();
 	}

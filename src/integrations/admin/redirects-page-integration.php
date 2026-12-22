@@ -69,7 +69,22 @@ class Redirects_Page_Integration implements Integration_Interface {
 		if ( $this->current_page_helper->get_current_yoast_seo_page() === self::PAGE ) {
 			\add_action( 'admin_enqueue_scripts', [ $this, 'enqueue_assets' ] );
 			\add_action( 'in_admin_header', [ $this, 'remove_notices' ], \PHP_INT_MAX );
+			\add_filter( 'removable_query_args', [ $this, 'add_removable_query_args' ] );
 		}
+	}
+
+	/**
+	 * Strips the `from_tools` flag from the redirects page URL once it has been read.
+	 *
+	 * @param array<string> $query_args The query args WordPress removes from the admin URL after load.
+	 *
+	 * @return array<string> The filtered query args.
+	 */
+	public function add_removable_query_args( $query_args ): array {
+		$query_args   = (array) $query_args;
+		$query_args[] = 'from_tools';
+
+		return $query_args;
 	}
 
 	/**
