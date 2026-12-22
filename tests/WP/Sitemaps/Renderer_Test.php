@@ -187,25 +187,86 @@ final class Renderer_Test extends TestCase {
 	/**
 	 * Helper function to set plugin url to a different domain.
 	 *
+	 * @param string $url The plugin URL.
+	 *
 	 * @return string
 	 */
-	public function change_plugin_url() {
-		return 'http://test.com/wp-content/plugins';
+	public function change_plugin_url( $url ) {
+		return \str_replace( 'http://example.org', 'http://test.com', $url );
 	}
 
 	/**
-	 * Tests getting the fallback url if the plugin is loaded from a different domain.
+	 * Helper function to set the site URL to a subdirectory of the home URL.
+	 *
+	 * @return string
+	 */
+	public function change_site_url() {
+		return 'http://example.org/wp';
+	}
+
+	/**
+	 * Helper function to add a query argument to the stylesheet URL.
+	 *
+	 * @param string $url The stylesheet URL.
+	 *
+	 * @return string
+	 */
+	public function change_stylesheet_url( $url ) {
+		return $url . '?filtered=1';
+	}
+
+	/**
+	 * Tests getting the URL of the stylesheet file if the plugin is loaded from a different domain.
 	 *
 	 * @covers WPSEO_Sitemaps_Renderer::get_stylesheet_url
 	 *
 	 * @return void
 	 */
-	public function test_is_home_url_returned_correctly() {
+	public function test_get_stylesheet_url_with_plugins_on_different_domain() {
 		$class_instance = new Sitemaps_Renderer_Double();
+		$expected       = 'http://test.com' . \wp_parse_url( \plugin_dir_url( \WPSEO_FILE ), \PHP_URL_PATH ) . 'css/main-sitemap.css';
 
 		\add_filter( 'plugins_url', [ $this, 'change_plugin_url' ] );
-		$this->assertEquals( 'http://example.org/main-sitemap.css', $class_instance->get_stylesheet_url() );
+		$stylesheet_url = $class_instance->get_stylesheet_url();
 		\remove_filter( 'plugins_url', [ $this, 'change_plugin_url' ] );
+
+		$this->assertSame( $expected, $stylesheet_url );
+	}
+
+	/**
+	 * Tests getting the URL of the stylesheet file if the site URL differs from the home URL.
+	 *
+	 * @covers WPSEO_Sitemaps_Renderer::get_stylesheet_url
+	 *
+	 * @return void
+	 */
+	public function test_get_stylesheet_url_with_different_site_url() {
+		$class_instance = new Sitemaps_Renderer_Double();
+		$expected       = \plugin_dir_url( \WPSEO_FILE ) . 'css/main-sitemap.css';
+
+		\add_filter( 'site_url', [ $this, 'change_site_url' ] );
+		$stylesheet_url = $class_instance->get_stylesheet_url();
+		\remove_filter( 'site_url', [ $this, 'change_site_url' ] );
+
+		$this->assertSame( $expected, $stylesheet_url );
+	}
+
+	/**
+	 * Tests that the URL of the stylesheet file goes through the filter.
+	 *
+	 * @covers WPSEO_Sitemaps_Renderer::get_stylesheet_url
+	 *
+	 * @return void
+	 */
+	public function test_get_stylesheet_url_is_filtered() {
+		$class_instance = new Sitemaps_Renderer_Double();
+		$expected       = \plugin_dir_url( \WPSEO_FILE ) . 'css/main-sitemap.css?filtered=1';
+
+		\add_filter( 'wpseo_sitemap_public_url', [ $this, 'change_stylesheet_url' ] );
+		$stylesheet_url = $class_instance->get_stylesheet_url();
+		\remove_filter( 'wpseo_sitemap_public_url', [ $this, 'change_stylesheet_url' ] );
+
+		$this->assertSame( $expected, $stylesheet_url );
 	}
 
 	/**
@@ -216,10 +277,10 @@ final class Renderer_Test extends TestCase {
 	 * @return void
 	 */
 	public function test_get_output_links_css_stylesheet() {
-		$output = self::$class_instance->get_output( '<urlset></urlset>' );
+		$output         = self::$class_instance->get_output( '<urlset></urlset>' );
+		$stylesheet_url = '//example.org' . \wp_parse_url( \plugin_dir_url( \WPSEO_FILE ), \PHP_URL_PATH ) . 'css/main-sitemap.css';
 
-		$this->assertStringContainsString( '<?xml-stylesheet type="text/css" href="', $output );
-		$this->assertStringContainsString( 'main-sitemap.css"?>', $output );
+		$this->assertStringContainsString( '<?xml-stylesheet type="text/css" href="' . $stylesheet_url . '"?>', $output );
 		$this->assertStringNotContainsString( 'text/xsl', $output );
 	}
 
