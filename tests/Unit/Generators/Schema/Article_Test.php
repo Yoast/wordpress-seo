@@ -288,9 +288,19 @@ final class Article_Test extends TestCase {
 
 		if ( $values_to_test['categories'] !== false && ! empty( $values_to_test['categories'] ) ) {
 			Monkey\Functions\expect( 'wp_list_pluck' )
-				->with( $values_to_test['categories'], 'name' )
+				->with( Mockery::type( 'array' ), 'name' )
 				->once()
-				->andReturn( $values_to_test['category_names'] );
+				->andReturnUsing(
+					static function ( $terms, $field ) {
+						// Like the WordPress function, this keeps the keys.
+						return \array_map(
+							static function ( $term ) use ( $field ) {
+								return $term->{$field};
+							},
+							$terms,
+						);
+					},
+				);
 		}
 
 		$this->language->expects( 'add_piece_language' )
@@ -334,7 +344,6 @@ final class Article_Test extends TestCase {
 					'tags'                          => [ (object) [ 'name' => 'Tag1' ], (object) [ 'name' => 'Tag2' ] ],
 					'tag_names'                     => [ 'Tag1', 'Tag2' ],
 					'categories'                    => [ (object) [ 'name' => 'Category1' ] ],
-					'category_names'                => [ 'Category1' ],
 					'wordCount'                     => 6,
 				],
 				'expected_value' => [
@@ -377,7 +386,6 @@ final class Article_Test extends TestCase {
 					'tags'                          => [ (object) [ 'name' => 'Tag1' ], (object) [ 'name' => 'Tag2' ] ],
 					'tag_names'                     => [ 'Tag1', 'Tag2' ],
 					'categories'                    => [ (object) [ 'name' => 'Category1' ] ],
-					'category_names'                => [ 'Category1' ],
 					'wordCount'                     => 6,
 				],
 				'expected_value' => [
@@ -421,7 +429,6 @@ final class Article_Test extends TestCase {
 					'tags'                          => [ (object) [ 'name' => 'Tag1' ], (object) [ 'name' => 'Tag2' ] ],
 					'tag_names'                     => [ 'Tag1', 'Tag2' ],
 					'categories'                    => [ (object) [ 'name' => 'Category1' ] ],
-					'category_names'                => [ 'Category1' ],
 					'wordCount'                     => 6,
 				],
 				'expected_value' => [
@@ -455,7 +462,6 @@ final class Article_Test extends TestCase {
 					'tags'                          => [ (object) [ 'name' => 'Tag1' ], (object) [ 'name' => 'Tag2' ] ],
 					'tag_names'                     => [ 'Tag1', 'Tag2' ],
 					'categories'                    => [ (object) [ 'name' => 'Category1' ] ],
-					'category_names'                => [ 'Category1' ],
 					'wordCount'                     => 6,
 				],
 				'expected_value' => [
@@ -488,7 +494,6 @@ final class Article_Test extends TestCase {
 					'tags'                          => [ (object) [ 'name' => 'Tag1' ], (object) [ 'name' => 'Tag2' ] ],
 					'tag_names'                     => [ 'Tag1', 'Tag2' ],
 					'categories'                    => [ (object) [ 'name' => 'Category1' ] ],
-					'category_names'                => [ 'Category1' ],
 					'wordCount'                     => 6,
 				],
 				'expected_value' => [
@@ -591,6 +596,41 @@ final class Article_Test extends TestCase {
 					'wordCount'        => 6,
 				],
 				'message'        => 'The terms are empty.',
+			],
+			[
+				'values_to_test' => [
+					'site_represents_reference'     => false, // Whether the site represents a company/person.
+					'mock_value_post_type_supports' => false, // Whether the post type supports a certain feature.
+					'post_comment_status'           => 'closed',
+					'approved_comments'             => 0,
+					'tags'                          => false,
+					'categories'                    => [
+						(object) [ 'name' => 'Category1' ],
+						(object) [ 'name' => 'Uncategorized' ],
+						(object) [ 'name' => 'Category2' ],
+					],
+					'type'                          => 'Article',
+					'wordCount'                     => 6,
+				],
+				'expected_value' => [
+					'@type'            => 'Article',
+					'@id'              => 'https://permalink#article',
+					'isPartOf'         => [ '@id' => 'https://permalink' ],
+					'author'           => [
+						'name' => 'John Doe',
+						'@id'  => 'https://permalink#author-id-hash',
+					],
+					'image'            => [ '@id' => 'https://permalink#primaryimage' ],
+					'headline'         => 'the-title',
+					'datePublished'    => '2345-12-12 12:12:12',
+					'dateModified'     => '2345-12-12 23:23:23',
+					'mainEntityOfPage' => [ '@id' => 'https://permalink' ],
+					'articleSection'   => [ 'Category1', 'Category2' ],
+					'inLanguage'       => 'language',
+					'thumbnailUrl'     => 'https://www.example.com/image.jpg',
+					'wordCount'        => 6,
+				],
+				'message'        => 'Leaving out Uncategorized leaves a gap in the list of categories.',
 			],
 		];
 	}
