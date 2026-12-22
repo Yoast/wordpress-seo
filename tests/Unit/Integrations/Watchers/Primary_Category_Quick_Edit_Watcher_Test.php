@@ -4,6 +4,7 @@ namespace Yoast\WP\SEO\Tests\Unit\Integrations\Watchers;
 
 use Brain\Monkey;
 use Mockery;
+use WP_Term;
 use WPSEO_Meta;
 use Yoast\WP\SEO\Builders\Indexable_Hierarchy_Builder;
 use Yoast\WP\SEO\Conditionals\Admin\Doing_Post_Quick_Edit_Save_Conditional;
@@ -306,6 +307,8 @@ final class Primary_Category_Quick_Edit_Watcher_Test extends TestCase {
 			->with( 1337, 'category', false )
 			->andReturnNull();
 
+		$this->expect_get_term( 2, 2 );
+
 		$this->instance->validate_primary_category( 1337, [], [ '1', '2' ], 'category' );
 	}
 
@@ -345,6 +348,8 @@ final class Primary_Category_Quick_Edit_Watcher_Test extends TestCase {
 			->expects( 'find_by_post_id_and_taxonomy' )
 			->with( 1337, 'category', false )
 			->andReturn( $primary_term );
+
+		$this->expect_get_term( 2, 2 );
 
 		$this->instance->validate_primary_category( 1337, [], [ '1', '2' ], 'category' );
 	}
@@ -411,6 +416,69 @@ final class Primary_Category_Quick_Edit_Watcher_Test extends TestCase {
 			->expects( 'build' )
 			->with( $indexable );
 
-		$this->instance->validate_primary_category( 1337, [], [ '1', '2' ], 'category' );
+		$this->expect_get_term( 3, 13 );
+
+		$this->instance->validate_primary_category( 1337, [], [ '1', '3' ], 'category' );
+	}
+
+	/**
+	 * Tests that the primary category is kept when its term ID differs from its term taxonomy ID.
+	 *
+	 * @covers ::validate_primary_category
+	 * @covers ::get_primary_term_id
+	 *
+	 * @return void
+	 */
+	public function test_validate_primary_category_with_different_term_taxonomy_id() {
+		$post = (object) [
+			'post_type' => 'post',
+			'ID'        => 1337,
+		];
+
+		Monkey\Functions\expect( 'get_post' )
+			->once()
+			->with( 1337 )
+			->andReturn( $post );
+
+		$this->options_helper
+			->expects( 'get' )
+			->once()
+			->with( 'post_types-post-maintax' )
+			->andReturn( 'category' );
+
+		$primary_term          = Mockery::mock( Primary_Term_Mock::class );
+		$primary_term->term_id = 289;
+
+		$this->primary_term_repository
+			->expects( 'find_by_post_id_and_taxonomy' )
+			->once()
+			->with( 1337, 'category', false )
+			->andReturn( $primary_term );
+
+		$this->expect_get_term( 289, 295 );
+
+		$primary_term->expects( 'delete' )->never();
+		Monkey\Functions\expect( 'delete_post_meta' )->never();
+
+		$this->instance->validate_primary_category( 1337, [], [ '4', '295' ], 'category' );
+	}
+
+	/**
+	 * Mocks the retrieval of the primary term.
+	 *
+	 * @param int $term_id          The term ID.
+	 * @param int $term_taxonomy_id The term taxonomy ID.
+	 *
+	 * @return void
+	 */
+	private function expect_get_term( $term_id, $term_taxonomy_id ) {
+		$term                   = Mockery::mock( WP_Term::class );
+		$term->term_id          = $term_id;
+		$term->term_taxonomy_id = $term_taxonomy_id;
+
+		Monkey\Functions\expect( 'get_term' )
+			->once()
+			->with( $term_id, 'category' )
+			->andReturn( $term );
 	}
 }
