@@ -15,6 +15,10 @@ trait Optional_Input_Schema_Trait {
 	/**
 	 * Returns an object input schema with the given properties, all of them optional.
 	 *
+	 * Core rejects any input for an ability without an input schema, and some callers always send `{}`, so abilities
+	 * without properties need a schema too. The default lets a call without input pass validation, and is an object so
+	 * that it serializes to `{}` where the schema is output as is, like in the REST API.
+	 *
 	 * @param array<string, array<string, mixed>> $properties The input properties, keyed by name.
 	 *
 	 * @return array<string, mixed> The input schema.
