@@ -117,11 +117,12 @@ final class Inclusive_Language_Analysis_Test extends TestCase {
 
 		if ( $inclusive_language_analysis_active && ! $author_meta && $premium_version !== '10' ) {
 			$this->language
-				->expects( 'get_language' )
-				->andReturn( 'something' );
+				->expects( 'get_content_locale' )
+				->andReturn( 'es_ES' );
 
 			$this->language
 				->expects( 'has_inclusive_language_support' )
+				->with( 'es' )
 				->andReturn( $has_inclusive_language_support );
 		}
 

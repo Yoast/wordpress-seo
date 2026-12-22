@@ -4,6 +4,7 @@
 namespace Yoast\WP\SEO\Editors\Framework\Site;
 
 use Exception;
+use Yoast\WP\SEO\Helpers\Language_Helper;
 use Yoast\WP\SEO\Helpers\Options_Helper;
 use Yoast\WP\SEO\Helpers\Product_Helper;
 use Yoast\WP\SEO\Helpers\Short_Link_Helper;
@@ -59,6 +60,13 @@ abstract class Base_Site_Information {
 	protected $promotion_manager;
 
 	/**
+	 * The language helper.
+	 *
+	 * @var Language_Helper
+	 */
+	protected $language_helper;
+
+	/**
 	 * The constructor.
 	 *
 	 * @param Short_Link_Helper                  $short_link_helper                  The short link helper.
@@ -68,6 +76,7 @@ abstract class Base_Site_Information {
 	 * @param Product_Helper                     $product_helper                     The product helper.
 	 * @param Options_Helper                     $options_helper                     The options helper.
 	 * @param Promotion_Manager                  $promotion_manager                  The promotion manager.
+	 * @param Language_Helper                    $language_helper                    The language helper.
 	 */
 	public function __construct(
 		Short_Link_Helper $short_link_helper,
@@ -75,7 +84,8 @@ abstract class Base_Site_Information {
 		Meta_Surface $meta,
 		Product_Helper $product_helper,
 		Options_Helper $options_helper,
-		Promotion_Manager $promotion_manager
+		Promotion_Manager $promotion_manager,
+		Language_Helper $language_helper
 	) {
 		$this->short_link_helper                  = $short_link_helper;
 		$this->wistia_embed_permission_repository = $wistia_embed_permission_repository;
@@ -83,6 +93,7 @@ abstract class Base_Site_Information {
 		$this->product_helper                     = $product_helper;
 		$this->options_helper                     = $options_helper;
 		$this->promotion_manager                  = $promotion_manager;
+		$this->language_helper                    = $language_helper;
 	}
 
 	/**
@@ -99,7 +110,7 @@ abstract class Base_Site_Information {
 			'pluginUrl'                 => \plugins_url( '', \WPSEO_FILE ),
 			'wistiaEmbedPermission'     => $this->wistia_embed_permission_repository->get_value_for_user( \get_current_user_id() ),
 			'site_name'                 => $this->meta->for_current_page()->site_name,
-			'contentLocale'             => \get_locale(),
+			'contentLocale'             => $this->language_helper->get_content_locale(),
 			'userLocale'                => \get_user_locale(),
 			'isRtl'                     => \is_rtl(),
 			'isPremium'                 => $this->product_helper->is_premium(),
@@ -134,7 +145,7 @@ abstract class Base_Site_Information {
 			'currentPromotions'         => $this->promotion_manager->get_current_promotions(),
 			'metabox'                   => [
 				'site_name'     => $this->meta->for_current_page()->site_name,
-				'contentLocale' => \get_locale(),
+				'contentLocale' => $this->language_helper->get_content_locale(),
 				'userLocale'    => \get_user_locale(),
 				'isRtl'         => \is_rtl(),
 				'isPremium'     => $this->product_helper->is_premium(),

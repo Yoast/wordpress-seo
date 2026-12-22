@@ -5,6 +5,7 @@ namespace Yoast\WP\SEO\Editors\Framework\Site;
 
 use Yoast\WP\SEO\Actions\Alert_Dismissal_Action;
 use Yoast\WP\SEO\Alerts\Infrastructure\Default_SEO_Data\Default_SEO_Data_Collector;
+use Yoast\WP\SEO\Helpers\Language_Helper;
 use Yoast\WP\SEO\Helpers\Options_Helper;
 use Yoast\WP\SEO\Helpers\Product_Helper;
 use Yoast\WP\SEO\Helpers\Short_Link_Helper;
@@ -50,6 +51,7 @@ class Post_Site_Information extends Base_Site_Information {
 	 * @param Options_Helper                     $options_helper                     The options helper.
 	 * @param Promotion_Manager                  $promotion_manager                  The promotion manager.
 	 * @param Default_SEO_Data_Collector         $default_seo_data_collector         The default SEO data collector.
+	 * @param Language_Helper                    $language_helper                    The language helper.
 	 *
 	 * @return void
 	 */
@@ -61,9 +63,10 @@ class Post_Site_Information extends Base_Site_Information {
 		Alert_Dismissal_Action $alert_dismissal_action,
 		Options_Helper $options_helper,
 		Promotion_Manager $promotion_manager,
-		Default_SEO_Data_Collector $default_seo_data_collector
+		Default_SEO_Data_Collector $default_seo_data_collector,
+		Language_Helper $language_helper
 	) {
-		parent::__construct( $short_link_helper, $wistia_embed_permission_repository, $meta, $product_helper, $options_helper, $promotion_manager );
+		parent::__construct( $short_link_helper, $wistia_embed_permission_repository, $meta, $product_helper, $options_helper, $promotion_manager, $language_helper );
 		$this->alert_dismissal_action     = $alert_dismissal_action;
 		$this->default_seo_data_collector = $default_seo_data_collector;
 	}

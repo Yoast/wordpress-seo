@@ -8,6 +8,7 @@ use Mockery;
 use WP_Taxonomy;
 use WP_Term;
 use Yoast\WP\SEO\Editors\Framework\Site\Term_Site_Information;
+use Yoast\WP\SEO\Helpers\Language_Helper;
 use Yoast\WP\SEO\Helpers\Options_Helper;
 use Yoast\WP\SEO\Helpers\Product_Helper;
 use Yoast\WP\SEO\Helpers\Short_Link_Helper;
@@ -71,6 +72,13 @@ final class Term_Site_Information_Test extends TestCase {
 	private $promotion_manager;
 
 	/**
+	 * Holds the Language_Helper instance.
+	 *
+	 * @var Mockery\MockInterface|Language_Helper
+	 */
+	private $language_helper;
+
+	/**
 	 * The Term_Site_Information container.
 	 *
 	 * @var Term_Site_Information
@@ -91,7 +99,9 @@ final class Term_Site_Information_Test extends TestCase {
 		$this->product_helper    = Mockery::mock( Product_Helper::class );
 		$this->promotion_manager = Mockery::mock( Promotion_Manager::class );
 
-		$this->instance      = new Term_Site_Information( $this->short_link_helper, $this->wistia_embed_repo, $this->meta_surface, $this->product_helper, $this->options_helper, $this->promotion_manager );
+		$this->language_helper = Mockery::mock( Language_Helper::class );
+
+		$this->instance      = new Term_Site_Information( $this->short_link_helper, $this->wistia_embed_repo, $this->meta_surface, $this->product_helper, $this->options_helper, $this->promotion_manager, $this->language_helper );
 		$taxonomy            = Mockery::mock( WP_Taxonomy::class )->makePartial();
 		$taxonomy->rewrite   = false;
 		$mock_term           = Mockery::mock( WP_Term::class )->makePartial();
@@ -134,7 +144,7 @@ final class Term_Site_Information_Test extends TestCase {
 			'pluginUrl'                 => '/location',
 			'wistiaEmbedPermission'     => true,
 			'site_name'                 => 'examepl.com',
-			'contentLocale'             => 'nl_NL',
+			'contentLocale'             => 'es_ES',
 			'userLocale'                => 'nl_NL',
 			'isRtl'                     => false,
 			'isPremium'                 => true,
@@ -183,7 +193,7 @@ final class Term_Site_Information_Test extends TestCase {
 				'post_edit_url' => 'https://example.org',
 				'base_url'      => 'https://example.org',
 				'site_name'     => 'examepl.com',
-				'contentLocale' => 'nl_NL',
+				'contentLocale' => 'es_ES',
 				'userLocale'    => 'nl_NL',
 				'isRtl'         => false,
 				'isPremium'     => true,

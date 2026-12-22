@@ -8,6 +8,7 @@ use Mockery;
 use Yoast\WP\SEO\Actions\Alert_Dismissal_Action;
 use Yoast\WP\SEO\Alerts\Infrastructure\Default_SEO_Data\Default_SEO_Data_Collector;
 use Yoast\WP\SEO\Editors\Framework\Site\Post_Site_Information;
+use Yoast\WP\SEO\Helpers\Language_Helper;
 use Yoast\WP\SEO\Helpers\Options_Helper;
 use Yoast\WP\SEO\Helpers\Product_Helper;
 use Yoast\WP\SEO\Helpers\Short_Link_Helper;
@@ -85,6 +86,13 @@ final class Post_Site_Information_Test extends TestCase {
 	private $default_seo_data_collector;
 
 	/**
+	 * Holds the Language_Helper instance.
+	 *
+	 * @var Mockery\MockInterface|Language_Helper
+	 */
+	private $language_helper;
+
+	/**
 	 * The Post_Site_Information container.
 	 *
 	 * @var Post_Site_Information
@@ -107,7 +115,9 @@ final class Post_Site_Information_Test extends TestCase {
 		$this->options_helper             = Mockery::mock( Options_Helper::class );
 		$this->default_seo_data_collector = Mockery::mock( Default_SEO_Data_Collector::class );
 
-		$this->instance = new Post_Site_Information( $this->short_link_helper, $this->wistia_embed_repo, $this->meta_surface, $this->product_helper, $this->alert_dismissal_action, $this->options_helper, $this->promotion_manager, $this->default_seo_data_collector );
+		$this->language_helper = Mockery::mock( Language_Helper::class );
+
+		$this->instance = new Post_Site_Information( $this->short_link_helper, $this->wistia_embed_repo, $this->meta_surface, $this->product_helper, $this->alert_dismissal_action, $this->options_helper, $this->promotion_manager, $this->default_seo_data_collector, $this->language_helper );
 		$this->instance->set_permalink( 'perma' );
 		$this->set_mocks();
 	}
@@ -135,7 +145,7 @@ final class Post_Site_Information_Test extends TestCase {
 				'post_edit_url' => 'https://example.org',
 				'base_url'      => 'https://example.org',
 				'site_name'     => 'examepl.com',
-				'contentLocale' => 'nl_NL',
+				'contentLocale' => 'es_ES',
 				'userLocale'    => 'nl_NL',
 				'isRtl'         => false,
 				'isPremium'     => true,
@@ -210,7 +220,7 @@ final class Post_Site_Information_Test extends TestCase {
 			'pluginUrl'                      => '/location',
 			'wistiaEmbedPermission'          => true,
 			'site_name'                      => 'examepl.com',
-			'contentLocale'                  => 'nl_NL',
+			'contentLocale'                  => 'es_ES',
 			'userLocale'                     => 'nl_NL',
 			'isRtl'                          => false,
 			'isPremium'                      => true,
