@@ -28,8 +28,6 @@ class Post_Type_Helper {
 	/**
 	 * Checks if the request post type is public and indexable.
 	 *
-	 * @codeCoverageIgnore We have to write test when this method contains own code.
-	 *
 	 * @param string $post_type_name The name of the post type to lookup.
 	 *
 	 * @return bool True when post type is set to index.
@@ -39,7 +37,7 @@ class Post_Type_Helper {
 			return false;
 		}
 
-		return ( $this->options_helper->get( 'noindex-' . $post_type_name, false ) === false );
+		return ! $this->options_helper->get( 'noindex-' . $post_type_name, false );
 	}
 
 	/**
