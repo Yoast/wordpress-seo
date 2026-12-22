@@ -23,7 +23,7 @@ class Yoast_Plugin_Conflict_Ajax {
 	/**
 	 * List of notification identifiers that have been dismissed.
 	 *
-	 * @var array
+	 * @var string[]
 	 */
 	private $dismissed_conflicts = [];
 
@@ -78,7 +78,7 @@ class Yoast_Plugin_Conflict_Ajax {
 	 * @deprecated 29.2
 	 * @codeCoverageIgnore
 	 *
-	 * @return bool|array
+	 * @return array<string, string[]>|false
 	 */
 	private function get_dismissed_option() {
 		return get_user_meta( get_current_user_id(), $this->option_name, true );
@@ -92,7 +92,7 @@ class Yoast_Plugin_Conflict_Ajax {
 	 *
 	 * @param string $plugin_section Type of conflict group (such as Open Graph or sitemap).
 	 *
-	 * @return array
+	 * @return string[]
 	 */
 	private function get_dismissed_conflicts( $plugin_section ) {
 		$dismissed_conflicts = $this->get_dismissed_option();
@@ -128,7 +128,7 @@ class Yoast_Plugin_Conflict_Ajax {
 	 * @deprecated 29.2
 	 * @codeCoverageIgnore
 	 *
-	 * @param array $posted_plugins Plugin set to check.
+	 * @param string[] $posted_plugins Plugin set to check.
 	 *
 	 * @return void
 	 */
