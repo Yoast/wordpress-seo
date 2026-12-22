@@ -38,6 +38,7 @@ const getEntries = ( sourceDirectory = "./packages/js/src" ) => ( {
 	introductions: `${ sourceDirectory }/introductions/initialize.js`,
 	"network-admin": `${ sourceDirectory }/network-admin.js`,
 	"post-edit": `${ sourceDirectory }/post-edit.js`,
+	"site-editor": `${ sourceDirectory }/site-editor/initialize.js`,
 	"quick-edit-handler": `${ sourceDirectory }/quick-edit-handler.js`,
 	"reindex-links": `${ sourceDirectory }/reindex-links.js`,
 	"redirect-old-features-tab": `${ sourceDirectory }/redirect-old-features-tab.js`,

@@ -1,0 +1,177 @@
+<?php
+
+namespace Yoast\WP\SEO\Tests\Unit\Integrations\Blocks;
+
+use Brain\Monkey\Functions;
+use Mockery;
+use WPSEO_Admin_Asset_Manager;
+use Yoast\WP\SEO\Conditionals\Admin\Site_Editor_Conditional;
+use Yoast\WP\SEO\Editors\Application\Site\Website_Information_Repository;
+use Yoast\WP\SEO\Editors\Framework\Site\Post_Site_Information;
+use Yoast\WP\SEO\Integrations\Blocks\Site_Editor_Integration;
+use Yoast\WP\SEO\Tests\Unit\TestCase;
+
+/**
+ * Test class for the site editor integration.
+ *
+ * @coversDefaultClass \Yoast\WP\SEO\Integrations\Blocks\Site_Editor_Integration
+ *
+ * @group blocks
+ */
+final class Site_Editor_Integration_Test extends TestCase {
+
+	/**
+	 * Holds the test instance.
+	 *
+	 * @var Site_Editor_Integration
+	 */
+	protected $instance;
+
+	/**
+	 * Holds the asset manager mock.
+	 *
+	 * @var Mockery\MockInterface|WPSEO_Admin_Asset_Manager
+	 */
+	protected $asset_manager;
+
+	/**
+	 * Holds the website information repository mock.
+	 *
+	 * @var Mockery\MockInterface|Website_Information_Repository
+	 */
+	protected $website_information_repository;
+
+	/**
+	 * Sets an instance for testing.
+	 *
+	 * @return void
+	 */
+	public function set_up() {
+		parent::set_up();
+
+		$this->asset_manager                  = Mockery::mock( WPSEO_Admin_Asset_Manager::class );
+		$this->website_information_repository = Mockery::mock( Website_Information_Repository::class );
+		$this->instance                       = new Site_Editor_Integration(
+			$this->asset_manager,
+			$this->website_information_repository,
+		);
+	}
+
+	/**
+	 * Tests that the integration is loaded only on the site editor screen.
+	 *
+	 * @covers ::get_conditionals
+	 *
+	 * @return void
+	 */
+	public function test_get_conditionals() {
+		$this->assertEquals(
+			[ Site_Editor_Conditional::class ],
+			Site_Editor_Integration::get_conditionals(),
+		);
+	}
+
+	/**
+	 * Tests that the constructor stores the injected dependencies.
+	 *
+	 * @covers ::__construct
+	 *
+	 * @return void
+	 */
+	public function test_constructor() {
+		$this->assertInstanceOf(
+			WPSEO_Admin_Asset_Manager::class,
+			$this->getPropertyValue( $this->instance, 'asset_manager' ),
+		);
+		$this->assertInstanceOf(
+			Website_Information_Repository::class,
+			$this->getPropertyValue( $this->instance, 'website_information_repository' ),
+		);
+	}
+
+	/**
+	 * Tests that register_hooks registers the expected hooks.
+	 *
+	 * @covers ::register_hooks
+	 *
+	 * @return void
+	 */
+	public function test_register_hooks() {
+		Functions\expect( 'add_action' )
+			->once()
+			->with( 'admin_enqueue_scripts', [ $this->instance, 'enqueue' ] );
+
+		$this->instance->register_hooks();
+	}
+
+	/**
+	 * Tests that enqueue enqueues the script and localizes both data objects.
+	 *
+	 * @covers ::enqueue
+	 *
+	 * @return void
+	 */
+	public function test_enqueue() {
+		$post_site_information = Mockery::mock( Post_Site_Information::class );
+		$this->website_information_repository
+			->expects( 'get_post_site_information' )
+			->once()
+			->andReturn( $post_site_information );
+		$post_site_information
+			->expects( 'get_legacy_site_information' )
+			->once()
+			->andReturn( [] );
+
+		$this->asset_manager->expects( 'enqueue_script' )
+			->once()
+			->with( 'site-editor' );
+		$this->asset_manager->expects( 'localize_script' )
+			->once()
+			->with( 'site-editor', 'wpseoScriptData', Mockery::type( 'array' ) );
+		$this->asset_manager->expects( 'localize_script' )
+			->once()
+			->with( 'site-editor', 'wpseoAdminL10n', Mockery::type( 'array' ) );
+
+		Functions\when( 'current_user_can' )->justReturn( false );
+		Functions\when( 'current_theme_supports' )->justReturn( false );
+
+		$this->instance->enqueue();
+	}
+
+	/**
+	 * Tests that get_script_data merges site-wide data with post-specific defaults.
+	 *
+	 * @covers ::get_script_data
+	 *
+	 * @return void
+	 */
+	public function test_get_script_data() {
+		$site_wide_data = [
+			'adminUrl'          => 'https://example.com/wp-admin/admin.php',
+			'pluginUrl'         => 'https://example.com/wp-content/plugins/wordpress-seo',
+			'currentPromotions' => [],
+			'metabox'           => [
+				'site_name' => 'My Site',
+				'isPremium' => false,
+			],
+		];
+
+		$post_site_information = Mockery::mock( Post_Site_Information::class );
+		$this->website_information_repository
+			->expects( 'get_post_site_information' )
+			->once()
+			->andReturn( $post_site_information );
+		$post_site_information
+			->expects( 'get_legacy_site_information' )
+			->once()
+			->andReturn( $site_wide_data );
+
+		$result = $this->instance->get_script_data();
+
+		$this->assertSame( 0, $result['postId'] );
+		$this->assertSame( 'My Site', $result['metabox']['site_name'] );
+		$this->assertSame( '', $result['metabox']['twitterCardType'] );
+		$this->assertSame( '', $result['metabox']['title_template'] );
+		$this->assertSame( [], $result['analysis']['plugins']['replaceVars']['recommended_replace_vars'] );
+	}
+}
