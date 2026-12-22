@@ -5,6 +5,8 @@ namespace Yoast\WP\SEO\Tests\Unit\Abilities\User_Interface\Abilities;
 
 use Brain\Monkey;
 use Mockery;
+use stdClass;
+use WP_Error;
 use Yoast\WP\SEO\Abilities\Application\Author_SEO_Data_Collector;
 use Yoast\WP\SEO\Abilities\User_Interface\Abilities\Get_Author_SEO_Data_Ability;
 use Yoast\WP\SEO\Abilities\User_Interface\SEO_Data_Output_Schema;
@@ -193,7 +195,8 @@ final class Get_Author_SEO_Data_Ability_Test extends TestCase {
 
 		$this->output_schema->expects( 'get_author_output_schema' )->once()->andReturn( $output_schema );
 
-		$this->assertSame(
+		// The default input is a new object, so it can only be compared by value.
+		$this->assertEquals(
 			[
 				'label'               => 'Get Author SEO Data',
 				'description'         => 'Get the SEO data for the author archive of a single user. Identify the user by user_id or by the permalink (URL) of their author archive. Only users who can edit other users can use this, and only on users they are allowed to edit.',
@@ -201,6 +204,7 @@ final class Get_Author_SEO_Data_Ability_Test extends TestCase {
 				'input_schema'        => [
 					'type'                 => 'object',
 					'additionalProperties' => false,
+					'default'              => new stdClass(),
 					'properties'           => [
 						'user_id'   => [
 							'type'        => 'integer',
@@ -215,7 +219,7 @@ final class Get_Author_SEO_Data_Ability_Test extends TestCase {
 				],
 				'output_schema'       => $output_schema,
 				'permission_callback' => [ $this->instance, 'can_edit_users_advanced_metadata' ],
-				'execute_callback'    => [ $this->author_seo_data_collector, 'get_author_seo_data' ],
+				'execute_callback'    => [ $this->instance, 'execute' ],
 				'meta'                => [
 					'show_in_rest' => true,
 					'annotations'  => [
@@ -230,5 +234,37 @@ final class Get_Author_SEO_Data_Ability_Test extends TestCase {
 			],
 			$this->instance->get_args(),
 		);
+	}
+
+	/**
+	 * Tests that execute passes the input on to the collector and returns its result.
+	 *
+	 * @covers ::execute
+	 *
+	 * @return void
+	 */
+	public function test_execute() {
+		$input    = [ 'user_id' => 7 ];
+		$seo_data = [ 'seo_title' => 'Title' ];
+
+		$this->author_seo_data_collector->expects( 'get_author_seo_data' )->once()->with( $input )->andReturn( $seo_data );
+
+		$this->assertSame( $seo_data, $this->instance->execute( $input ) );
+	}
+
+	/**
+	 * Tests that the schema default object, passed when the ability is called without input, reaches the collector
+	 * as an empty array.
+	 *
+	 * @covers ::execute
+	 *
+	 * @return void
+	 */
+	public function test_execute_without_input() {
+		$error = Mockery::mock( WP_Error::class );
+
+		$this->author_seo_data_collector->expects( 'get_author_seo_data' )->once()->with( [] )->andReturn( $error );
+
+		$this->assertSame( $error, $this->instance->execute( new stdClass() ) );
 	}
 }

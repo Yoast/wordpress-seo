@@ -3,6 +3,7 @@
 // phpcs:disable Yoast.NamingConventions.NamespaceName.TooLong -- Needed in the folder structure.
 namespace Yoast\WP\SEO\Tests\Unit\Abilities\User_Interface\Abilities;
 
+use stdClass;
 use Yoast\WP\SEO\Abilities\User_Interface\Abilities\Abstract_Score_Ability;
 use Yoast\WP\SEO\Abilities\User_Interface\Abilities\Get_SEO_Scores_Ability;
 use Yoast\WP\SEO\Editors\Framework\Keyphrase_Analysis;
@@ -109,15 +110,34 @@ final class Get_SEO_Scores_Ability_Test extends Abstract_Score_Ability_Test {
 			'description' => 'The focus keyphrase for the post, or null if not set.',
 		];
 
-		$this->assertSame(
+		// The default input is a new object, so it can only be compared by value.
+		$this->assertEquals(
 			\array_merge(
 				[
 					'label'       => 'Get SEO Scores',
 					'description' => 'Get the SEO scores for the most recently modified posts.',
 				],
-				$this->get_expected_shared_args( 'get_seo_scores', $item_schema ),
+				$this->get_expected_shared_args( $item_schema ),
 			),
 			$this->instance->get_args(),
 		);
+	}
+
+	/**
+	 * Tests that execute passes the input on to the score retriever as an array and returns its result.
+	 *
+	 * @dataProvider provide_execute_input
+	 *
+	 * @param array<string, int>|stdClass $input    The input of the ability.
+	 * @param array<string, int>          $expected The input the score retriever should receive.
+	 *
+	 * @return void
+	 */
+	public function test_execute( $input, array $expected ) {
+		$scores = [ [ 'title' => 'Post' ] ];
+
+		$this->score_retriever->expects( 'get_seo_scores' )->once()->with( $expected )->andReturn( $scores );
+
+		$this->assertSame( $scores, $this->instance->execute( $input ) );
 	}
 }
