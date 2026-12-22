@@ -1632,6 +1632,31 @@ describe( "AnalysisWebWorker", () => {
 			expect( worker._seoAssessor.getAssessment( pluginName + "-first" ) ).toBe( first );
 			expect( worker._seoAssessor.getAssessment( pluginName + "-second" ) ).toBe( second );
 		} );
+
+		test( "uses the latest registration of an assessment without an identifier when the assessors are rebuilt", () => {
+			const getAssessor = {
+				seo: () => worker._seoAssessor,
+				readability: () => worker._contentAssessor,
+				cornerstoneReadability: () => worker._contentAssessor,
+				relatedKeyphrase: () => worker._relatedKeywordAssessor,
+			};
+
+			Object.keys( getAssessor ).forEach( type => {
+				const initialize = createMessage( "initialize", { useCornerstone: type === "cornerstoneReadability" } );
+				const first = createAssessment( "first" );
+				const second = createAssessment( "second" );
+				delete first.identifier;
+				delete second.identifier;
+
+				scope.onmessage( initialize );
+				worker.registerAssessment( type, first, pluginName, type );
+				worker.registerAssessment( type, second, pluginName, type );
+				expect( getAssessor[ type ]().getAssessment( pluginName + "-" + type ) ).toBe( second );
+
+				scope.onmessage( initialize );
+				expect( getAssessor[ type ]().getAssessment( pluginName + "-" + type ) ).toBe( second );
+			} );
+		} );
 	} );
 
 	describe( "registerResearch", () => {

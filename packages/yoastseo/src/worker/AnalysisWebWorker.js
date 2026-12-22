@@ -402,8 +402,7 @@ export default class AnalysisWebWorker {
 
 			// Add the readability assessment for cornerstone content to the cornerstone content assessor.
 			this._registeredAssessments.forEach( ( { combinedName, assessment, type, customAnalysisTypes } ) => {
-				if ( isUndefined( assessor.getAssessment( combinedName ) ) && type === "cornerstoneReadability" &&
-					this._appliesToAnalysisType( customAnalysisTypes ) ) {
+				if ( type === "cornerstoneReadability" && this._appliesToAnalysisType( customAnalysisTypes ) ) {
 					assessor.addAssessment( combinedName, assessment );
 				}
 			} );
@@ -420,8 +419,7 @@ export default class AnalysisWebWorker {
 
 			// Add the readability assessment for regular content to the regular content assessor.
 			this._registeredAssessments.forEach( ( { combinedName, assessment, type, customAnalysisTypes } ) => {
-				if ( isUndefined( assessor.getAssessment( combinedName ) ) && type === "readability" &&
-					this._appliesToAnalysisType( customAnalysisTypes ) ) {
+				if ( type === "readability" && this._appliesToAnalysisType( customAnalysisTypes ) ) {
 					assessor.addAssessment( combinedName, assessment );
 				}
 			} );
@@ -474,7 +472,7 @@ export default class AnalysisWebWorker {
 		}
 
 		this._registeredAssessments.forEach( ( { combinedName, assessment, type, customAnalysisTypes } ) => {
-			if ( isUndefined( assessor.getAssessment( combinedName ) ) && type === "seo" && this._appliesToAnalysisType( customAnalysisTypes ) ) {
+			if ( type === "seo" && this._appliesToAnalysisType( customAnalysisTypes ) ) {
 				assessor.addAssessment( combinedName, assessment );
 			}
 		} );
@@ -542,8 +540,7 @@ export default class AnalysisWebWorker {
 		}
 
 		this._registeredAssessments.forEach( ( { combinedName, assessment, type, customAnalysisTypes } ) => {
-			if ( isUndefined( assessor.getAssessment( combinedName ) ) && type === "relatedKeyphrase" &&
-				this._appliesToAnalysisType( customAnalysisTypes ) ) {
+			if ( type === "relatedKeyphrase" && this._appliesToAnalysisType( customAnalysisTypes ) ) {
 				assessor.addAssessment( combinedName, assessment );
 			}
 		} );
