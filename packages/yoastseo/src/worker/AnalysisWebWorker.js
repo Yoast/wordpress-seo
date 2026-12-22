@@ -734,6 +734,7 @@ export default class AnalysisWebWorker {
 	 * @param {string}     [type="seo"]          The type of the assessment.
 	 * @param {string[]}   [customAnalysisTypes] The `customAnalysisType` values the assessment applies to, e.g. `[ "productPage" ]`.
 	 *                                           `""` is the default analysis type. Omit to apply the assessment to all types.
+	 *                                           An empty array is rejected.
 	 *
 	 * @returns {boolean} Whether registering the assessment was successful.
 	 */
@@ -754,9 +755,10 @@ export default class AnalysisWebWorker {
 										". Expected parameter `pluginName` to be a string." );
 		}
 
-		if ( ! isUndefined( customAnalysisTypes ) && ! ( Array.isArray( customAnalysisTypes ) && customAnalysisTypes.every( isString ) ) ) {
+		if ( ! isUndefined( customAnalysisTypes ) &&
+			! ( Array.isArray( customAnalysisTypes ) && customAnalysisTypes.length > 0 && customAnalysisTypes.every( isString ) ) ) {
 			throw new InvalidTypeError( "Failed to register assessment for plugin " + pluginName +
-										". Expected parameter `customAnalysisTypes` to be an array of strings." );
+										". Expected parameter `customAnalysisTypes` to be a non-empty array of strings." );
 		}
 
 		// Prefix the name with the pluginName so the test name is always unique.

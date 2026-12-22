@@ -1558,11 +1558,12 @@ describe( "AnalysisWebWorker", () => {
 			expect( worker.refreshAssessment ).toHaveBeenCalledWith( assessmentName, pluginName );
 		} );
 
-		test( "throws an error when customAnalysisTypes is not an array of strings", () => {
+		test( "throws an error when customAnalysisTypes is not a non-empty array of strings", () => {
 			const errorMessage = "Failed to register assessment for plugin " + pluginName +
-				". Expected parameter `customAnalysisTypes` to be an array of strings.";
+				". Expected parameter `customAnalysisTypes` to be a non-empty array of strings.";
 			expect( () => worker.registerAssessment( assessmentName, assessment, pluginName, "seo", "productPage" ) ).toThrow( errorMessage );
 			expect( () => worker.registerAssessment( assessmentName, assessment, pluginName, "seo", [ 1 ] ) ).toThrow( errorMessage );
+			expect( () => worker.registerAssessment( assessmentName, assessment, pluginName, "seo", [] ) ).toThrow( errorMessage );
 		} );
 
 		test( "adds the assessment for every analysis type when customAnalysisTypes is omitted", () => {
