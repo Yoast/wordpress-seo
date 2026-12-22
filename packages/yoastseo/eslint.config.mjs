@@ -6,6 +6,7 @@ export default [
 	{
 		ignores: [
 			"build",
+			"esm",
 			"examples",
 			"researcher",
 			"contract",
@@ -83,7 +84,8 @@ export default [
 		},
 	},
 	{
-		files: [ "src/languageProcessing/**" ],
+		// The English bundle includes the inclusive language helpers, so they import shared code from "yoastseo" too.
+		files: [ "src/languageProcessing/**", "src/scoring/assessments/inclusiveLanguage/helpers/**" ],
 		settings: {
 			"import/core-modules": [ "yoastseo" ],
 		},
@@ -126,7 +128,7 @@ export default [
 		},
 	},
 	{
-		files: [ "Gruntfile.js", "grunt/**", "babel.config.js", "premium-configuration/**" ],
+		files: [ "Gruntfile.js", "grunt/**", "scripts/**", "babel.config.js", "premium-configuration/**" ],
 		languageOptions: {
 			globals: {
 				...globals.node,

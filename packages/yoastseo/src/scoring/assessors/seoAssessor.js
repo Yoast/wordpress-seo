@@ -10,6 +10,7 @@ import SlugKeywordAssessment from "../assessments/seo/UrlKeywordAssessment.js";
 import MetaDescriptionLength from "../assessments/seo/MetaDescriptionLengthAssessment.js";
 import SubheadingsKeyword from "../assessments/seo/SubHeadingsKeywordAssessment.js";
 import ImageCount from "../assessments/seo/ImageCountAssessment.js";
+import ImageAltTags from "../assessments/seo/ImageAltTagsAssessment.js";
 import AltTextLength from "../assessments/seo/AltTextLengthAssessment.js";
 import DuplicateAltText from "../assessments/seo/DuplicateAltTextAssessment.js";
 import RedundantPhraseInAltText from "../assessments/seo/RedundantPhraseInAltTextAssessment.js";
@@ -44,6 +45,7 @@ export default class SEOAssessor extends Assessor {
 			new SubheadingsKeyword(),
 			new TextCompetingLinksAssessment(),
 			new ImageCount(),
+			new ImageAltTags(),
 			new AltTextLength(),
 			new DuplicateAltText(),
 			new RedundantPhraseInAltText(),
