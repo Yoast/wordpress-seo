@@ -4,6 +4,7 @@
 namespace Yoast\WP\SEO\Tests\WP\Editors\Framework\Site;
 
 use Mockery;
+use WP_Post;
 use Yoast\WP\SEO\Actions\Alert_Dismissal_Action;
 use Yoast\WP\SEO\Alerts\Infrastructure\Default_SEO_Data\Default_SEO_Data_Collector;
 use Yoast\WP\SEO\Editors\Framework\Site\Post_Site_Information;
@@ -105,7 +106,7 @@ final class Post_Site_Information_Test extends TestCase {
 		$this->alert_dismissal_action     = \YoastSEO()->classes->get( Alert_Dismissal_Action::class );
 		$this->default_seo_data_collector = \YoastSEO()->classes->get( Default_SEO_Data_Collector::class );
 
-		$this->instance = new Post_Site_Information( $this->short_link_helper, $this->wistia_embed_repo, $this->meta_surface, $this->product_helper, $this->alert_dismissal_action, $this->options_helper, $this->promotion_manager, $this->default_seo_data_collector );
+		$this->instance = new Post_Site_Information( $this->short_link_helper, $this->wistia_embed_repo, $this->meta_surface, $this->product_helper, $this->alert_dismissal_action, $this->options_helper, $this->promotion_manager, $this->default_seo_data_collector, \YoastSEO()->helpers->language );
 		$this->instance->set_permalink( 'perma' );
 	}
 
@@ -202,5 +203,37 @@ final class Post_Site_Information_Test extends TestCase {
 		\update_option( 'blog_public', '1' );
 
 		$this->assertSame( $expected, $site_info );
+	}
+
+	/**
+	 * Tests that the content locale filter changes the content locale of the edited post only.
+	 *
+	 * @covers ::get_legacy_site_information
+	 *
+	 * @return void
+	 */
+	public function test_legacy_site_information_with_content_locale_filter() {
+		global $pagenow;
+
+		$post_id          = self::factory()->post->create();
+		$previous_pagenow = $pagenow;
+		$filter           = static function ( $locale, $content_object ) use ( $post_id ) {
+			return ( $content_object instanceof WP_Post && $content_object->ID === $post_id ) ? 'es_ES' : $locale;
+		};
+
+		// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Reason: Mimics the post edit page.
+		$pagenow      = 'post.php';
+		$_GET['post'] = (string) $post_id;
+		\add_filter( 'wpseo_content_locale', $filter, 10, 2 );
+
+		$metabox = $this->instance->get_legacy_site_information()['metabox'];
+
+		\remove_filter( 'wpseo_content_locale', $filter );
+		unset( $_GET['post'] );
+		// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Reason: Restores the original value.
+		$pagenow = $previous_pagenow;
+
+		$this->assertSame( 'es_ES', $metabox['contentLocale'] );
+		$this->assertSame( 'en_US', $metabox['userLocale'] );
 	}
 }
