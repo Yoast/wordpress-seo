@@ -3,6 +3,7 @@
 namespace Yoast\WP\SEO\Integrations\Admin;
 
 use WPSEO_Admin_Asset_Manager;
+use WPSEO_Capability_Utils;
 use WPSEO_Options;
 use Yoast\WP\SEO\Conditionals\Admin\Site_Editor_Conditional;
 use Yoast\WP\SEO\Editors\Application\Site\Website_Information_Repository;
@@ -89,7 +90,7 @@ class Site_Editor_Integration implements Integration_Interface {
 	 */
 	public function get_admin_l10n() {
 		return [
-			'displayAdvancedTab'    => \current_user_can( 'wpseo_edit_advanced_metadata' ) || ! WPSEO_Options::get( 'disableadvanced_meta' ),
+			'displayAdvancedTab'    => WPSEO_Capability_Utils::current_user_can( 'wpseo_edit_advanced_metadata' ) || ! WPSEO_Options::get( 'disableadvanced_meta' ),
 			'isBreadcrumbsDisabled' => WPSEO_Options::get( 'breadcrumbs-enable', false ) !== true && ! \current_theme_supports( 'yoast-seo-breadcrumbs' ),
 			'isAiFeatureActive'     => (bool) WPSEO_Options::get( 'enable_ai_generator' ),
 		];
@@ -101,7 +102,7 @@ class Site_Editor_Integration implements Integration_Interface {
 	 * Merges site-wide values from the website information repository with
 	 * empty defaults for the post-specific fields that `populateStore` reads.
 	 *
-	 * @return array<string, mixed>
+	 * @return array<string, string|int|bool|array<string, string|bool|array<string, string|string[]>>>
 	 */
 	public function get_script_data() {
 		$site_information = $this->website_information_repository->get_post_site_information();
