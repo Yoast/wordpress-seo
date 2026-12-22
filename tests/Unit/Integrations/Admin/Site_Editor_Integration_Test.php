@@ -1,6 +1,6 @@
 <?php
 
-namespace Yoast\WP\SEO\Tests\Unit\Integrations\Blocks;
+namespace Yoast\WP\SEO\Tests\Unit\Integrations\Admin;
 
 use Brain\Monkey\Functions;
 use Mockery;
@@ -8,7 +8,7 @@ use WPSEO_Admin_Asset_Manager;
 use Yoast\WP\SEO\Conditionals\Admin\Site_Editor_Conditional;
 use Yoast\WP\SEO\Editors\Application\Site\Website_Information_Repository;
 use Yoast\WP\SEO\Editors\Framework\Site\Post_Site_Information;
-use Yoast\WP\SEO\Integrations\Blocks\Site_Editor_Integration;
+use Yoast\WP\SEO\Integrations\Admin\Site_Editor_Integration;
 use Yoast\WP\SEO\Tests\Unit\TestCase;
 
 /**
