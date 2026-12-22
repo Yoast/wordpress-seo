@@ -880,6 +880,7 @@ class Yoast_Notification_Center {
 		}
 
 		if ( isset( $notification_data['message'] )
+			&& is_object( $notification_data['message'] )
 			&& is_subclass_of( $notification_data['message'], Abstract_Presenter::class, false )
 		) {
 			$notification_data['message'] = $notification_data['message']->present();
