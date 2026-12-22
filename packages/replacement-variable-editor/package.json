@@ -31,7 +31,6 @@
     "@wordpress/a11y": "^4.8.2",
     "@wordpress/hooks": "^4.8.2",
     "@wordpress/i18n": "^5.8.2",
-    "@wordpress/redux-routine": "^5.8.1",
     "@yoast/components": "^3.0.0-alpha.3",
     "@yoast/helpers": "^0.17.0-alpha.2",
     "@yoast/style-guide": "^0.14.0-alpha.1",
@@ -48,7 +47,6 @@
     "@babel/preset-env": "^7.16.11",
     "@testing-library/jest-dom": "^6.1.3",
     "@testing-library/react": "^16.2.0",
-    "@testing-library/react-hooks": "^8.0.1",
     "@wordpress/components": "^28.8.12",
     "@yoast/browserslist-config": "^1.2.5",
     "@yoast/eslint-config": "^8.4.0",
@@ -62,7 +60,7 @@
   "peerDependencies": {
     "@draft-js-plugins/mention": "^5.0.0",
     "@wordpress/components": ">=28.8.12",
-    "@yoast/ui-library": "^4.7.0",
+    "@yoast/ui-library": "^4.8.0",
     "draft-js": "^0.11.7",
     "react": "^18.3.1 || ^19.0.0",
     "react-dom": "^18.3.1 || ^19.0.0"

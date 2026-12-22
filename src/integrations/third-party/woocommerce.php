@@ -111,6 +111,34 @@ class WooCommerce implements Integration_Interface {
 		\add_filter( 'wpseo_metadesc', [ $this, 'description' ], 10, 2 );
 		\add_filter( 'wpseo_canonical', [ $this, 'canonical' ], 10, 2 );
 		\add_filter( 'wpseo_adjacent_rel_url', [ $this, 'adjacent_rel_url' ], 10, 3 );
+
+		\add_filter( 'woocommerce_open_graph_tags', [ $this, 'remove_woocommerce_og_type' ] );
+	}
+
+	/**
+	 * Keeps WooCommerce (11.4+) from overwriting the og:type that Yoast SEO outputs.
+	 *
+	 * WooCommerce only adds the other Open Graph tags when the page doesn't have them yet,
+	 * but it always replaces the content of an existing og:type tag. Removing its og:type group
+	 * keeps ours. When Yoast SEO's Open Graph output is off, WooCommerce's og:type is kept.
+	 *
+	 * @param array<array<string, string>> $tags Ordered groups of Open Graph tags, keyed by property.
+	 *
+	 * @return array<array<string, string>> The tags without the og:type group.
+	 */
+	public function remove_woocommerce_og_type( $tags ) {
+		if ( ! \is_array( $tags ) || $this->options->get( 'opengraph' ) !== true ) {
+			return $tags;
+		}
+
+		return \array_values(
+			\array_filter(
+				$tags,
+				static function ( $group ) {
+					return ! \is_array( $group ) || \array_key_first( $group ) !== 'og:type';
+				},
+			),
+		);
 	}
 
 	/**

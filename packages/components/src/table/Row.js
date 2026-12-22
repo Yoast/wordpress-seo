@@ -6,6 +6,7 @@ import { colors } from "@yoast/style-guide";
 
 /* Internal dependencies */
 import { withDefaults } from "../withDefaults";
+import { warnDeprecated } from "../warnDeprecated";
 
 const rowDefaults = {
 	background: colors.$color_white,
@@ -13,7 +14,7 @@ const rowDefaults = {
 };
 
 // The Rows are flex containers.
-export const Row = styled.li.attrs( withDefaults( rowDefaults ) )`
+const Row = styled.li.attrs( withDefaults( rowDefaults ) )`
 	background: ${ props => props.background };
 	display: flex;
 	min-height: ${ props => props.rowHeight };
@@ -56,3 +57,15 @@ export const RowResponsiveWrap = styled( Row )`
 		}
 	}
 `;
+
+/**
+ * The styled row, logging a deprecation warning when it renders.
+ *
+ * @deprecated Unused. Do not use in new code.
+ */
+const DeprecatedRow = styled( Row ).attrs( () => {
+	warnDeprecated( "Row" );
+	return {};
+} )``;
+
+export { DeprecatedRow as Row };

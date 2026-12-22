@@ -54,7 +54,7 @@ Additionally, Dutch, German and Swedish trigger an orange/red bullet with shorte
 - [Single title](SCORING%20SEO.md#6-single-title)
 - [Function words in keyphrase](SCORING%20SEO.md#7-function-words-in-keyphrase)
 - [Keyphrase stuffing in alt text](SCORING%20SEO.md#12-keyphrase-stuffing-in-alt-text) (WooCommerce and Shopify can supply their own feedback strings and links through the assessor options)
-- [Title](SCORING%20SEO.md#13-title-only-in-premium) (only in combination with Premium in WordPress, or in Shopify)
+- [Title](SCORING%20SEO.md#14-title-only-in-premium) (only in combination with Premium in WordPress, or in Shopify)
 
 ### Assessments with different scoring criteria than with the regular SEO assessor
 ### 1) Text length
@@ -128,7 +128,7 @@ being assessed are the product's own, so they say "product images" where the def
 `tooLongBoundary`, and must return all three of `tooShort`, `tooLong` and `both`. The returned object is used as is,
 so an omitted key renders as an empty result text rather than falling back to the default. Both WooCommerce and
 Shopify supply a callback, so the strings a user sees on a product page are the platform's, not the defaults in
-[the regular table](SCORING%20SEO.md#9-alt-text-length). The boundaries are handed over so a platform's strings name
+[the regular table](SCORING%20SEO.md#10-alt-text-length). The boundaries are handed over so a platform's strings name
 the same limits without repeating the numbers.
 
 **Title URL**: https://yoa.st/alt-text-length in WooCommerce, https://yoa.st/shopify-alt-text-length in Shopify (link placement is in bold in the feedback strings)
@@ -148,7 +148,7 @@ variations) instead, by providing the Paper's `providedImages` attribute. Provid
 one image, so a product image that is also in the gallery is not a duplicate.
 
 **When it applies**: Only when at least two different assessed images share the same alt text. There is no green
-traffic light; see [the regular assessment](SCORING%20SEO.md#10-duplicate-alt-text).
+traffic light; see [the regular assessment](SCORING%20SEO.md#11-duplicate-alt-text).
 
 **Name in code**: DuplicateAltTextAssessment
 
@@ -160,7 +160,7 @@ Only the feedback strings differ: on a product page the images being assessed ar
 `urlTitleAnchorOpeningTag`, `urlActionAnchorOpeningTag` and `duplicateCount`, and must return `duplicate`. The
 returned object is used as is, so an omitted key renders as an empty result text rather than falling back to the
 default. Both WooCommerce and Shopify supply a callback, so the string a user sees on a product page is the
-platform's, not the default in [the regular table](SCORING%20SEO.md#10-duplicate-alt-text).
+platform's, not the default in [the regular table](SCORING%20SEO.md#11-duplicate-alt-text).
 
 **Title URL**: https://yoa.st/duplicate-alt-text in WooCommerce, https://yoa.st/shopify-duplicate-alt-text in Shopify (link placement is in bold in the feedback strings)
 
@@ -203,7 +203,7 @@ a placeholder, a file name or "Product image". By default it assesses the images
 the product's own images (featured, gallery, variations) instead, by providing the Paper's `providedImages` attribute.
 
 Some checks work in every language; the phrases are language-specific. See
-[the regular assessment](SCORING%20SEO.md#12-non-descriptive-alt-text) for what is flagged.
+[the regular assessment](SCORING%20SEO.md#13-non-descriptive-alt-text) for what is flagged.
 
 **When it applies**: Only when at least one assessed image has non-descriptive alt text.
 
@@ -227,6 +227,8 @@ say "product images" where the defaults say "images".
 
 ### Assessments unique to product pages
 ### 1) Image alt attributes
+This assessment also runs for posts and pages, with the same scoring; see [Image alt attributes](SCORING%20SEO.md#9-image-alt-attributes). It is listed here because WooCommerce and Shopify supply their own feedback strings for products.
+
 **What it does**: Checks if all assessed images have alt attributes. By default it assesses the images in the text; a platform can scope all image assessments to the product's own images (featured, gallery, variations) instead, by providing the Paper's `providedImages` attribute — an empty array counts as a product without images.
 
 **When it applies**: Always.

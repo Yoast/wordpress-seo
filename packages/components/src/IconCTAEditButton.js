@@ -6,6 +6,7 @@ import { colors } from "@yoast/style-guide";
 
 /* Internal dependencies */
 import SvgIcon from "./SvgIcon";
+import { warnDeprecated } from "./warnDeprecated";
 
 const IconButtonBase = styled.button`
 	align-items: center;
@@ -50,7 +51,7 @@ const IconCTAEditButton = function( {
 	hoverBorderColor = colors.$color_white,
 	...props
 } ) {
-	console.warn( "The IconCTAEditButton component has been deprecated and will be removed in a future release. Use the Button component from @yoast/ui-library instead." );
+	warnDeprecated( "IconCTAEditButton", "Use the Button component from @yoast/ui-library instead." );
 
 	return (
 		<IconButtonBase

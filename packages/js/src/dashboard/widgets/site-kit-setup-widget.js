@@ -15,7 +15,7 @@ import { SiteKitConsentModal } from "../../shared-admin/components";
 /**
  * @type {import("../index").SiteKitConfiguration} SiteKitConfiguration
  * @type {import("../services/data-provider").DataProvider} DataProvider
- * @type {import("../services/remote-data-provider").RemoteDataProvider} RemoteDataProvider
+ * @type {import("@yoast/dashboard-frontend").RemoteDataProvider} RemoteDataProvider
  * @type {import("../index").CapabilitiesForSiteKit} Capabilities for site kit.
  */
 

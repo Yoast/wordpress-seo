@@ -1,6 +1,7 @@
 import React from "react";
 import "./buttons.css";
 import { __ } from "@wordpress/i18n";
+import { warnDeprecated } from "../warnDeprecated";
 
 const closeIcon = <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 352 512" role="img" aria-hidden="true" focusable="false">
 	<path d="M242.72 256l100.07-100.07c12.28-12.28 12.28-32.19 0-44.48l-22.24-22.24c-12.28-12.28-32.19-12.28-44.48 0L176 189.28 75.93 89.21c-12.28-12.28-32.19-12.28-44.48 0L9.21 111.45c-12.28 12.28-12.28 32.19 0 44.48L109.28 256 9.21 356.07c-12.28 12.28-12.28 32.19 0 44.48l22.24 22.24c12.28 12.28 32.2 12.28 44.48 0L176 322.72l100.07 100.07c12.28 12.28 32.2 12.28 44.48 0l22.24-22.24c12.28-12.28 12.28-32.19 0-44.48L242.72 256z" />
@@ -9,12 +10,14 @@ const closeIcon = <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 352 512" 
 /**
  * An Close button.
  *
+ * @deprecated Unused. Do not use in new code.
  * @param {Object} props The props object.
  * @param {Function} props.onClick The function to call when the button is clicked.
  *
  * @returns {ReactElement} An Close button component.
  */
 export const CloseButton = ( props ) => {
+	warnDeprecated( "CloseButton" );
 	return <button
 		className="yoast-close"
 		aria-label={
