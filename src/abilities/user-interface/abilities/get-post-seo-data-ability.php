@@ -3,6 +3,8 @@
 // phpcs:disable Yoast.NamingConventions.NamespaceName.TooLong -- Needed in the folder structure.
 namespace Yoast\WP\SEO\Abilities\User_Interface\Abilities;
 
+use stdClass;
+use WP_Error;
 use Yoast\WP\SEO\Abilities\Application\Post_SEO_Data_Collector;
 use Yoast\WP\SEO\Abilities\User_Interface\Ability_Categories_Integration;
 use Yoast\WP\SEO\Abilities\User_Interface\Optional_Input_Schema_Trait;
@@ -50,6 +52,17 @@ class Get_Post_SEO_Data_Ability extends Abstract_Post_SEO_Data_Ability {
 		return Ability_Categories_Integration::CATEGORY_SLUG . '/get-post-seo-data';
 	}
 
+	/**
+	 * Returns the SEO data of the posts matching the input.
+	 *
+	 * @param array<string, int|string|bool|null>|stdClass $input The input containing an optional 'post_id', 'permalink', or 'title'; the schema default object when none was given.
+	 *
+	 * @return array<int, array<string, int|string|bool|null>>|WP_Error The SEO data for each matching post, or an error.
+	 */
+	public function execute( $input ) {
+		return $this->post_seo_data_collector->get_post_seo_data( $this->to_input_array( $input ) );
+	}
+
 	// phpcs:disable SlevomatCodingStandard.TypeHints.DisallowMixedTypeHint.DisallowedMixedTypeHint -- The JSON schema arrays are heterogeneous by nature.
 
 	/**
@@ -68,7 +81,7 @@ class Get_Post_SEO_Data_Ability extends Abstract_Post_SEO_Data_Ability {
 				'items' => $this->get_post_seo_data_output_schema(),
 			],
 			'permission_callback' => [ $this, 'can_edit_advanced_metadata' ],
-			'execute_callback'    => [ $this->post_seo_data_collector, 'get_post_seo_data' ],
+			'execute_callback'    => [ $this, 'execute' ],
 			'meta'                => [
 				'show_in_rest' => true,
 				'annotations'  => [

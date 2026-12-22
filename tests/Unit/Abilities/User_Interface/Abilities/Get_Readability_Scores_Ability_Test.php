@@ -3,6 +3,7 @@
 // phpcs:disable Yoast.NamingConventions.NamespaceName.TooLong -- Needed in the folder structure.
 namespace Yoast\WP\SEO\Tests\Unit\Abilities\User_Interface\Abilities;
 
+use stdClass;
 use Yoast\WP\SEO\Abilities\User_Interface\Abilities\Abstract_Score_Ability;
 use Yoast\WP\SEO\Abilities\User_Interface\Abilities\Get_Readability_Scores_Ability;
 use Yoast\WP\SEO\Editors\Framework\Readability_Analysis;
@@ -110,9 +111,27 @@ final class Get_Readability_Scores_Ability_Test extends Abstract_Score_Ability_T
 					'label'       => 'Get Readability Scores',
 					'description' => 'Get the readability scores for the most recently modified posts.',
 				],
-				$this->get_expected_shared_args( 'get_readability_scores', $this->get_expected_item_schema() ),
+				$this->get_expected_shared_args( $this->get_expected_item_schema() ),
 			),
 			$this->instance->get_args(),
 		);
+	}
+
+	/**
+	 * Tests that execute passes the input on to the score retriever as an array and returns its result.
+	 *
+	 * @dataProvider provide_execute_input
+	 *
+	 * @param array<string, int>|stdClass $input    The input of the ability.
+	 * @param array<string, int>          $expected The input the score retriever should receive.
+	 *
+	 * @return void
+	 */
+	public function test_execute( $input, array $expected ) {
+		$scores = [ [ 'title' => 'Post' ] ];
+
+		$this->score_retriever->expects( 'get_readability_scores' )->once()->with( $expected )->andReturn( $scores );
+
+		$this->assertSame( $scores, $this->instance->execute( $input ) );
 	}
 }

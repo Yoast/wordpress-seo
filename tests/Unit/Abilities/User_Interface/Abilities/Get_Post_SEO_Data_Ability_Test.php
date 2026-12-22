@@ -5,6 +5,7 @@ namespace Yoast\WP\SEO\Tests\Unit\Abilities\User_Interface\Abilities;
 
 use Mockery;
 use stdClass;
+use WP_Error;
 use Yoast\WP\SEO\Abilities\Application\Post_SEO_Data_Collector;
 use Yoast\WP\SEO\Abilities\Infrastructure\Post_SEO_Field_Map;
 use Yoast\WP\SEO\Abilities\User_Interface\Abilities\Get_Post_SEO_Data_Ability;
@@ -176,7 +177,7 @@ final class Get_Post_SEO_Data_Ability_Test extends TestCase {
 					'items' => $this->get_expected_output_schema(),
 				],
 				'permission_callback' => [ $this->instance, 'can_edit_advanced_metadata' ],
-				'execute_callback'    => [ $this->post_seo_data_collector, 'get_post_seo_data' ],
+				'execute_callback'    => [ $this->instance, 'execute' ],
 				'meta'                => [
 					'show_in_rest' => true,
 					'annotations'  => [
@@ -224,5 +225,37 @@ final class Get_Post_SEO_Data_Ability_Test extends TestCase {
 			$output_fields,
 			'The output schema and Post_SEO_Field_Map::to_seo_array() must describe the same set of fields.',
 		);
+	}
+
+	/**
+	 * Tests that execute passes the input on to the collector and returns its result.
+	 *
+	 * @covers ::execute
+	 *
+	 * @return void
+	 */
+	public function test_execute() {
+		$input    = [ 'post_id' => 7 ];
+		$seo_data = [ 'seo_title' => 'Title' ];
+
+		$this->post_seo_data_collector->expects( 'get_post_seo_data' )->once()->with( $input )->andReturn( $seo_data );
+
+		$this->assertSame( $seo_data, $this->instance->execute( $input ) );
+	}
+
+	/**
+	 * Tests that the schema default object, passed when the ability is called without input, reaches the collector
+	 * as an empty array.
+	 *
+	 * @covers ::execute
+	 *
+	 * @return void
+	 */
+	public function test_execute_without_input() {
+		$error = Mockery::mock( WP_Error::class );
+
+		$this->post_seo_data_collector->expects( 'get_post_seo_data' )->once()->with( [] )->andReturn( $error );
+
+		$this->assertSame( $error, $this->instance->execute( new stdClass() ) );
 	}
 }

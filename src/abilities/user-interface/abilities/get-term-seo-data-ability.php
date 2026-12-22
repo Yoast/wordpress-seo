@@ -3,6 +3,8 @@
 // phpcs:disable Yoast.NamingConventions.NamespaceName.TooLong -- Needed in the folder structure.
 namespace Yoast\WP\SEO\Abilities\User_Interface\Abilities;
 
+use stdClass;
+use WP_Error;
 use Yoast\WP\SEO\Abilities\Application\Term_SEO_Data_Collector;
 use Yoast\WP\SEO\Abilities\User_Interface\Ability_Categories_Integration;
 use Yoast\WP\SEO\Abilities\User_Interface\Optional_Input_Schema_Trait;
@@ -60,6 +62,17 @@ class Get_Term_SEO_Data_Ability extends Abstract_SEO_Data_Ability {
 		return Ability_Categories_Integration::CATEGORY_SLUG . '/get-term-seo-data';
 	}
 
+	/**
+	 * Returns the SEO data of the term matching the input.
+	 *
+	 * @param array<string, int|string|bool|null>|stdClass $input The input containing a 'term_id' or 'permalink'; the schema default object when none was given.
+	 *
+	 * @return array<string, int|string|bool|null>|WP_Error The SEO data of the term, or an error.
+	 */
+	public function execute( $input ) {
+		return $this->term_seo_data_collector->get_term_seo_data( $this->to_input_array( $input ) );
+	}
+
 	// phpcs:disable SlevomatCodingStandard.TypeHints.DisallowMixedTypeHint.DisallowedMixedTypeHint -- The JSON schema arrays are heterogeneous by nature.
 
 	/**
@@ -75,7 +88,7 @@ class Get_Term_SEO_Data_Ability extends Abstract_SEO_Data_Ability {
 			'input_schema'        => $this->get_term_identifier_input_schema(),
 			'output_schema'       => $this->output_schema->get_term_output_schema(),
 			'permission_callback' => [ $this, 'can_edit_advanced_metadata' ],
-			'execute_callback'    => [ $this->term_seo_data_collector, 'get_term_seo_data' ],
+			'execute_callback'    => [ $this, 'execute' ],
 			'meta'                => [
 				'show_in_rest' => true,
 				'annotations'  => [

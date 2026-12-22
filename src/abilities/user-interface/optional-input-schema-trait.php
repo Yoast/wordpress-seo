@@ -6,7 +6,7 @@ namespace Yoast\WP\SEO\Abilities\User_Interface;
 use stdClass;
 
 /**
- * Builds the input schema of an ability that can be called without input.
+ * Builds the input schema of an ability that can be called without input, and normalizes the input it then receives.
  */
 trait Optional_Input_Schema_Trait {
 
@@ -31,6 +31,19 @@ trait Optional_Input_Schema_Trait {
 		}
 
 		return $schema;
+	}
+
+	/**
+	 * Converts the input of the ability to an array.
+	 *
+	 * Core passes the default of the input schema, which is an object, when the ability is called without input.
+	 *
+	 * @param array<string, mixed>|stdClass $input The input of the ability.
+	 *
+	 * @return array<string, mixed> The input as an array.
+	 */
+	protected function to_input_array( $input ): array {
+		return (array) $input;
 	}
 
 	// phpcs:enable SlevomatCodingStandard.TypeHints.DisallowMixedTypeHint.DisallowedMixedTypeHint

@@ -91,6 +91,24 @@ abstract class Abstract_Score_Ability_Test extends TestCase {
 	}
 
 	/**
+	 * Data provider for the execute tests.
+	 *
+	 * @return array<string, array<string, array<string, int>|stdClass>> The ability input and the input the score retriever should receive.
+	 */
+	public static function provide_execute_input(): array {
+		return [
+			'With input'                                => [
+				'input'    => [ 'number_of_posts' => 5 ],
+				'expected' => [ 'number_of_posts' => 5 ],
+			],
+			'Without input, so with the schema default' => [
+				'input'    => new stdClass(),
+				'expected' => [],
+			],
+		];
+	}
+
+	/**
 	 * Mocks the indexables as being built and the given analysis feature state.
 	 *
 	 * @param string              $feature_name The analysis feature name the ability should ask for.
@@ -117,12 +135,11 @@ abstract class Abstract_Score_Ability_Test extends TestCase {
 	/**
 	 * Returns the registration arguments shared by all score abilities.
 	 *
-	 * @param string               $execute_method The Score_Retriever method the ability executes.
-	 * @param array<string, mixed> $item_schema    The expected output item schema.
+	 * @param array<string, mixed> $item_schema The expected output item schema.
 	 *
 	 * @return array<string, mixed> The expected arguments, without label and description.
 	 */
-	protected function get_expected_shared_args( string $execute_method, array $item_schema ): array {
+	protected function get_expected_shared_args( array $item_schema ): array {
 		return [
 			'category'            => 'yoast-seo',
 			'input_schema'        => [
@@ -144,7 +161,7 @@ abstract class Abstract_Score_Ability_Test extends TestCase {
 				'items' => $item_schema,
 			],
 			'permission_callback' => [ $this->instance, 'can_manage_seo' ],
-			'execute_callback'    => [ $this->score_retriever, $execute_method ],
+			'execute_callback'    => [ $this->instance, 'execute' ],
 			'meta'                => [
 				'show_in_rest' => true,
 				'annotations'  => [

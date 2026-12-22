@@ -3,6 +3,7 @@
 // phpcs:disable Yoast.NamingConventions.NamespaceName.TooLong -- Needed in the folder structure.
 namespace Yoast\WP\SEO\Abilities\User_Interface\Abilities;
 
+use stdClass;
 use Yoast\WP\SEO\Abilities\Application\Score_Retriever;
 use Yoast\WP\SEO\Abilities\Domain\Ability_Interface;
 use Yoast\WP\SEO\Abilities\User_Interface\Ability_Categories_Integration;
@@ -88,9 +89,9 @@ abstract class Abstract_Score_Ability implements Ability_Interface {
 	abstract protected function get_description(): string;
 
 	/**
-	 * Returns the callback that executes the ability.
+	 * Returns the callback that retrieves the scores, which receives the input as an array.
 	 *
-	 * @return array<int, object|string> The execute callback.
+	 * @return array<int, object|string> The callback.
 	 */
 	abstract protected function get_execute_callback(): array;
 
@@ -122,6 +123,17 @@ abstract class Abstract_Score_Ability implements Ability_Interface {
 		return $this->capability_helper->current_user_can( 'wpseo_manage_options' );
 	}
 
+	/**
+	 * Returns the scores of the most recently modified posts.
+	 *
+	 * @param array<string, int>|stdClass $input The input containing optional 'number_of_posts'; the schema default object when none was given.
+	 *
+	 * @return array<int, array<string, string|null>> The score data for each post.
+	 */
+	public function execute( $input ): array {
+		return \call_user_func( $this->get_execute_callback(), $this->to_input_array( $input ) );
+	}
+
 	// phpcs:disable SlevomatCodingStandard.TypeHints.DisallowMixedTypeHint.DisallowedMixedTypeHint -- The JSON schema arrays are heterogeneous by nature.
 
 	/**
@@ -147,7 +159,7 @@ abstract class Abstract_Score_Ability implements Ability_Interface {
 			),
 			'output_schema'       => $this->get_output_schema(),
 			'permission_callback' => [ $this, 'can_manage_seo' ],
-			'execute_callback'    => $this->get_execute_callback(),
+			'execute_callback'    => [ $this, 'execute' ],
 			'meta'                => [
 				'show_in_rest' => true,
 				'annotations'  => [

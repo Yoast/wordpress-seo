@@ -45,6 +45,17 @@ final class Optional_Input_Schema_Trait_Test extends TestCase {
 			public function get( array $properties = [] ): array {
 				return $this->get_optional_input_schema( $properties );
 			}
+
+			/**
+			 * Exposes to_input_array.
+			 *
+			 * @param array<string, mixed>|stdClass $input The input of the ability.
+			 *
+			 * @return array<string, mixed> The input as an array.
+			 */
+			public function convert( $input ): array {
+				return $this->to_input_array( $input );
+			}
 		};
 	}
 
@@ -87,5 +98,17 @@ final class Optional_Input_Schema_Trait_Test extends TestCase {
 		$this->assertSame( $properties, $schema['properties'] );
 		$this->assertInstanceOf( stdClass::class, $schema['default'] );
 		$this->assertSame( [], (array) $schema['default'] );
+	}
+
+	/**
+	 * Tests that the input is converted to an array, whether it is the schema default object or an array.
+	 *
+	 * @covers ::to_input_array
+	 *
+	 * @return void
+	 */
+	public function test_to_input_array() {
+		$this->assertSame( [], $this->instance->convert( new stdClass() ) );
+		$this->assertSame( [ 'term_id' => 7 ], $this->instance->convert( [ 'term_id' => 7 ] ) );
 	}
 }
