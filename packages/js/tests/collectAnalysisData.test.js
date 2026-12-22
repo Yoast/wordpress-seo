@@ -353,6 +353,41 @@ describe( "collectAnalysisData", () => {
 			expect( results._attributes.wpBlocks ).toHaveLength( 1 );
 		} );
 	} );
+
+	describe( "rendered content", () => {
+		/**
+		 * Mocks an edit store that also provides rendered content.
+		 *
+		 * @param {string} content         The editor's raw content.
+		 * @param {string} renderedContent The server-rendered content.
+		 *
+		 * @returns {Object} The mocked edit store.
+		 */
+		function mockEditWithRenderedContent( content, renderedContent ) {
+			return {
+				getData: () => ( { content, renderedContent } ),
+			};
+		}
+
+		it( "maps the rendered content onto the Paper while keeping the raw content as the text", () => {
+			const rawContent = "<!-- wp:custom/dynamic /--><p>raw</p>";
+			const renderedContent = "<p>raw</p><p><a href='https://example.org/link'>link</a></p>";
+			const edit = mockEditWithRenderedContent( rawContent, renderedContent );
+
+			const results = collectAnalysisData( edit, mockStore( storeData ), mockCustomAnalysisData(), mockPluggable() );
+
+			expect( results.getText() ).toBe( rawContent );
+			expect( results.getRenderedContent() ).toBe( renderedContent );
+		} );
+
+		it( "defaults the rendered content to an empty string when the editor does not provide it", () => {
+			const edit = mockEdit( "<p>some content</p>" );
+
+			const results = collectAnalysisData( edit, mockStore( storeData ), mockCustomAnalysisData(), mockPluggable() );
+
+			expect( results.getRenderedContent() ).toBe( "" );
+		} );
+	} );
 } );
 
 jest.mock( "@wordpress/blocks", () => ( {

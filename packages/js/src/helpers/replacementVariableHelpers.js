@@ -16,7 +16,7 @@ import { firstToUpperCase } from "./stringHelpers";
 import { strings, decodeHTML } from "@yoast/helpers";
 const { stripHTMLTags } = strings;
 
-export const nonReplaceVars = [ "slug", "content", "contentImage", "snippetPreviewImageURL" ];
+export const nonReplaceVars = [ "slug", "content", "renderedContent", "contentImage", "snippetPreviewImageURL" ];
 
 /**
  * Fills the redux store with the newly acquired data.
