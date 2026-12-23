@@ -7,6 +7,9 @@ const TEMPLATE_POST_TYPES = new Set( [ "wp_template", "wp_template_part" ] );
 
 const store = initEditorStore();
 
+// Track the last-seen entity key so the subscriber is a no-op when unrelated stores change.
+let currentEntityKey = null;
+
 /**
  * Extracts snippet editor data from a REST post entity record.
  *
@@ -57,9 +60,6 @@ function syncPostData( postId, postType, entityKey ) {
 			store.dispatch( actions.updateData( snippetDataFromPost( post ) ) );
 		} );
 }
-
-// Track the last-seen entity key so the subscriber is a no-op when unrelated stores change.
-let currentEntityKey = null;
 
 subscribe( () => {
 	const siteEditorSelect = select( "core/edit-site" );

@@ -138,6 +138,7 @@ final class Site_Editor_Integration_Test extends TestCase {
 
 		Functions\when( 'current_user_can' )->justReturn( false );
 		Functions\when( 'current_theme_supports' )->justReturn( false );
+		Functions\when( 'home_url' )->justReturn( 'https://example.com/' );
 
 		$this->instance->enqueue();
 	}
