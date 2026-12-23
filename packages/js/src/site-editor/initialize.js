@@ -1,14 +1,32 @@
 import { resolveSelect, select, subscribe } from "@wordpress/data";
+import domReady from "@wordpress/dom-ready";
 import { actions } from "@yoast/externals/redux";
 import { get } from "lodash";
 import initEditorStore from "../initializers/editor-store";
 import { registerSiteEditorSidebar } from "./sidebar";
+import initSiteEditorScraper from "./scraper";
 
 const TEMPLATE_POST_TYPES = new Set( [ "wp_template", "wp_template_part" ] );
 
 const store = initEditorStore();
 
 registerSiteEditorSidebar( store );
+
+domReady( () => {
+	if ( typeof window.yoast?.initEditorIntegration !== "function" ) {
+		return;
+	}
+
+	window.yoast.initEditorIntegration( store );
+
+	const editorData = new window.yoast.EditorData( () => {}, store );
+	editorData.initialize(
+		get( window, "wpseoScriptData.analysis.plugins.replaceVars.replace_vars", [] ),
+		get( window, "wpseoScriptData.analysis.plugins.replaceVars.hidden_replace_vars", [] )
+	);
+
+	initSiteEditorScraper( store, editorData );
+} );
 
 // Track the last-seen entity key so the subscriber is a no-op when unrelated stores change.
 let currentEntityKey = null;

@@ -1,0 +1,255 @@
+/* global wpseoScriptData */
+
+import { App } from "yoastseo";
+import { debounce } from "lodash";
+import { isShallowEqualObjects } from "@wordpress/is-shallow-equal";
+import { select, subscribe } from "@wordpress/data";
+
+import YoastReplaceVarPlugin from "../analysis/plugins/replacevar-plugin";
+import requestWordsToHighlight from "../analysis/requestWordsToHighlight";
+import { createAnalysisWorker, getAnalysisConfiguration } from "../analysis/worker";
+import refreshAnalysis, { initializationDone } from "../analysis/refreshAnalysis";
+import collectAnalysisData from "../analysis/collectAnalysisData";
+import getApplyMarks from "../analysis/getApplyMarks";
+import getIndicatorForScore from "../analysis/getIndicatorForScore";
+import handleWorkerError from "../analysis/handleWorkerError";
+import isKeywordAnalysisActive from "../analysis/isKeywordAnalysisActive";
+import isContentAnalysisActive from "../analysis/isContentAnalysisActive";
+import { refreshDelay } from "../analysis/constants";
+import {
+	getDataFromCollector,
+	getDataFromStore,
+	getDataWithoutTemplates,
+	getDataWithTemplates,
+	getTemplatesFromL10n,
+} from "../analysis/snippetEditor";
+import CustomAnalysisData from "../analysis/CustomAnalysisData";
+import Pluggable from "../lib/Pluggable";
+import { actions } from "@yoast/externals/redux";
+import SiteEditorDataCollector from "./data-collector";
+
+const {
+	setFocusKeyword,
+	updateData,
+	setCornerstoneContent,
+	refreshSnippetEditor,
+	setReadabilityResults,
+	setSeoResultsForKeyword,
+} = actions;
+
+/**
+ * Returns the targets object for the YoastSEO App.
+ *
+ * The IDs do not need to exist in the DOM — the site editor sidebar
+ * renders results via Redux store subscriptions.
+ *
+ * @returns {Object} The targets object.
+ */
+function retrieveTargets() {
+	const targets = {};
+
+	if ( isKeywordAnalysisActive() ) {
+		targets.output = "yoast-site-editor-seo-output";
+	}
+
+	if ( isContentAnalysisActive() ) {
+		targets.contentOutput = "yoast-site-editor-content-output";
+	}
+
+	return targets;
+}
+
+/**
+ * Disables the default YoastSEO.js DOM renderers that are only relevant to
+ * the classic post editor (publish box, traffic light DOM elements, etc.).
+ *
+ * @param {App} app The YoastSEO App instance.
+ *
+ * @returns {void}
+ */
+function disableYoastSEORenderers( app ) {
+	if ( app.seoAssessorPresenter ) {
+		app.seoAssessorPresenter.render = () => {};
+	}
+	if ( app.contentAssessorPresenter ) {
+		app.contentAssessorPresenter.render = () => {};
+		app.contentAssessorPresenter.renderIndividualRatings = () => {};
+	}
+}
+
+/**
+ * Initializes analysis for the WordPress site editor.
+ *
+ * Sets up the YoastSEO.js App, the analysis web worker, and all required
+ * store subscriptions. Navigation between posts in the site editor SPA is
+ * handled by subscribing to `core/editor` and resetting analysis data
+ * whenever the edited post ID changes.
+ *
+ * @param {Object} store      The Yoast SEO Redux store.
+ * @param {Object} editorData A BlockEditorData (window.yoast.EditorData) instance.
+ *
+ * @returns {void}
+ */
+export default function initSiteEditorScraper( store, editorData ) {
+	if ( typeof wpseoScriptData === "undefined" ) {
+		return;
+	}
+
+	const customAnalysisData  = new CustomAnalysisData();
+	const dataCollector       = new SiteEditorDataCollector( { data: editorData, store } );
+	const snippetEditorTemplates = getTemplatesFromL10n( wpseoScriptData.metabox );
+
+	const appArgs = {
+		targets: retrieveTargets(),
+		callbacks: {
+			getData: dataCollector.getData.bind( dataCollector ),
+		},
+		locale:                  wpseoScriptData.metabox.contentLocale,
+		marker:                  getApplyMarks( store ),
+		contentAnalysisActive:   isContentAnalysisActive(),
+		keywordAnalysisActive:   isKeywordAnalysisActive(),
+		debouncedRefresh:        false,
+		// eslint-disable-next-line new-cap
+		researcher:              new window.yoast.Researcher.default(),
+	};
+
+	if ( isKeywordAnalysisActive() ) {
+		store.dispatch( setFocusKeyword( store.getState().focusKeyword ?? "" ) );
+
+		appArgs.callbacks.saveScores = dataCollector.saveScores.bind( dataCollector );
+		appArgs.callbacks.updatedKeywordsResults = ( results ) => {
+			const keyword = store.getState().focusKeyword;
+			store.dispatch( setSeoResultsForKeyword( keyword, results ) );
+			store.dispatch( refreshSnippetEditor() );
+		};
+	}
+
+	if ( isContentAnalysisActive() ) {
+		appArgs.callbacks.saveContentScore = dataCollector.saveContentScore.bind( dataCollector );
+		appArgs.callbacks.updatedContentResults = ( results ) => {
+			store.dispatch( setReadabilityResults( results ) );
+			store.dispatch( refreshSnippetEditor() );
+		};
+	}
+
+	const app = new App( appArgs );
+
+	window.YoastSEO                           = window.YoastSEO || {};
+	window.YoastSEO.app                       = app;
+	window.YoastSEO.store                     = store;
+	window.YoastSEO.analysis                  = {};
+	window.YoastSEO.analysis.worker           = createAnalysisWorker();
+	window.YoastSEO.analysis.collectData      = () => collectAnalysisData(
+		editorData,
+		store,
+		customAnalysisData,
+		app.pluggable,
+		select( "core/block-editor" ),
+		select( "core/editor" )
+	);
+	window.YoastSEO.analysis.applyMarks       = ( paper, marks ) => getApplyMarks()( paper, marks );
+
+	window.YoastSEO.app.refresh = debounce( () => refreshAnalysis(
+		window.YoastSEO.analysis.worker,
+		window.YoastSEO.analysis.collectData,
+		window.YoastSEO.analysis.applyMarks,
+		store,
+		dataCollector
+	), refreshDelay );
+
+	window.YoastSEO.app.registerCustomDataCallback = customAnalysisData.register;
+	window.YoastSEO.app.pluggable                  = new Pluggable( window.YoastSEO.app.refresh );
+	window.YoastSEO.app.registerPlugin             = window.YoastSEO.app.pluggable._registerPlugin;
+	window.YoastSEO.app.pluginReady                = window.YoastSEO.app.pluggable._ready;
+	window.YoastSEO.app.pluginReloaded             = window.YoastSEO.app.pluggable._reloaded;
+	window.YoastSEO.app.registerModification       = window.YoastSEO.app.pluggable._registerModification;
+	window.YoastSEO.app.changeAssessorOptions      = ( assessorOptions ) => {
+		window.YoastSEO.analysis.worker.initialize( assessorOptions ).catch( handleWorkerError );
+		window.YoastSEO.app.refresh();
+	};
+
+	// Replace-var plugin (handles %%title%%, %%sep%%, etc. in snippet preview).
+	window.YoastSEO.wp                          = {};
+	window.YoastSEO.wp.replaceVarsPlugin        = new YoastReplaceVarPlugin( app, store );
+
+	disableYoastSEORenderers( app );
+	const originalInitAssessorPresenters = app.initAssessorPresenters.bind( app );
+	app.initAssessorPresenters = function() {
+		originalInitAssessorPresenters();
+		disableYoastSEORenderers( app );
+	};
+
+	if ( editorData.setRefresh ) {
+		editorData.setRefresh( window.YoastSEO.app.refresh );
+	}
+
+	// Dispatch initial snippet editor data.
+	const initialData             = getDataFromCollector( dataCollector );
+	const initialDataWithTemplates = getDataWithTemplates( initialData, snippetEditorTemplates );
+	store.dispatch( updateData( initialDataWithTemplates ) );
+	store.dispatch( setCornerstoneContent( false ) );
+
+	let focusKeyword          = store.getState().focusKeyword;
+	let currentAnalysisData;
+	let previousCornerstoneValue = null;
+	let snippetEditorData        = { ...initialDataWithTemplates };
+
+	requestWordsToHighlight( window.YoastSEO.analysis.worker.runResearch, store, focusKeyword );
+
+	// Re-run analysis when focus keyphrase, snippet data, or cornerstone changes.
+	store.subscribe( () => {
+		const newFocusKeyword = store.getState().focusKeyword;
+		if ( focusKeyword !== newFocusKeyword ) {
+			focusKeyword = newFocusKeyword;
+			requestWordsToHighlight( window.YoastSEO.analysis.worker.runResearch, store, focusKeyword );
+			debounce( () => window.YoastSEO.app.refresh(), 50 )();
+		}
+
+		const data                = getDataFromStore( store );
+		const dataWithoutTemplates = getDataWithoutTemplates( data, snippetEditorTemplates );
+
+		snippetEditorData.title       = data.title;
+		snippetEditorData.slug        = data.slug;
+		snippetEditorData.description = data.description;
+
+		const previousAnalysisData = currentAnalysisData ?? "";
+		currentAnalysisData = store.getState().analysisData.snippet;
+		if ( ! isShallowEqualObjects( previousAnalysisData, currentAnalysisData ) ) {
+			window.YoastSEO.app.refresh();
+		}
+
+		const currentState = store.getState();
+		if ( previousCornerstoneValue !== currentState.isCornerstone ) {
+			previousCornerstoneValue = currentState.isCornerstone;
+			window.YoastSEO.app.changeAssessorOptions( { useCornerstone: currentState.isCornerstone } );
+		}
+	} );
+
+	// Re-dispatch fresh snippet data when the site editor navigates to a new post.
+	let currentScrapedPostId = select( "core/editor" )?.getCurrentPostId();
+	subscribe( () => {
+		const newPostId = select( "core/editor" )?.getCurrentPostId();
+		if ( newPostId === currentScrapedPostId || ! newPostId ) {
+			return;
+		}
+		currentScrapedPostId = newPostId;
+
+		// Give BlockEditorData time to pick up the new post's blocks,
+		// then refresh snippet data and trigger analysis.
+		setTimeout( () => {
+			const freshData             = getDataFromCollector( dataCollector );
+			const freshDataWithTemplates = getDataWithTemplates( freshData, snippetEditorTemplates );
+			store.dispatch( updateData( freshDataWithTemplates ) );
+			store.dispatch( setFocusKeyword( store.getState().focusKeyword ?? "" ) );
+			window.YoastSEO.app.refresh();
+		}, 500 );
+	} );
+
+	// Initialize the analysis worker and kick off the first analysis run.
+	window.YoastSEO.analysis.worker.initialize( getAnalysisConfiguration() )
+		.then( () => {
+			initializationDone();
+			window.YoastSEO.app.refresh();
+		} )
+		.catch( handleWorkerError );
+}

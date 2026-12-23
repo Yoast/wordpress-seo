@@ -2,6 +2,7 @@
 
 namespace Yoast\WP\SEO\Integrations\Admin;
 
+use WPSEO_Utils;
 use WPSEO_Admin_Asset_Manager;
 use WPSEO_Capability_Utils;
 use WPSEO_Options;
@@ -77,6 +78,15 @@ class Site_Editor_Integration implements Integration_Interface {
 		$this->asset_manager->enqueue_script( 'site-editor' );
 		$this->asset_manager->localize_script( 'site-editor', 'wpseoScriptData', $this->get_script_data() );
 		$this->asset_manager->localize_script( 'site-editor', 'wpseoAdminL10n', $this->get_admin_l10n() );
+
+		$this->asset_manager->enqueue_style( 'metabox-css' );
+		if ( WPSEO_Options::get( 'content_analysis_active', true ) ) {
+			$this->asset_manager->enqueue_style( 'scoring' );
+		}
+		$this->asset_manager->enqueue_style( 'monorepo' );
+		$this->asset_manager->enqueue_style( 'ai-generator' );
+		$this->asset_manager->enqueue_style( 'ai-fix-assessments' );
+		$this->asset_manager->enqueue_style( 'admin-css' );
 	}
 
 	/**
@@ -137,8 +147,16 @@ class Site_Editor_Integration implements Integration_Interface {
 					'wincherIntegrationActive'         => (bool) WPSEO_Options::get( 'wincher_integration_active', false ),
 				],
 				'analysis' => [
+					'worker'  => [
+						'url'                     => YoastSEO()->helpers->asset->get_asset_url( 'yoast-seo-analysis-worker' ),
+						'dependencies'            => YoastSEO()->helpers->asset->get_dependency_urls_by_handle( 'yoast-seo-analysis-worker' ),
+						'keywords_assessment_url' => YoastSEO()->helpers->asset->get_asset_url( 'yoast-seo-used-keywords-assessment' ),
+						'log_level'               => WPSEO_Utils::get_analysis_worker_log_level(),
+					],
 					'plugins' => [
 						'replaceVars' => [
+							'replace_vars'             => [],
+							'hidden_replace_vars'      => [],
 							'recommended_replace_vars' => [],
 						],
 					],
