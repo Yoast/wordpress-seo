@@ -5,12 +5,16 @@ import { get } from "lodash";
 import initEditorStore from "../initializers/editor-store";
 import { registerSiteEditorSidebar } from "./sidebar";
 import initSiteEditorScraper from "./scraper";
+import { syncPostToStore } from "./post-data";
 
 const TEMPLATE_POST_TYPES = new Set( [ "wp_template", "wp_template_part" ] );
 
 const store = initEditorStore();
 
 registerSiteEditorSidebar( store );
+
+// Holds the scraper's onTemplatesChanged callback — set once domReady fires.
+let onTemplatesChanged = null;
 
 domReady( () => {
 	if ( typeof window.yoast?.initEditorIntegration !== "function" ) {
@@ -25,7 +29,8 @@ domReady( () => {
 		get( window, "wpseoScriptData.analysis.plugins.replaceVars.hidden_replace_vars", [] )
 	);
 
-	initSiteEditorScraper( store, editorData );
+	const scraper = initSiteEditorScraper( store, editorData );
+	onTemplatesChanged = scraper?.onTemplatesChanged ?? null;
 } );
 
 // Track the last-seen entity key so the subscriber is a no-op when unrelated stores change.
@@ -98,4 +103,5 @@ subscribe( () => {
 	currentEntityKey = entityKey;
 
 	syncPostData( postId, postType, entityKey );
+	syncPostToStore( store, postId, postType, onTemplatesChanged );
 } );

@@ -5,6 +5,7 @@ namespace Yoast\WP\SEO\Tests\Unit\Integrations\Admin;
 use Brain\Monkey\Functions;
 use Mockery;
 use WPSEO_Admin_Asset_Manager;
+use WPSEO_Replace_Vars;
 use Yoast\WP\SEO\Conditionals\Admin\Site_Editor_Conditional;
 use Yoast\WP\SEO\Editors\Application\Site\Website_Information_Repository;
 use Yoast\WP\SEO\Editors\Framework\Site\Post_Site_Information;
@@ -42,6 +43,13 @@ final class Site_Editor_Integration_Test extends TestCase {
 	protected $website_information_repository;
 
 	/**
+	 * Holds the replace vars mock.
+	 *
+	 * @var Mockery\MockInterface|WPSEO_Replace_Vars
+	 */
+	protected $replace_vars;
+
+	/**
 	 * Sets an instance for testing.
 	 *
 	 * @return void
@@ -51,9 +59,11 @@ final class Site_Editor_Integration_Test extends TestCase {
 
 		$this->asset_manager                  = Mockery::mock( WPSEO_Admin_Asset_Manager::class );
 		$this->website_information_repository = Mockery::mock( Website_Information_Repository::class );
+		$this->replace_vars                   = Mockery::mock( WPSEO_Replace_Vars::class );
 		$this->instance                       = new Site_Editor_Integration(
 			$this->asset_manager,
 			$this->website_information_repository,
+			$this->replace_vars,
 		);
 	}
 
@@ -86,6 +96,10 @@ final class Site_Editor_Integration_Test extends TestCase {
 		$this->assertInstanceOf(
 			Website_Information_Repository::class,
 			$this->getPropertyValue( $this->instance, 'website_information_repository' ),
+		);
+		$this->assertInstanceOf(
+			WPSEO_Replace_Vars::class,
+			$this->getPropertyValue( $this->instance, 'replace_vars' ),
 		);
 	}
 
@@ -136,9 +150,12 @@ final class Site_Editor_Integration_Test extends TestCase {
 			->once()
 			->with( 'site-editor', 'wpseoAdminL10n', Mockery::type( 'array' ) );
 
+		$this->replace_vars->expects( 'get_hidden_replace_vars' )->once()->andReturn( [] );
+
 		Functions\when( 'current_user_can' )->justReturn( false );
 		Functions\when( 'current_theme_supports' )->justReturn( false );
 		Functions\when( 'home_url' )->justReturn( 'https://example.com/' );
+		Functions\when( 'wpseo_replace_vars' )->justReturn( '' );
 
 		$this->instance->enqueue();
 	}
@@ -175,7 +192,10 @@ final class Site_Editor_Integration_Test extends TestCase {
 			->once()
 			->andReturn( $site_wide_data );
 
+		$this->replace_vars->expects( 'get_hidden_replace_vars' )->once()->andReturn( [] );
+
 		Functions\when( 'home_url' )->justReturn( 'https://example.com/' );
+		Functions\when( 'wpseo_replace_vars' )->justReturn( '' );
 
 		$result = $this->instance->get_script_data();
 

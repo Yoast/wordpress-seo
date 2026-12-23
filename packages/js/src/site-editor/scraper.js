@@ -252,4 +252,27 @@ export default function initSiteEditorScraper( store, editorData ) {
 			window.YoastSEO.app.refresh();
 		} )
 		.catch( handleWorkerError );
+
+	/**
+	 * Updates the snippet editor templates when the site editor navigates to a
+	 * post with different title/description templates (fetched from the endpoint).
+	 *
+	 * Re-dispatches snippet data with the new templates applied and triggers a
+	 * fresh analysis run so scores reflect the new post context.
+	 *
+	 * @param {{title: string, description: string}} newTemplates The new templates.
+	 *
+	 * @returns {void}
+	 */
+	function onTemplatesChanged( newTemplates ) {
+		snippetEditorTemplates = newTemplates;
+
+		const freshData              = getDataFromCollector( dataCollector );
+		const freshDataWithTemplates = getDataWithTemplates( freshData, snippetEditorTemplates );
+
+		store.dispatch( updateData( freshDataWithTemplates ) );
+		window.YoastSEO.app.refresh();
+	}
+
+	return { onTemplatesChanged };
 }

@@ -7,7 +7,7 @@ import { useEffect } from "@wordpress/element";
  */
 const useToggleMarkerStatus = () => {
 	const { editorMode, activeAIButtonId } = useSelect( ( select ) => ( {
-		editorMode: select( "core/edit-post" ).getEditorMode(),
+		editorMode: select( "core/edit-post" )?.getEditorMode(),
 		activeAIButtonId: select( "yoast-seo/editor" ).getActiveAIFixesButton(),
 	} ), [] );
 	const { setMarkerStatus } = useDispatch( "yoast-seo/editor" );

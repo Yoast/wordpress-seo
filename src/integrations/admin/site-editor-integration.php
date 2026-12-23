@@ -2,10 +2,11 @@
 
 namespace Yoast\WP\SEO\Integrations\Admin;
 
-use WPSEO_Utils;
 use WPSEO_Admin_Asset_Manager;
 use WPSEO_Capability_Utils;
 use WPSEO_Options;
+use WPSEO_Replace_Vars;
+use WPSEO_Utils;
 use Yoast\WP\SEO\Conditionals\Admin\Site_Editor_Conditional;
 use Yoast\WP\SEO\Editors\Application\Site\Website_Information_Repository;
 use Yoast\WP\SEO\Integrations\Integration_Interface;
@@ -36,6 +37,13 @@ class Site_Editor_Integration implements Integration_Interface {
 	protected $website_information_repository;
 
 	/**
+	 * The replace vars helper.
+	 *
+	 * @var WPSEO_Replace_Vars
+	 */
+	protected $replace_vars;
+
+	/**
 	 * {@inheritDoc}
 	 *
 	 * @return array<Site_Editor_Conditional>
@@ -49,13 +57,16 @@ class Site_Editor_Integration implements Integration_Interface {
 	 *
 	 * @param WPSEO_Admin_Asset_Manager      $asset_manager                  The asset manager.
 	 * @param Website_Information_Repository $website_information_repository The website information repository.
+	 * @param WPSEO_Replace_Vars             $replace_vars                   The replace vars helper.
 	 */
 	public function __construct(
 		WPSEO_Admin_Asset_Manager $asset_manager,
-		Website_Information_Repository $website_information_repository
+		Website_Information_Repository $website_information_repository,
+		WPSEO_Replace_Vars $replace_vars
 	) {
 		$this->asset_manager                  = $asset_manager;
 		$this->website_information_repository = $website_information_repository;
+		$this->replace_vars                   = $replace_vars;
 	}
 
 	/**
@@ -107,6 +118,50 @@ class Site_Editor_Integration implements Integration_Interface {
 	}
 
 	/**
+	 * Computes replacement variable values for the site editor.
+	 *
+	 * Uses the same variable list as the post editor metabox. Site-wide
+	 * variables (%%sitename%%, %%sep%%, %%currentyear%%, etc.) resolve to their
+	 * real values. Post-specific variables (%%title%%, %%permalink%%, etc.)
+	 * return an empty string here and are updated dynamically by the JS
+	 * BlockEditorData layer once a post is opened in the site editor.
+	 *
+	 * @return array<string, string> Map of variable name to its resolved value.
+	 */
+	protected function get_replace_vars() {
+		$vars_to_cache = [
+			'date',
+			'id',
+			'sitename',
+			'sitedesc',
+			'sep',
+			'page',
+			'currentdate',
+			'currentyear',
+			'currentmonth',
+			'currentday',
+			'post_year',
+			'post_month',
+			'post_day',
+			'name',
+			'author_first_name',
+			'author_last_name',
+			'permalink',
+			'post_content',
+			'category_title',
+			'tag',
+			'category',
+		];
+
+		$cached = [];
+		foreach ( $vars_to_cache as $var ) {
+			$cached[ $var ] = \wpseo_replace_vars( '%%' . $var . '%%', [] );
+		}
+
+		return array_merge( $cached, [ 'custom_fields' => [], 'custom_taxonomies' => [] ] );
+	}
+
+	/**
 	 * Builds the `wpseoScriptData` object for the site editor.
 	 *
 	 * Merges site-wide values from the website information repository with
@@ -124,7 +179,15 @@ class Site_Editor_Integration implements Integration_Interface {
 		return \array_merge_recursive(
 			$script_data,
 			[
-				'postId'   => 0,
+				'isPost'                      => true,
+				'isBlockEditor'               => true,
+				'disableMetaboxInBlockEditor' => true,
+				'postId'                      => 0,
+				'postStatus'                  => '',
+				'postType'                    => '',
+				'isPage'                      => false,
+				'isFrontPage'                 => false,
+				'usedKeywordsNonce'           => \wp_create_nonce( 'wpseo-keyword-usage-and-post-types' ),
 				'metabox'  => [
 					'first_content_image'              => '',
 					'twitterCardType'                  => '',
@@ -155,9 +218,14 @@ class Site_Editor_Integration implements Integration_Interface {
 					],
 					'plugins' => [
 						'replaceVars' => [
-							'replace_vars'             => [],
-							'hidden_replace_vars'      => [],
-							'recommended_replace_vars' => [],
+							'replace_vars'        => $this->get_replace_vars(),
+							'hidden_replace_vars' => $this->replace_vars->get_hidden_replace_vars(),
+							'scope'               => 'post',
+							'has_taxonomies'           => false,
+						],
+						'shortcodes' => [
+							'wpseo_shortcode_tags'          => \apply_filters( 'wpseo_shortcode_tags', [] ),
+							'wpseo_filter_shortcodes_nonce' => \wp_create_nonce( 'wpseo-filter-shortcodes' ),
 						],
 					],
 				],
