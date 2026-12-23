@@ -2,6 +2,7 @@
 
 namespace Yoast\WP\SEO\Tests\WP\Admin;
 
+use WP_Post;
 use WPSEO_Admin_Asset;
 use WPSEO_Admin_Asset_Manager;
 use Yoast\WP\SEO\Tests\WP\TestCase;
@@ -354,6 +355,75 @@ final class Asset_Manager_Test extends TestCase {
 			->method( 'register_styles' );
 
 		$class_instance->register_assets();
+	}
+
+	/**
+	 * Tests that the scripts with the analysis package depend on the language script of the edited post.
+	 *
+	 * @covers WPSEO_Admin_Asset_Manager::scripts_to_be_registered
+	 * @covers WPSEO_Admin_Asset_Manager::enqueue_user_language_script
+	 * @covers WPSEO_Admin_Asset_Manager::get_content_language_script_name
+	 *
+	 * @dataProvider content_language_provider
+	 *
+	 * @param string|null $content_locale The locale the filter returns for the post, null for no filter.
+	 * @param string      $expected       The expected language script handle.
+	 * @param string      $not_expected   The language script handle that should not be loaded.
+	 *
+	 * @return void
+	 */
+	public function test_language_script_follows_content_locale( $content_locale, $expected, $not_expected ) {
+		$post_id          = self::factory()->post->create();
+		$original_scripts = ( $GLOBALS['wp_scripts'] ?? null );
+		$original_pagenow = ( $GLOBALS['pagenow'] ?? null );
+
+		// phpcs:disable WordPress.WP.GlobalVariablesOverride.Prohibited -- Reason: Simulates the edit page, with no scripts registered yet.
+		$GLOBALS['wp_scripts'] = null;
+		$GLOBALS['pagenow']    = 'post.php';
+		$_GET['post']          = (string) $post_id;
+
+		if ( $content_locale !== null ) {
+			\add_filter(
+				'wpseo_content_locale',
+				static function ( $locale, $content_object ) use ( $post_id, $content_locale ) {
+					return ( $content_object instanceof WP_Post && $content_object->ID === $post_id ) ? $content_locale : $locale;
+				},
+				10,
+				2,
+			);
+		}
+
+		try {
+			$this->asset_manager->register_assets();
+			$this->asset_manager->enqueue_user_language_script();
+
+			foreach ( [ 'post-edit', 'post-edit-classic', 'term-edit', 'elementor', 'analysis-worker' ] as $script ) {
+				$handles = \YoastSEO()->helpers->asset->get_dependency_handles( WPSEO_Admin_Asset_Manager::PREFIX . $script );
+
+				$this->assertContains( $expected, $handles, $script );
+				$this->assertNotContains( $not_expected, $handles, $script );
+			}
+
+			$this->assertTrue( \wp_script_is( $expected, 'enqueued' ) );
+		} finally {
+			$GLOBALS['wp_scripts'] = $original_scripts;
+			$GLOBALS['pagenow']    = $original_pagenow;
+			unset( $_GET['post'] );
+		}
+		// phpcs:enable WordPress.WP.GlobalVariablesOverride.Prohibited
+	}
+
+	/**
+	 * Data provider for the test_language_script_follows_content_locale test.
+	 *
+	 * @return array<string, array<string|null>>
+	 */
+	public static function content_language_provider() {
+		return [
+			'no filter'                   => [ null, 'yoast-seo-en-language', 'yoast-seo-es-language' ],
+			'supported language'          => [ 'es_ES', 'yoast-seo-es-language', 'yoast-seo-en-language' ],
+			'language without researcher' => [ 'fi', 'yoast-seo-default-language', 'yoast-seo-en-language' ],
+		];
 	}
 
 	/**
