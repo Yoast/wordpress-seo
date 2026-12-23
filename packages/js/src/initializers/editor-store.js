@@ -56,29 +56,17 @@ const populateStore = store => {
 };
 
 /**
- * Registers the Yoast SEO editor store without populating it with data.
+ * Initializes the Yoast SEO editor store.
  *
- * Use this when the store must be available but post-specific script data
- * (`window.wpseoScriptData`) is not present, e.g. in the site editor.
- *
- * @returns {object} The registered store.
+ * @returns {object} The Yoast SEO editor store.
  */
-export function registerEditorStore() {
-	return registerStore( "yoast-seo/editor", {
+export default function initEditorStore() {
+	const store = registerStore( "yoast-seo/editor", {
 		reducer: combineReducers( reducers ),
 		selectors,
 		actions: pickBy( actions, x => typeof x === "function" ),
 		controls,
 	} );
-}
-
-/**
- * Initializes the Yoast SEO editor store and populates it with post-specific data.
- *
- * @returns {object} The Yoast SEO editor store.
- */
-export default function initEditorStore() {
-	const store = registerEditorStore();
 
 	populateStore( store );
 

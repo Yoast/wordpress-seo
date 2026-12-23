@@ -126,6 +126,9 @@ class Site_Editor_Integration implements Integration_Interface {
 					'wincherAutoAddKeyphrases' => false,
 					'title_template'           => '',
 					'metadesc_template'        => '',
+					'schema'                   => [
+						'displayFooter' => false,
+					],
 				],
 				'analysis' => [
 					'plugins' => [

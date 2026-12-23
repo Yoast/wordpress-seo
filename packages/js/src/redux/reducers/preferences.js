@@ -16,7 +16,7 @@ import isWincherIntegrationActive from "../../analysis/isWincherIntegrationActiv
  * @returns {Object} The default state.
  */
 function getDefaultState() {
-	const displayAdvancedTab = get( window, "wpseoAdminL10n.displayAdvancedTab", false );
+	const displayAdvancedTab = !! window.wpseoAdminL10n.displayAdvancedTab;
 
 	return {
 		isContentAnalysisActive: isContentAnalysisActive(),
@@ -24,13 +24,13 @@ function getDefaultState() {
 		isInclusiveLanguageAnalysisActive: isInclusiveLanguageAnalysisActive(),
 		isWordFormRecognitionActive: isUndefined( window.wpseoPremiumMetaboxData ) && isWordFormRecognitionActive(),
 		isCornerstoneActive: isCornerstoneActive(),
-		isBreadcrumbsDisabled: get( window, "wpseoAdminL10n.isBreadcrumbsDisabled", false ),
+		isBreadcrumbsDisabled: ! ! window.wpseoAdminL10n.isBreadcrumbsDisabled,
 		isPrivateBlog: ! ! window.wpseoScriptData.isPrivateBlog,
 		isSEMrushIntegrationActive: isSEMrushIntegrationActive(),
 		shouldUpsell: isUndefined( window.wpseoPremiumMetaboxData ),
 		displayAdvancedTab: displayAdvancedTab,
 		displaySchemaSettings: displayAdvancedTab && !! window.wpseoScriptData.isPost,
-		displaySchemaSettingsFooter: get( window, "wpseoScriptData.metabox.schema.displayFooter", false ),
+		displaySchemaSettingsFooter: window.wpseoScriptData.metabox.schema.displayFooter,
 		useOpenGraphData: window.wpseoScriptData.metabox.showSocial.facebook,
 		useTwitterData: window.wpseoScriptData.metabox.showSocial.twitter,
 		isWincherIntegrationActive: isWincherIntegrationActive(),
