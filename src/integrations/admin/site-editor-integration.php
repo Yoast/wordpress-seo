@@ -116,19 +116,25 @@ class Site_Editor_Integration implements Integration_Interface {
 			[
 				'postId'   => 0,
 				'metabox'  => [
-					'first_content_image'      => '',
-					'twitterCardType'          => '',
-					'metaDescriptionDate'      => '',
-					'countryCode'              => '',
-					'SEMrushLoginStatus'       => false,
-					'wincherLoginStatus'       => false,
-					'wincherWebsiteId'         => '',
-					'wincherAutoAddKeyphrases' => false,
-					'title_template'           => '',
-					'metadesc_template'        => '',
-					'schema'                   => [
+					'first_content_image'              => '',
+					'twitterCardType'                  => '',
+					'metaDescriptionDate'              => '',
+					'countryCode'                      => '',
+					'SEMrushLoginStatus'               => false,
+					'wincherLoginStatus'               => false,
+					'wincherWebsiteId'                 => '',
+					'wincherAutoAddKeyphrases'         => false,
+					'title_template'                   => '',
+					'metadesc_template'                => '',
+					'schema'                           => [
 						'displayFooter' => false,
 					],
+					'contentAnalysisActive'            => (bool) WPSEO_Options::get( 'content_analysis_active', true ),
+					'keywordAnalysisActive'            => (bool) WPSEO_Options::get( 'keyword_analysis_active', true ),
+					'inclusiveLanguageAnalysisActive'  => (bool) WPSEO_Options::get( 'inclusive_language_analysis_active', false ),
+					'cornerstoneActive'                => (bool) WPSEO_Options::get( 'enable_cornerstone_content', false ),
+					'semrushIntegrationActive'         => (bool) WPSEO_Options::get( 'semrush_integration_active', false ),
+					'wincherIntegrationActive'         => (bool) WPSEO_Options::get( 'wincher_integration_active', false ),
 				],
 				'analysis' => [
 					'plugins' => [
