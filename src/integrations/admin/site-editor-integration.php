@@ -109,7 +109,7 @@ class Site_Editor_Integration implements Integration_Interface {
 		// Set a site-level permalink so Post_Site_Information::base_url_for_js() does
 		// not pass null to preg_match(), which produces deprecation notices on PHP 8.1+.
 		$site_information->set_permalink( \home_url( '/' ) );
-		$script_data      = $site_information->get_legacy_site_information();
+		$script_data = $site_information->get_legacy_site_information();
 
 		return \array_merge_recursive(
 			$script_data,
