@@ -142,6 +142,50 @@ final class Language_Helper_Test extends TestCase {
 	}
 
 	/**
+	 * Tests that the researcher language is based on the site locale when no locale is given.
+	 *
+	 * @covers ::get_researcher_language
+	 *
+	 * @return void
+	 */
+	public function test_get_researcher_language_without_locale() {
+		Monkey\Functions\expect( 'get_locale' )->once()->andReturn( 'nl_NL' );
+
+		$this->assertSame( 'nl', $this->instance->get_researcher_language() );
+	}
+
+	/**
+	 * Tests that the researcher language is based on the given locale.
+	 *
+	 * @covers ::get_researcher_language
+	 *
+	 * @dataProvider researcher_language_provider
+	 *
+	 * @param string $locale   The locale.
+	 * @param string $expected The expected researcher language.
+	 *
+	 * @return void
+	 */
+	public function test_get_researcher_language_with_locale( $locale, $expected ) {
+		Monkey\Functions\expect( 'get_locale' )->never();
+
+		$this->assertSame( $expected, $this->instance->get_researcher_language( $locale ) );
+	}
+
+	/**
+	 * Data provider for the test_get_researcher_language_with_locale test.
+	 *
+	 * @return array<string, array<string>> The dataset.
+	 */
+	public static function researcher_language_provider() {
+		return [
+			'supported language'           => [ 'es_ES', 'es' ],
+			'supported locale, no region'  => [ 'ca', 'ca' ],
+			'language without researcher'  => [ 'fi', 'default' ],
+		];
+	}
+
+	/**
 	 * Tests that the site locale is returned when there is no filter.
 	 *
 	 * @covers ::get_content_locale
