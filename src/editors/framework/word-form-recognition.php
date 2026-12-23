@@ -2,6 +2,7 @@
 
 namespace Yoast\WP\SEO\Editors\Framework;
 
+use WPSEO_Language_Utils;
 use Yoast\WP\SEO\Editors\Domain\Analysis_Features\Analysis_Feature_Interface;
 use Yoast\WP\SEO\Helpers\Language_Helper;
 
@@ -34,7 +35,7 @@ class Word_Form_Recognition implements Analysis_Feature_Interface {
 	 * @return bool If this analysis is enabled.
 	 */
 	public function is_enabled(): bool {
-		return $this->language_helper->is_word_form_recognition_active( $this->language_helper->get_language() );
+		return $this->language_helper->is_word_form_recognition_active( WPSEO_Language_Utils::get_language( $this->language_helper->get_content_locale() ) );
 	}
 
 	/**
