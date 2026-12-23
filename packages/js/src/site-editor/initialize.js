@@ -29,12 +29,17 @@ function snippetDataFromPost( post ) {
  * so we clear the post-specific store state for them. For real posts and pages we dispatch
  * the post ID immediately and load title/slug from the `core` entity cache.
  *
- * @param {number|string} postId   The edited entity ID (numeric for posts, slug-string for templates).
- * @param {string}        postType The edited entity post type.
+ * The `entityKey` is passed through to the async callback so that out-of-order or
+ * stale responses (e.g. slow REST requests that resolve after the user has navigated
+ * away) are silently dropped instead of overwriting the current post's data.
+ *
+ * @param {number|string} postId     The edited entity ID (numeric for posts, slug-string for templates).
+ * @param {string}        postType   The edited entity post type.
+ * @param {string}        entityKey  The entity key at the time this sync was triggered.
  *
  * @returns {void}
  */
-function syncPostData( postId, postType ) {
+function syncPostData( postId, postType, entityKey ) {
 	if ( ! postId || TEMPLATE_POST_TYPES.has( postType ) ) {
 		store.dispatch( actions.setPostId( 0 ) );
 		store.dispatch( actions.updateData( { title: "", slug: "", description: "" } ) );
@@ -46,9 +51,10 @@ function syncPostData( postId, postType ) {
 
 	resolveSelect( "core" ).getEntityRecord( "postType", postType, numericId )
 		.then( ( post ) => {
-			if ( post ) {
-				store.dispatch( actions.updateData( snippetDataFromPost( post ) ) );
+			if ( entityKey !== currentEntityKey || ! post ) {
+				return;
 			}
+			store.dispatch( actions.updateData( snippetDataFromPost( post ) ) );
 		} );
 }
 
@@ -70,5 +76,5 @@ subscribe( () => {
 	}
 	currentEntityKey = entityKey;
 
-	syncPostData( postId, postType );
+	syncPostData( postId, postType, entityKey );
 } );

@@ -118,6 +118,10 @@ final class Site_Editor_Integration_Test extends TestCase {
 			->once()
 			->andReturn( $post_site_information );
 		$post_site_information
+			->expects( 'set_permalink' )
+			->once()
+			->with( Mockery::type( 'string' ) );
+		$post_site_information
 			->expects( 'get_legacy_site_information' )
 			->once()
 			->andReturn( [] );
@@ -162,9 +166,15 @@ final class Site_Editor_Integration_Test extends TestCase {
 			->once()
 			->andReturn( $post_site_information );
 		$post_site_information
+			->expects( 'set_permalink' )
+			->once()
+			->with( Mockery::type( 'string' ) );
+		$post_site_information
 			->expects( 'get_legacy_site_information' )
 			->once()
 			->andReturn( $site_wide_data );
+
+		Functions\when( 'home_url' )->justReturn( 'https://example.com/' );
 
 		$result = $this->instance->get_script_data();
 
