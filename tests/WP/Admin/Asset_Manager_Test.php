@@ -394,8 +394,9 @@ final class Asset_Manager_Test extends TestCase {
 		}
 
 		try {
-			$this->asset_manager->register_assets();
-			$this->asset_manager->enqueue_user_language_script();
+			$asset_manager = $this->get_asset_manager_with_fixed_assets();
+			$asset_manager->register_assets();
+			$asset_manager->enqueue_user_language_script();
 
 			foreach ( [ 'post-edit', 'post-edit-classic', 'term-edit', 'elementor', 'analysis-worker' ] as $script ) {
 				$handles = \YoastSEO()->helpers->asset->get_dependency_handles( WPSEO_Admin_Asset_Manager::PREFIX . $script );
@@ -411,6 +412,56 @@ final class Asset_Manager_Test extends TestCase {
 			unset( $_GET['post'] );
 		}
 		// phpcs:enable WordPress.WP.GlobalVariablesOverride.Prohibited
+	}
+
+	/**
+	 * Creates an asset manager that does not depend on the generated asset files, because these only exist after a JS build.
+	 *
+	 * @return WPSEO_Admin_Asset_Manager The asset manager.
+	 */
+	private function get_asset_manager_with_fixed_assets() {
+		return new class() extends WPSEO_Admin_Asset_Manager {
+
+			/**
+			 * Returns fixed scripts instead of the scripts in the generated asset file.
+			 *
+			 * @param array<string, string|int|array<string, string[]>|string[]> $args The arguments.
+			 *
+			 * @return array<string, array<string, string|bool|string[]>> The scripts.
+			 */
+			protected function load_generated_asset_file( $args ) {
+				$analysis_package = [ self::PREFIX . 'analysis-package' ];
+				$files            = [
+					'plugin.php'    => [
+						'post-edit'            => $analysis_package,
+						'term-edit'            => $analysis_package,
+						'elementor'            => $analysis_package,
+						'analysis-worker'      => [],
+						'installation-success' => [],
+						'workouts'             => [],
+					],
+					'externals.php' => [],
+					'languages.php' => [
+						'en-language'      => $analysis_package,
+						'es-language'      => $analysis_package,
+						'default-language' => $analysis_package,
+					],
+				];
+
+				$scripts = [];
+				foreach ( $files[ \basename( $args['asset_file'] ) ] as $name => $deps ) {
+					$scripts[ $name ] = [
+						'name'      => $name,
+						'src'       => $name . '.js',
+						'deps'      => \array_merge( $deps, ( $args['additional_deps'][ $name ] ?? [] ) ),
+						'in_footer' => true,
+						'version'   => 'test',
+					];
+				}
+
+				return $scripts;
+			}
+		};
 	}
 
 	/**
