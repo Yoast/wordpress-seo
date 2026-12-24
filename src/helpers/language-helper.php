@@ -58,13 +58,15 @@ class Language_Helper {
 	}
 
 	/**
-	 * Checks whether we have a specific researcher for the current locale and returns that language.
-	 * If there is no researcher for the current locale, returns default as the researcher.
+	 * Checks whether we have a specific researcher for the given locale and returns that language.
+	 * If there is no researcher for the given locale, returns default as the researcher.
+	 *
+	 * @param string|null $locale The locale to get the researcher language for. Defaults to the site locale.
 	 *
 	 * @return string The language to use to select a researcher.
 	 */
-	public function get_researcher_language() {
-		$researcher_language = WPSEO_Language_Utils::get_language( \get_locale() );
+	public function get_researcher_language( $locale = null ) {
+		$researcher_language = WPSEO_Language_Utils::get_language( ( $locale ?? \get_locale() ) );
 		$supported_languages = Researcher_Languages::SUPPORTED_LANGUAGES;
 
 		if ( ! \in_array( $researcher_language, $supported_languages, true ) ) {

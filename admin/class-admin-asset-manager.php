@@ -70,12 +70,30 @@ class WPSEO_Admin_Asset_Manager {
 	}
 
 	/**
-	 * Enqueues the appropriate language for the user.
+	 * Enqueues the language script for the content that is edited.
 	 *
 	 * @return void
 	 */
 	public function enqueue_user_language_script() {
-		$this->enqueue_script( 'language-' . YoastSEO()->helpers->language->get_researcher_language() );
+		$this->enqueue_script( $this->get_content_language_script_name() );
+	}
+
+	/**
+	 * Returns the name of the language script, without the prefix.
+	 *
+	 * Uses the content locale on the post and term edit pages. Other pages use the site locale, because they can
+	 * handle content in several languages.
+	 *
+	 * @return string The name of the language script, e.g. 'en-language'.
+	 */
+	private function get_content_language_script_name() {
+		global $pagenow;
+
+		$language_helper = YoastSEO()->helpers->language;
+		$is_edit_page    = WPSEO_Metabox::is_post_edit( $pagenow ) || WPSEO_Taxonomy::is_term_edit( $pagenow );
+		$locale          = ( $is_edit_page ) ? $language_helper->get_content_locale() : get_locale();
+
+		return $language_helper->get_researcher_language( $locale ) . '-language';
 	}
 
 	/**
@@ -434,13 +452,15 @@ class WPSEO_Admin_Asset_Manager {
 			'version' => $scripts['workouts']['version'],
 		];
 
-		// Add the current language to every script that requires the analysis package.
+		$language_script = self::PREFIX . $this->get_content_language_script_name();
+
+		// Add the content language to every script that requires the analysis package.
 		foreach ( $scripts as $name => $script ) {
 			if ( substr( $name, -8 ) === 'language' ) {
 				continue;
 			}
 			if ( in_array( self::PREFIX . 'analysis-package', $script['deps'], true ) ) {
-				$scripts[ $name ]['deps'][] = self::PREFIX . YoastSEO()->helpers->language->get_researcher_language() . '-language';
+				$scripts[ $name ]['deps'][] = $language_script;
 			}
 		}
 

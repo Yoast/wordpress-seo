@@ -71,11 +71,11 @@ final class Word_Form_Recognition_Test extends TestCase {
 	public function test_is_enabled( bool $is_word_form_recognition_active, bool $expected ): void {
 		$this->language
 			->expects( 'is_word_form_recognition_active' )
-			->with( 'language' )
+			->with( 'es' )
 			->andReturn( $is_word_form_recognition_active );
 
 		$this->language
-			->expects( 'get_language' )->andReturn( 'language' );
+			->expects( 'get_content_locale' )->andReturn( 'es_ES' );
 
 		$this->assertSame( $expected, $this->instance->is_enabled() );
 	}

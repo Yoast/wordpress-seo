@@ -2,6 +2,7 @@
 
 namespace Yoast\WP\SEO\Tests\WP\Admin;
 
+use WP_Post;
 use WPSEO_Admin_Asset;
 use WPSEO_Admin_Asset_Manager;
 use Yoast\WP\SEO\Tests\WP\TestCase;
@@ -354,6 +355,180 @@ final class Asset_Manager_Test extends TestCase {
 			->method( 'register_styles' );
 
 		$class_instance->register_assets();
+	}
+
+	/**
+	 * Tests that the scripts with the analysis package depend on the language script of the edited post.
+	 *
+	 * @covers WPSEO_Admin_Asset_Manager::scripts_to_be_registered
+	 * @covers WPSEO_Admin_Asset_Manager::enqueue_user_language_script
+	 * @covers WPSEO_Admin_Asset_Manager::get_content_language_script_name
+	 *
+	 * @dataProvider content_language_provider
+	 *
+	 * @param string|null $content_locale The locale the filter returns for the post, null for no filter.
+	 * @param string      $expected       The expected language script handle.
+	 * @param string      $not_expected   The language script handle that should not be loaded.
+	 *
+	 * @return void
+	 */
+	public function test_language_script_follows_content_locale( $content_locale, $expected, $not_expected ) {
+		$post_id          = self::factory()->post->create();
+		$original_scripts = ( $GLOBALS['wp_scripts'] ?? null );
+		$original_pagenow = ( $GLOBALS['pagenow'] ?? null );
+
+		// phpcs:disable WordPress.WP.GlobalVariablesOverride.Prohibited -- Reason: Simulates the edit page, with no scripts registered yet.
+		$GLOBALS['wp_scripts'] = null;
+		$GLOBALS['pagenow']    = 'post.php';
+		$_GET['post']          = (string) $post_id;
+
+		if ( $content_locale !== null ) {
+			\add_filter(
+				'wpseo_content_locale',
+				static function ( $locale, $content_object ) use ( $post_id, $content_locale ) {
+					return ( $content_object instanceof WP_Post && $content_object->ID === $post_id ) ? $content_locale : $locale;
+				},
+				10,
+				2,
+			);
+		}
+
+		try {
+			$asset_manager = $this->get_asset_manager_with_fixed_assets();
+			$asset_manager->register_assets();
+			$asset_manager->enqueue_user_language_script();
+
+			foreach ( [ 'post-edit', 'post-edit-classic', 'term-edit', 'elementor', 'analysis-worker' ] as $script ) {
+				$handles = \YoastSEO()->helpers->asset->get_dependency_handles( WPSEO_Admin_Asset_Manager::PREFIX . $script );
+
+				$this->assertContains( $expected, $handles, $script );
+				$this->assertNotContains( $not_expected, $handles, $script );
+			}
+
+			$this->assertTrue( \wp_script_is( $expected, 'enqueued' ) );
+		} finally {
+			$GLOBALS['wp_scripts'] = $original_scripts;
+			$GLOBALS['pagenow']    = $original_pagenow;
+			unset( $_GET['post'] );
+		}
+		// phpcs:enable WordPress.WP.GlobalVariablesOverride.Prohibited
+	}
+
+	/**
+	 * Tests that a filter that returns a locale without an object only changes the language script on the edit pages.
+	 *
+	 * @covers WPSEO_Admin_Asset_Manager::get_content_language_script_name
+	 *
+	 * @dataProvider page_without_object_provider
+	 *
+	 * @param string $page     The current admin page.
+	 * @param string $expected The expected language script handle.
+	 *
+	 * @return void
+	 */
+	public function test_language_script_without_object( $page, $expected ) {
+		$original_scripts = ( $GLOBALS['wp_scripts'] ?? null );
+		$original_pagenow = ( $GLOBALS['pagenow'] ?? null );
+
+		// phpcs:disable WordPress.WP.GlobalVariablesOverride.Prohibited -- Reason: Simulates the admin page, with no scripts registered yet.
+		$GLOBALS['wp_scripts'] = null;
+		$GLOBALS['pagenow']    = $page;
+
+		\add_filter(
+			'wpseo_content_locale',
+			static function () {
+				return 'es_ES';
+			},
+		);
+
+		try {
+			$asset_manager = $this->get_asset_manager_with_fixed_assets();
+			$asset_manager->register_assets();
+			$asset_manager->enqueue_user_language_script();
+
+			$this->assertTrue( \wp_script_is( $expected, 'enqueued' ) );
+			$this->assertContains( $expected, \YoastSEO()->helpers->asset->get_dependency_handles( WPSEO_Admin_Asset_Manager::PREFIX . 'post-edit' ) );
+		} finally {
+			$GLOBALS['wp_scripts'] = $original_scripts;
+			$GLOBALS['pagenow']    = $original_pagenow;
+		}
+		// phpcs:enable WordPress.WP.GlobalVariablesOverride.Prohibited
+	}
+
+	/**
+	 * Data provider for the test_language_script_without_object test.
+	 *
+	 * @return array<string, array<string>>
+	 */
+	public static function page_without_object_provider() {
+		return [
+			'new post'       => [ 'post-new.php', 'yoast-seo-es-language' ],
+			'Yoast SEO page' => [ 'admin.php', 'yoast-seo-en-language' ],
+			'posts overview' => [ 'edit.php', 'yoast-seo-en-language' ],
+		];
+	}
+
+	/**
+	 * Creates an asset manager that does not depend on the generated asset files, because these only exist after a JS build.
+	 *
+	 * @return WPSEO_Admin_Asset_Manager The asset manager.
+	 */
+	private function get_asset_manager_with_fixed_assets() {
+		return new class() extends WPSEO_Admin_Asset_Manager {
+
+			/**
+			 * Returns fixed scripts instead of the scripts in the generated asset file.
+			 *
+			 * @param array<string, string|int|array<string, string[]>|string[]> $args The arguments.
+			 *
+			 * @return array<string, array<string, string|bool|string[]>> The scripts.
+			 */
+			protected function load_generated_asset_file( $args ) {
+				$analysis_package = [ self::PREFIX . 'analysis-package' ];
+				$files            = [
+					'plugin.php'    => [
+						'post-edit'            => $analysis_package,
+						'term-edit'            => $analysis_package,
+						'elementor'            => $analysis_package,
+						'analysis-worker'      => [],
+						'installation-success' => [],
+						'workouts'             => [],
+					],
+					'externals.php' => [],
+					'languages.php' => [
+						'en-language'      => $analysis_package,
+						'es-language'      => $analysis_package,
+						'default-language' => $analysis_package,
+					],
+				];
+
+				$scripts = [];
+				foreach ( $files[ \basename( $args['asset_file'] ) ] as $name => $deps ) {
+					$scripts[ $name ] = [
+						'name'      => $name,
+						'src'       => $name . '.js',
+						'deps'      => \array_merge( $deps, ( $args['additional_deps'][ $name ] ?? [] ) ),
+						'in_footer' => true,
+						'version'   => 'test',
+					];
+				}
+
+				return $scripts;
+			}
+		};
+	}
+
+	/**
+	 * Data provider for the test_language_script_follows_content_locale test.
+	 *
+	 * @return array<string, array<string|null>>
+	 */
+	public static function content_language_provider() {
+		return [
+			'no filter'                   => [ null, 'yoast-seo-en-language', 'yoast-seo-es-language' ],
+			'supported language'          => [ 'es_ES', 'yoast-seo-es-language', 'yoast-seo-en-language' ],
+			'language without researcher' => [ 'fi', 'yoast-seo-default-language', 'yoast-seo-en-language' ],
+		];
 	}
 
 	/**
