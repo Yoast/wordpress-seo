@@ -164,6 +164,7 @@ final class Site_Editor_Integration_Test extends TestCase {
 		$this->asset_manager->expects( 'localize_script' )
 			->once()
 			->with( 'site-editor', 'wpseoAdminL10n', Mockery::type( 'array' ) );
+		$this->asset_manager->allows( 'enqueue_style' );
 
 		$this->replace_vars->expects( 'get_hidden_replace_vars' )->once()->andReturn( [] );
 
@@ -244,6 +245,6 @@ final class Site_Editor_Integration_Test extends TestCase {
 		$this->assertSame( 'My Site', $result['metabox']['site_name'] );
 		$this->assertSame( '', $result['metabox']['twitterCardType'] );
 		$this->assertSame( '', $result['metabox']['title_template'] );
-		$this->assertSame( [], $result['analysis']['plugins']['replaceVars']['recommended_replace_vars'] );
+		$this->assertSame( 'post', $result['analysis']['plugins']['replaceVars']['scope'] );
 	}
 }
