@@ -109,51 +109,50 @@ function disableYoastSEORenderers( app ) {
 }
 
 /**
- * Initializes analysis for the WordPress site editor.
+ * Returns Premium's extended Researcher class if available, otherwise undefined
+ * so the App creates its own default Researcher.
  *
- * Sets up the YoastSEO.js App, the analysis web worker, and all required
- * store subscriptions. Navigation between posts in the site editor SPA is
- * handled by subscribing to `core/editor` and resetting analysis data
- * whenever the edited post ID changes.
+ * window.yoast.Researcher is set by the Premium plugin before the site-editor
+ * script runs. When Premium is not active the App's built-in Researcher is used,
+ * which includes all free assessments (word complexity, readability, etc.).
  *
- * @param {Object} store      The Yoast SEO Redux store.
- * @param {Object} editorData A BlockEditorData (window.yoast.EditorData) instance.
- *
- * @returns {void}
+ * @returns {Function|undefined} The Researcher constructor, or undefined.
  */
-export default function initSiteEditorScraper( store, editorData ) {
-	if ( typeof wpseoScriptData === "undefined" ) {
-		return;
-	}
+function resolveResearcher() {
+	return window.yoast?.Researcher?.default;
+}
 
-	const customAnalysisData  = new CustomAnalysisData();
-	const dataCollector       = new SiteEditorDataCollector( { data: editorData, store } );
-	let snippetEditorTemplates = getTemplatesFromL10n( wpseoScriptData.metabox );
+/**
+ * Builds the YoastSEO App arguments for the site editor context.
+ *
+ * Configures analysis callbacks based on which analyses are active and
+ * uses Premium's extended Researcher when available.
+ *
+ * @param {Object} store         The Yoast SEO Redux store.
+ * @param {Object} dataCollector The SiteEditorDataCollector instance.
+ *
+ * @returns {Object} The appArgs object for the App constructor.
+ */
+function buildAppArgs( store, dataCollector ) {
+	const PremiumResearcher = resolveResearcher();
 
 	const appArgs = {
 		targets: retrieveTargets(),
-		callbacks: {
-			getData: dataCollector.getData.bind( dataCollector ),
-		},
+		callbacks: { getData: dataCollector.getData.bind( dataCollector ) },
 		locale: wpseoScriptData.metabox.contentLocale,
 		marker: getApplyMarks( store ),
 		contentAnalysisActive: isContentAnalysisActive(),
 		keywordAnalysisActive: isKeywordAnalysisActive(),
 		debouncedRefresh: false,
 		// Use Premium's extended Researcher when available; otherwise let App
-		// create its own default Researcher (which includes word complexity and
-		// all other standard assessments). window.yoast.Researcher is set by
-		// Premium and is not available in the site editor by default.
-		researcher: ( () => {
-			const PremiumResearcher = window.yoast?.Researcher?.default;
-			return PremiumResearcher ? new PremiumResearcher() : undefined;
-		} )(),
+		// create its own default (which includes word complexity and all standard
+		// assessments). window.yoast.Researcher is set by Premium.
+		researcher: PremiumResearcher ? new PremiumResearcher() : undefined,
 	};
 
 	if ( isKeywordAnalysisActive() ) {
 		store.dispatch( setFocusKeyword( store.getState().focusKeyword ?? "" ) );
-
-		appArgs.callbacks.saveScores = dataCollector.saveScores.bind( dataCollector );
+		appArgs.callbacks.saveScores             = dataCollector.saveScores.bind( dataCollector );
 		appArgs.callbacks.updatedKeywordsResults = ( results ) => {
 			const keyword = store.getState().focusKeyword;
 			store.dispatch( setSeoResultsForKeyword( keyword, results ) );
@@ -162,21 +161,35 @@ export default function initSiteEditorScraper( store, editorData ) {
 	}
 
 	if ( isContentAnalysisActive() ) {
-		appArgs.callbacks.saveContentScore = dataCollector.saveContentScore.bind( dataCollector );
-		appArgs.callbacks.updatedContentResults = ( results ) => {
+		appArgs.callbacks.saveContentScore       = dataCollector.saveContentScore.bind( dataCollector );
+		appArgs.callbacks.updatedContentResults  = ( results ) => {
 			store.dispatch( setReadabilityResults( results ) );
 			store.dispatch( refreshSnippetEditor() );
 		};
 	}
 
-	const app = new App( appArgs );
+	return appArgs;
+}
 
-	window.YoastSEO                           = window.YoastSEO || {};
-	window.YoastSEO.app                       = app;
-	window.YoastSEO.store                     = store;
-	window.YoastSEO.analysis                  = {};
-	window.YoastSEO.analysis.worker           = createAnalysisWorker();
-	window.YoastSEO.analysis.collectData      = () => collectAnalysisData(
+/**
+ * Sets up the `window.YoastSEO` global with the App, analysis worker,
+ * pluggable system, replace-var plugin, and all required callbacks.
+ *
+ * @param {App}    app               The YoastSEO App instance.
+ * @param {Object} store             The Yoast SEO Redux store.
+ * @param {Object} editorData        A BlockEditorData instance.
+ * @param {Object} dataCollector     The SiteEditorDataCollector instance.
+ * @param {Object} customAnalysisData The CustomAnalysisData instance.
+ *
+ * @returns {void}
+ */
+function setupYoastSEOGlobal( app, store, editorData, dataCollector, customAnalysisData ) {
+	window.YoastSEO                      = window.YoastSEO || {};
+	window.YoastSEO.app                  = app;
+	window.YoastSEO.store                = store;
+	window.YoastSEO.analysis             = {};
+	window.YoastSEO.analysis.worker      = createAnalysisWorker();
+	window.YoastSEO.analysis.collectData = () => collectAnalysisData(
 		editorData,
 		store,
 		customAnalysisData,
@@ -184,7 +197,7 @@ export default function initSiteEditorScraper( store, editorData ) {
 		select( "core/block-editor" ),
 		select( "core/editor" )
 	);
-	window.YoastSEO.analysis.applyMarks       = ( paper, marks ) => getApplyMarks()( paper, marks );
+	window.YoastSEO.analysis.applyMarks  = ( paper, marks ) => getApplyMarks()( paper, marks );
 
 	window.YoastSEO.app.refresh = debounce( () => refreshAnalysis(
 		window.YoastSEO.analysis.worker,
@@ -205,9 +218,8 @@ export default function initSiteEditorScraper( store, editorData ) {
 		window.YoastSEO.app.refresh();
 	};
 
-	// Replace-var plugin (handles %%title%%, %%sep%%, etc. in snippet preview).
-	window.YoastSEO.wp                          = {};
-	window.YoastSEO.wp.replaceVarsPlugin        = new YoastReplaceVarPlugin( app, store );
+	window.YoastSEO.wp                   = {};
+	window.YoastSEO.wp.replaceVarsPlugin = new YoastReplaceVarPlugin( app, store );
 
 	disableYoastSEORenderers( app );
 	const originalInitAssessorPresenters = app.initAssessorPresenters.bind( app );
@@ -219,6 +231,33 @@ export default function initSiteEditorScraper( store, editorData ) {
 	if ( editorData.setRefresh ) {
 		editorData.setRefresh( window.YoastSEO.app.refresh );
 	}
+}
+
+/**
+ * Initializes analysis for the WordPress site editor.
+ *
+ * Sets up the YoastSEO.js App, the analysis web worker, and all required
+ * store subscriptions. Navigation between posts in the site editor SPA is
+ * handled by subscribing to `core/editor` and resetting analysis data
+ * whenever the edited post ID changes.
+ *
+ * @param {Object} store      The Yoast SEO Redux store.
+ * @param {Object} editorData A BlockEditorData (window.yoast.EditorData) instance.
+ *
+ * @returns {void}
+ */
+export default function initSiteEditorScraper( store, editorData ) {
+	if ( typeof wpseoScriptData === "undefined" ) {
+		return;
+	}
+
+	const customAnalysisData   = new CustomAnalysisData();
+	const dataCollector        = new SiteEditorDataCollector( { data: editorData, store } );
+	let snippetEditorTemplates = getTemplatesFromL10n( wpseoScriptData.metabox );
+
+	const app = new App( buildAppArgs( store, dataCollector ) );
+
+	setupYoastSEOGlobal( app, store, editorData, dataCollector, customAnalysisData );
 
 	// Dispatch initial snippet editor data.
 	const initialData             = getDataFromCollector( dataCollector );

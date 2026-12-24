@@ -27,19 +27,19 @@ SiteEditorDataCollector.prototype.getData = function() {
 	const editorData  = this._data.getData();
 	const state       = this._store.getState();
 
-	const slug         = get( state, [ "snippetEditor", "data", "slug" ], editorData.slug ?? "" );
+	const slug         = get( state, [ "snippetEditor", "data", "slug" ], get( editorData, "slug", "" ) );
 	const snippetTitle = get( state, [ "analysisData", "snippet", "title" ],
-		get( state, [ "snippetEditor", "data", "title" ], editorData.title ?? "" ) );
+		get( state, [ "snippetEditor", "data", "title" ], get( editorData, "title", "" ) ) );
 	const snippetMeta  = get( state, [ "analysisData", "snippet", "description" ],
 		get( state, [ "snippetEditor", "data", "description" ], "" ) );
 	const baseUrl      = get( window, "wpseoScriptData.metabox.base_url", "" );
 
 	return {
 		keyword: isKeywordAnalysisActive() ? this.getKeyword() : "",
-		text: editorData.content ?? "",
-		title: editorData.title ?? "",
+		text: get( editorData, "content", "" ),
+		title: get( editorData, "title", "" ),
 		url: slug,
-		excerpt: editorData.excerpt ?? "",
+		excerpt: get( editorData, "excerpt", "" ),
 		snippetTitle,
 		snippetMeta,
 		snippetCite: slug,

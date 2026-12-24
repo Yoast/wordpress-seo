@@ -1,9 +1,82 @@
 import apiFetch from "@wordpress/api-fetch";
+import { get } from "lodash";
 import { select } from "@wordpress/data";
 import { actions } from "@yoast/externals/redux";
 import getRecommendedReplaceVars from "./recommended-replace-vars";
 
 const TEMPLATE_POST_TYPES = new Set( [ "wp_template", "wp_template_part" ] );
+
+/**
+ * Returns the status of the currently edited post from the core/editor store.
+ *
+ * @returns {string} The post status, or an empty string when unavailable.
+ */
+function getPostStatus() {
+	return select( "core/editor" )?.getEditedPostAttribute( "status" ) ?? "";
+}
+
+/**
+ * Writes client-side-computable post data into `wpseoScriptData`.
+ *
+ * @param {boolean} isPage      Whether the current post type is "page".
+ * @param {string}  postStatus  The current post status.
+ * @param {string}  postType    The post type slug.
+ * @param {string}  scope       The replace-var scope ("page" or "post").
+ *
+ * @returns {void}
+ */
+function applyClientSideScriptData( isPage, postStatus, postType, scope ) {
+	const scriptData = window.wpseoScriptData;
+	if ( ! scriptData ) {
+		return;
+	}
+
+	scriptData.isPage     = isPage;
+	scriptData.postStatus = postStatus;
+	scriptData.postType   = postType;
+
+	const replaceVars = scriptData.analysis?.plugins?.replaceVars;
+	if ( replaceVars ) {
+		replaceVars.scope = scope;
+	}
+}
+
+/**
+ * Writes server-fetched post data into `wpseoScriptData` and notifies the
+ * scraper of updated snippet templates.
+ *
+ * @param {Object}   data               The endpoint response payload.
+ * @param {Function} onTemplatesChanged Called with the new {title, description} templates.
+ *
+ * @returns {void}
+ */
+function applyServerSideData( data, onTemplatesChanged ) {
+	const scriptData = window.wpseoScriptData;
+
+	if ( scriptData ) {
+		scriptData.isFrontPage = data.is_front_page;
+
+		const replaceVars = get( scriptData, [ "analysis", "plugins", "replaceVars" ] );
+		if ( replaceVars ) {
+			// eslint-disable-next-line camelcase
+			replaceVars.has_taxonomies = data.has_taxonomies;
+		}
+
+		if ( scriptData.metabox ) {
+			// eslint-disable-next-line camelcase
+			scriptData.metabox.title_template    = data.title_template;
+			// eslint-disable-next-line camelcase
+			scriptData.metabox.metadesc_template = data.metadesc_template;
+		}
+	}
+
+	if ( typeof onTemplatesChanged === "function" ) {
+		onTemplatesChanged( {
+			title: get( data, "title_template", "" ),
+			description: get( data, "metadesc_template", "" ),
+		} );
+	}
+}
 
 /**
  * Fetches per-post script data from the Yoast REST endpoint.
@@ -49,21 +122,10 @@ export async function syncPostToStore( store, postId, postType, onTemplatesChang
 		return;
 	}
 
-	// --- Client-side values (synchronous) ---
+	const isPage = postType === "page";
+	const scope  = isPage ? "page" : "post";
 
-	const isPage      = postType === "page";
-	const scope       = isPage ? "page" : "post";
-	const postStatus  = select( "core/editor" )?.getEditedPostAttribute( "status" ) ?? "";
-
-	if ( window.wpseoScriptData ) {
-		window.wpseoScriptData.isPage      = isPage;
-		window.wpseoScriptData.postStatus  = postStatus;
-		window.wpseoScriptData.postType    = postType;
-	}
-
-	if ( window.wpseoScriptData?.analysis?.plugins?.replaceVars ) {
-		window.wpseoScriptData.analysis.plugins.replaceVars.scope = scope;
-	}
+	applyClientSideScriptData( isPage, getPostStatus(), postType, scope );
 
 	store.dispatch( actions.setSettings( {
 		snippetEditor: {
@@ -71,30 +133,10 @@ export async function syncPostToStore( store, postId, postType, onTemplatesChang
 		},
 	} ) );
 
-	// --- Server-side values (async) ---
-
 	const data = await fetchPostData( postId, postType );
 	if ( ! data ) {
 		return;
 	}
 
-	if ( window.wpseoScriptData ) {
-		window.wpseoScriptData.isFrontPage = data.is_front_page;
-	}
-
-	if ( window.wpseoScriptData?.analysis?.plugins?.replaceVars ) {
-		window.wpseoScriptData.analysis.plugins.replaceVars.has_taxonomies = data.has_taxonomies;
-	}
-
-	if ( window.wpseoScriptData?.metabox ) {
-		window.wpseoScriptData.metabox.title_template    = data.title_template;
-		window.wpseoScriptData.metabox.metadesc_template = data.metadesc_template;
-	}
-
-	if ( typeof onTemplatesChanged === "function" ) {
-		onTemplatesChanged( {
-			title: data.title_template ?? "",
-			description: data.metadesc_template ?? "",
-		} );
-	}
+	applyServerSideData( data, onTemplatesChanged );
 }
