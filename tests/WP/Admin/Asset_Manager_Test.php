@@ -415,6 +415,60 @@ final class Asset_Manager_Test extends TestCase {
 	}
 
 	/**
+	 * Tests that a filter that returns a locale without an object only changes the language script on the edit pages.
+	 *
+	 * @covers WPSEO_Admin_Asset_Manager::get_content_language_script_name
+	 *
+	 * @dataProvider page_without_object_provider
+	 *
+	 * @param string $page     The current admin page.
+	 * @param string $expected The expected language script handle.
+	 *
+	 * @return void
+	 */
+	public function test_language_script_without_object( $page, $expected ) {
+		$original_scripts = ( $GLOBALS['wp_scripts'] ?? null );
+		$original_pagenow = ( $GLOBALS['pagenow'] ?? null );
+
+		// phpcs:disable WordPress.WP.GlobalVariablesOverride.Prohibited -- Reason: Simulates the admin page, with no scripts registered yet.
+		$GLOBALS['wp_scripts'] = null;
+		$GLOBALS['pagenow']    = $page;
+
+		\add_filter(
+			'wpseo_content_locale',
+			static function () {
+				return 'es_ES';
+			},
+		);
+
+		try {
+			$asset_manager = $this->get_asset_manager_with_fixed_assets();
+			$asset_manager->register_assets();
+			$asset_manager->enqueue_user_language_script();
+
+			$this->assertTrue( \wp_script_is( $expected, 'enqueued' ) );
+			$this->assertContains( $expected, \YoastSEO()->helpers->asset->get_dependency_handles( WPSEO_Admin_Asset_Manager::PREFIX . 'post-edit' ) );
+		} finally {
+			$GLOBALS['wp_scripts'] = $original_scripts;
+			$GLOBALS['pagenow']    = $original_pagenow;
+		}
+		// phpcs:enable WordPress.WP.GlobalVariablesOverride.Prohibited
+	}
+
+	/**
+	 * Data provider for the test_language_script_without_object test.
+	 *
+	 * @return array<string, array<string>>
+	 */
+	public static function page_without_object_provider() {
+		return [
+			'new post'       => [ 'post-new.php', 'yoast-seo-es-language' ],
+			'Yoast SEO page' => [ 'admin.php', 'yoast-seo-en-language' ],
+			'posts overview' => [ 'edit.php', 'yoast-seo-en-language' ],
+		];
+	}
+
+	/**
 	 * Creates an asset manager that does not depend on the generated asset files, because these only exist after a JS build.
 	 *
 	 * @return WPSEO_Admin_Asset_Manager The asset manager.
