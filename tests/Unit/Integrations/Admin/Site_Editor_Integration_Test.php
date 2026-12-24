@@ -170,6 +170,7 @@ final class Site_Editor_Integration_Test extends TestCase {
 		Functions\when( 'current_theme_supports' )->justReturn( false );
 		Functions\when( 'home_url' )->justReturn( 'https://example.com/' );
 		Functions\when( 'wpseo_replace_vars' )->justReturn( '' );
+		Functions\when( 'wp_create_nonce' )->justReturn( 'test-nonce' );
 
 		$this->instance->enqueue();
 	}
@@ -210,6 +211,7 @@ final class Site_Editor_Integration_Test extends TestCase {
 
 		Functions\when( 'home_url' )->justReturn( 'https://example.com/' );
 		Functions\when( 'wpseo_replace_vars' )->justReturn( '' );
+		Functions\when( 'wp_create_nonce' )->justReturn( 'test-nonce' );
 
 		$result = $this->instance->get_script_data();
 
