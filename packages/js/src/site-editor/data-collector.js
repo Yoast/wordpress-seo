@@ -89,6 +89,33 @@ SiteEditorDataCollector.prototype.saveContentScore = function() {};
 SiteEditorDataCollector.prototype.saveInclusiveLanguageScore = function() {};
 
 /**
+ * Returns the snippet title from the store.
+ *
+ * @returns {string} The snippet title.
+ */
+SiteEditorDataCollector.prototype.getSnippetTitle = function() {
+	return get( this._store.getState(), [ "snippetEditor", "data", "title" ], "" );
+};
+
+/**
+ * Returns the snippet meta description from the store.
+ *
+ * @returns {string} The snippet meta description.
+ */
+SiteEditorDataCollector.prototype.getSnippetMeta = function() {
+	return get( this._store.getState(), [ "snippetEditor", "data", "description" ], "" );
+};
+
+/**
+ * Returns the snippet slug from the store.
+ *
+ * @returns {string} The snippet slug.
+ */
+SiteEditorDataCollector.prototype.getSnippetCite = function() {
+	return get( this._store.getState(), [ "snippetEditor", "data", "slug" ], "" );
+};
+
+/**
  * No-op: the site editor has no DOM inputs to bind.
  *
  * @returns {void}

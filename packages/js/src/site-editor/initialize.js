@@ -2,6 +2,7 @@ import { resolveSelect, select, subscribe } from "@wordpress/data";
 import domReady from "@wordpress/dom-ready";
 import { actions } from "@yoast/externals/redux";
 import { get } from "lodash";
+import BlockEditorData from "../analysis/blockEditorData";
 import initEditorStore from "../initializers/editor-store";
 import { registerSiteEditorSidebar } from "./sidebar";
 import initSiteEditorScraper from "./scraper";
@@ -17,13 +18,7 @@ registerSiteEditorSidebar( store );
 let onTemplatesChanged = null;
 
 domReady( () => {
-	if ( typeof window.yoast?.initEditorIntegration !== "function" ) {
-		return;
-	}
-
-	window.yoast.initEditorIntegration( store );
-
-	const editorData = new window.yoast.EditorData( () => {}, store );
+	const editorData = new BlockEditorData( () => {}, store );
 	editorData.initialize(
 		get( window, "wpseoScriptData.analysis.plugins.replaceVars.replace_vars", [] ),
 		get( window, "wpseoScriptData.analysis.plugins.replaceVars.hidden_replace_vars", [] )

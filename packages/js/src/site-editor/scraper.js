@@ -97,7 +97,7 @@ export default function initSiteEditorScraper( store, editorData ) {
 
 	const customAnalysisData  = new CustomAnalysisData();
 	const dataCollector       = new SiteEditorDataCollector( { data: editorData, store } );
-	const snippetEditorTemplates = getTemplatesFromL10n( wpseoScriptData.metabox );
+	let snippetEditorTemplates = getTemplatesFromL10n( wpseoScriptData.metabox );
 
 	const appArgs = {
 		targets: retrieveTargets(),
