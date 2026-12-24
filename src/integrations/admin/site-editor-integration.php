@@ -8,6 +8,7 @@ use WPSEO_Options;
 use WPSEO_Replace_Vars;
 use WPSEO_Utils;
 use Yoast\WP\SEO\Conditionals\Admin\Site_Editor_Conditional;
+use Yoast\WP\SEO\Editors\Application\Analysis_Features\Enabled_Analysis_Features_Repository;
 use Yoast\WP\SEO\Editors\Application\Site\Website_Information_Repository;
 use Yoast\WP\SEO\Integrations\Integration_Interface;
 
@@ -44,6 +45,13 @@ class Site_Editor_Integration implements Integration_Interface {
 	protected $replace_vars;
 
 	/**
+	 * The enabled analysis features repository.
+	 *
+	 * @var Enabled_Analysis_Features_Repository
+	 */
+	protected $enabled_analysis_features_repository;
+
+	/**
 	 * {@inheritDoc}
 	 *
 	 * @return array<Site_Editor_Conditional>
@@ -55,18 +63,21 @@ class Site_Editor_Integration implements Integration_Interface {
 	/**
 	 * Constructor.
 	 *
-	 * @param WPSEO_Admin_Asset_Manager      $asset_manager                  The asset manager.
-	 * @param Website_Information_Repository $website_information_repository The website information repository.
-	 * @param WPSEO_Replace_Vars             $replace_vars                   The replace vars helper.
+	 * @param WPSEO_Admin_Asset_Manager            $asset_manager                         The asset manager.
+	 * @param Website_Information_Repository       $website_information_repository        The website information repository.
+	 * @param WPSEO_Replace_Vars                   $replace_vars                          The replace vars helper.
+	 * @param Enabled_Analysis_Features_Repository $enabled_analysis_features_repository  The enabled analysis features repository.
 	 */
 	public function __construct(
 		WPSEO_Admin_Asset_Manager $asset_manager,
 		Website_Information_Repository $website_information_repository,
-		WPSEO_Replace_Vars $replace_vars
+		WPSEO_Replace_Vars $replace_vars,
+		Enabled_Analysis_Features_Repository $enabled_analysis_features_repository
 	) {
-		$this->asset_manager                  = $asset_manager;
-		$this->website_information_repository = $website_information_repository;
-		$this->replace_vars                   = $replace_vars;
+		$this->asset_manager                        = $asset_manager;
+		$this->website_information_repository       = $website_information_repository;
+		$this->replace_vars                         = $replace_vars;
+		$this->enabled_analysis_features_repository = $enabled_analysis_features_repository;
 	}
 
 	/**
@@ -202,12 +213,7 @@ class Site_Editor_Integration implements Integration_Interface {
 					'schema'                           => [
 						'displayFooter' => false,
 					],
-					'contentAnalysisActive'            => (bool) WPSEO_Options::get( 'content_analysis_active', true ),
-					'keywordAnalysisActive'            => (bool) WPSEO_Options::get( 'keyword_analysis_active', true ),
-					'inclusiveLanguageAnalysisActive'  => (bool) WPSEO_Options::get( 'inclusive_language_analysis_active', false ),
-					'cornerstoneActive'                => (bool) WPSEO_Options::get( 'enable_cornerstone_content', false ),
-					'semrushIntegrationActive'         => (bool) WPSEO_Options::get( 'semrush_integration_active', false ),
-					'wincherIntegrationActive'         => (bool) WPSEO_Options::get( 'wincher_integration_active', false ),
+					...$this->enabled_analysis_features_repository->get_enabled_features()->parse_to_legacy_array(),
 				],
 				'analysis' => [
 					'worker'  => [

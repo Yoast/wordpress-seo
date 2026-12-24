@@ -7,6 +7,8 @@ import { select, subscribe } from "@wordpress/data";
 
 import YoastReplaceVarPlugin from "../analysis/plugins/replacevar-plugin";
 import requestWordsToHighlight from "../analysis/requestWordsToHighlight";
+import AnalysisFields from "../helpers/fields/AnalysisFields";
+import { isRestMetaActive } from "../helpers/fields/rest-meta";
 import { createAnalysisWorker, getAnalysisConfiguration } from "../analysis/worker";
 import refreshAnalysis, { initializationDone } from "../analysis/refreshAnalysis";
 import collectAnalysisData from "../analysis/collectAnalysisData";
@@ -60,6 +62,37 @@ function retrieveTargets() {
 }
 
 /**
+ * Waits for `core/editor` entity meta to be available, then dispatches the
+ * focus keyphrase and cornerstone status from post meta into the Yoast store.
+ *
+ * This mirrors `dispatchInitialMetaOnReady` from post-scraper.js. In REST meta
+ * mode (disableMetaboxInBlockEditor: true) the entity meta loads asynchronously
+ * after the editor mounts, so we cannot read it synchronously at init time.
+ *
+ * @param {Object} store The Yoast SEO Redux store.
+ *
+ * @returns {void}
+ */
+function dispatchFocusKeyphraseFromMeta( store ) {
+	if ( ! isRestMetaActive() ) {
+		return;
+	}
+
+	const unsubscribe = subscribe( () => {
+		const meta = select( "core/editor" )?.getEditedPostAttribute( "meta" );
+		if ( ! meta ) {
+			return;
+		}
+		unsubscribe();
+
+		if ( isKeywordAnalysisActive() ) {
+			store.dispatch( setFocusKeyword( AnalysisFields.keyphrase ) );
+		}
+		store.dispatch( setCornerstoneContent( meta._yoast_wpseo_is_cornerstone === "1" ) );
+	} );
+}
+
+/**
  * Disables the default YoastSEO.js DOM renderers that are only relevant to
  * the classic post editor (publish box, traffic light DOM elements, etc.).
  *
@@ -109,8 +142,11 @@ export default function initSiteEditorScraper( store, editorData ) {
 		contentAnalysisActive:   isContentAnalysisActive(),
 		keywordAnalysisActive:   isKeywordAnalysisActive(),
 		debouncedRefresh:        false,
-		// eslint-disable-next-line new-cap
-		researcher:              new window.yoast.Researcher.default(),
+		// Use Premium's extended Researcher when available; otherwise let App
+		// create its own default Researcher (which includes word complexity and
+		// all other standard assessments). window.yoast.Researcher is set by
+		// Premium and is not available in the site editor by default.
+		researcher:              window.yoast?.Researcher ? new window.yoast.Researcher.default() : undefined,
 	};
 
 	if ( isKeywordAnalysisActive() ) {
@@ -188,6 +224,7 @@ export default function initSiteEditorScraper( store, editorData ) {
 	const initialDataWithTemplates = getDataWithTemplates( initialData, snippetEditorTemplates );
 	store.dispatch( updateData( initialDataWithTemplates ) );
 	store.dispatch( setCornerstoneContent( false ) );
+	dispatchFocusKeyphraseFromMeta( store );
 
 	let focusKeyword          = store.getState().focusKeyword;
 	let currentAnalysisData;
@@ -237,10 +274,10 @@ export default function initSiteEditorScraper( store, editorData ) {
 		// Give BlockEditorData time to pick up the new post's blocks,
 		// then refresh snippet data and trigger analysis.
 		setTimeout( () => {
-			const freshData             = getDataFromCollector( dataCollector );
+			const freshData              = getDataFromCollector( dataCollector );
 			const freshDataWithTemplates = getDataWithTemplates( freshData, snippetEditorTemplates );
 			store.dispatch( updateData( freshDataWithTemplates ) );
-			store.dispatch( setFocusKeyword( store.getState().focusKeyword ?? "" ) );
+			dispatchFocusKeyphraseFromMeta( store );
 			window.YoastSEO.app.refresh();
 		}, 500 );
 	} );

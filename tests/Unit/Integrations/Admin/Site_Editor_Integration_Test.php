@@ -9,6 +9,7 @@ use WPSEO_Replace_Vars;
 use Yoast\WP\SEO\Conditionals\Admin\Site_Editor_Conditional;
 use Yoast\WP\SEO\Editors\Application\Site\Website_Information_Repository;
 use Yoast\WP\SEO\Editors\Framework\Site\Post_Site_Information;
+use Yoast\WP\SEO\Editors\Application\Analysis_Features\Enabled_Analysis_Features_Repository;
 use Yoast\WP\SEO\Integrations\Admin\Site_Editor_Integration;
 use Yoast\WP\SEO\Tests\Unit\TestCase;
 
@@ -50,6 +51,13 @@ final class Site_Editor_Integration_Test extends TestCase {
 	protected $replace_vars;
 
 	/**
+	 * Holds the enabled analysis features repository mock.
+	 *
+	 * @var Mockery\MockInterface|Enabled_Analysis_Features_Repository
+	 */
+	protected $enabled_analysis_features_repository;
+
+	/**
 	 * Sets an instance for testing.
 	 *
 	 * @return void
@@ -59,11 +67,13 @@ final class Site_Editor_Integration_Test extends TestCase {
 
 		$this->asset_manager                  = Mockery::mock( WPSEO_Admin_Asset_Manager::class );
 		$this->website_information_repository = Mockery::mock( Website_Information_Repository::class );
-		$this->replace_vars                   = Mockery::mock( WPSEO_Replace_Vars::class );
-		$this->instance                       = new Site_Editor_Integration(
+		$this->replace_vars                         = Mockery::mock( WPSEO_Replace_Vars::class );
+		$this->enabled_analysis_features_repository = Mockery::mock( Enabled_Analysis_Features_Repository::class );
+		$this->instance                             = new Site_Editor_Integration(
 			$this->asset_manager,
 			$this->website_information_repository,
 			$this->replace_vars,
+			$this->enabled_analysis_features_repository,
 		);
 	}
 
@@ -100,6 +110,10 @@ final class Site_Editor_Integration_Test extends TestCase {
 		$this->assertInstanceOf(
 			WPSEO_Replace_Vars::class,
 			$this->getPropertyValue( $this->instance, 'replace_vars' ),
+		);
+		$this->assertInstanceOf(
+			Enabled_Analysis_Features_Repository::class,
+			$this->getPropertyValue( $this->instance, 'enabled_analysis_features_repository' ),
 		);
 	}
 
