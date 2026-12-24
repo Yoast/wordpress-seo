@@ -39,7 +39,7 @@ export function registerSiteEditorSidebar( store ) {
 		const { postId, postType } = useSelect( ( select ) => {
 			const editorStore = select( "core/editor" );
 			return {
-				postId:   editorStore?.getCurrentPostId(),
+				postId: editorStore?.getCurrentPostId(),
 				postType: editorStore?.getCurrentPostType(),
 			};
 		}, [] );

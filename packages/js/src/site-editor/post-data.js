@@ -93,7 +93,7 @@ export async function syncPostToStore( store, postId, postType, onTemplatesChang
 
 	if ( typeof onTemplatesChanged === "function" ) {
 		onTemplatesChanged( {
-			title:       data.title_template ?? "",
+			title: data.title_template ?? "",
 			description: data.metadesc_template ?? "",
 		} );
 	}

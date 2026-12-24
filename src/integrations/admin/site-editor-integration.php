@@ -63,10 +63,10 @@ class Site_Editor_Integration implements Integration_Interface {
 	/**
 	 * Constructor.
 	 *
-	 * @param WPSEO_Admin_Asset_Manager            $asset_manager                         The asset manager.
-	 * @param Website_Information_Repository       $website_information_repository        The website information repository.
-	 * @param WPSEO_Replace_Vars                   $replace_vars                          The replace vars helper.
-	 * @param Enabled_Analysis_Features_Repository $enabled_analysis_features_repository  The enabled analysis features repository.
+	 * @param WPSEO_Admin_Asset_Manager            $asset_manager                        The asset manager.
+	 * @param Website_Information_Repository       $website_information_repository       The website information repository.
+	 * @param WPSEO_Replace_Vars                   $replace_vars                         The replace vars helper.
+	 * @param Enabled_Analysis_Features_Repository $enabled_analysis_features_repository The enabled analysis features repository.
 	 */
 	public function __construct(
 		WPSEO_Admin_Asset_Manager $asset_manager,
@@ -169,7 +169,13 @@ class Site_Editor_Integration implements Integration_Interface {
 			$cached[ $var ] = \wpseo_replace_vars( '%%' . $var . '%%', [] );
 		}
 
-		return array_merge( $cached, [ 'custom_fields' => [], 'custom_taxonomies' => [] ] );
+		return \array_merge(
+			$cached,
+			[
+				'custom_fields'     => [],
+				'custom_taxonomies' => [],
+			],
+		);
 	}
 
 	/**
@@ -199,7 +205,7 @@ class Site_Editor_Integration implements Integration_Interface {
 				'isPage'                      => false,
 				'isFrontPage'                 => false,
 				'usedKeywordsNonce'           => \wp_create_nonce( 'wpseo-keyword-usage-and-post-types' ),
-				'metabox'  => [
+				'metabox'                     => [
 					'first_content_image'              => '',
 					'twitterCardType'                  => '',
 					'metaDescriptionDate'              => '',
@@ -215,11 +221,11 @@ class Site_Editor_Integration implements Integration_Interface {
 					],
 					...$this->enabled_analysis_features_repository->get_enabled_features()->parse_to_legacy_array(),
 				],
-				'analysis' => [
+				'analysis'                    => [
 					'worker'  => [
-						'url'                     => YoastSEO()->helpers->asset->get_asset_url( 'yoast-seo-analysis-worker' ),
-						'dependencies'            => YoastSEO()->helpers->asset->get_dependency_urls_by_handle( 'yoast-seo-analysis-worker' ),
-						'keywords_assessment_url' => YoastSEO()->helpers->asset->get_asset_url( 'yoast-seo-used-keywords-assessment' ),
+						'url'                     => \YoastSEO()->helpers->asset->get_asset_url( 'yoast-seo-analysis-worker' ),
+						'dependencies'            => \YoastSEO()->helpers->asset->get_dependency_urls_by_handle( 'yoast-seo-analysis-worker' ),
+						'keywords_assessment_url' => \YoastSEO()->helpers->asset->get_asset_url( 'yoast-seo-used-keywords-assessment' ),
 						'log_level'               => WPSEO_Utils::get_analysis_worker_log_level(),
 					],
 					'plugins' => [
@@ -227,7 +233,7 @@ class Site_Editor_Integration implements Integration_Interface {
 							'replace_vars'        => $this->get_replace_vars(),
 							'hidden_replace_vars' => $this->replace_vars->get_hidden_replace_vars(),
 							'scope'               => 'post',
-							'has_taxonomies'           => false,
+							'has_taxonomies'      => false,
 						],
 						'shortcodes' => [
 							'wpseo_shortcode_tags'          => \apply_filters( 'wpseo_shortcode_tags', [] ),

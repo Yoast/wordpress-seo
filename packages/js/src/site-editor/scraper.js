@@ -13,7 +13,6 @@ import { createAnalysisWorker, getAnalysisConfiguration } from "../analysis/work
 import refreshAnalysis, { initializationDone } from "../analysis/refreshAnalysis";
 import collectAnalysisData from "../analysis/collectAnalysisData";
 import getApplyMarks from "../analysis/getApplyMarks";
-import getIndicatorForScore from "../analysis/getIndicatorForScore";
 import handleWorkerError from "../analysis/handleWorkerError";
 import isKeywordAnalysisActive from "../analysis/isKeywordAnalysisActive";
 import isContentAnalysisActive from "../analysis/isContentAnalysisActive";
@@ -21,7 +20,6 @@ import { refreshDelay } from "../analysis/constants";
 import {
 	getDataFromCollector,
 	getDataFromStore,
-	getDataWithoutTemplates,
 	getDataWithTemplates,
 	getTemplatesFromL10n,
 } from "../analysis/snippetEditor";
@@ -137,16 +135,19 @@ export default function initSiteEditorScraper( store, editorData ) {
 		callbacks: {
 			getData: dataCollector.getData.bind( dataCollector ),
 		},
-		locale:                  wpseoScriptData.metabox.contentLocale,
-		marker:                  getApplyMarks( store ),
-		contentAnalysisActive:   isContentAnalysisActive(),
-		keywordAnalysisActive:   isKeywordAnalysisActive(),
-		debouncedRefresh:        false,
+		locale: wpseoScriptData.metabox.contentLocale,
+		marker: getApplyMarks( store ),
+		contentAnalysisActive: isContentAnalysisActive(),
+		keywordAnalysisActive: isKeywordAnalysisActive(),
+		debouncedRefresh: false,
 		// Use Premium's extended Researcher when available; otherwise let App
 		// create its own default Researcher (which includes word complexity and
 		// all other standard assessments). window.yoast.Researcher is set by
 		// Premium and is not available in the site editor by default.
-		researcher:              window.yoast?.Researcher ? new window.yoast.Researcher.default() : undefined,
+		researcher: ( () => {
+			const PremiumResearcher = window.yoast?.Researcher?.default;
+			return PremiumResearcher ? new PremiumResearcher() : undefined;
+		} )(),
 	};
 
 	if ( isKeywordAnalysisActive() ) {
@@ -229,7 +230,7 @@ export default function initSiteEditorScraper( store, editorData ) {
 	let focusKeyword          = store.getState().focusKeyword;
 	let currentAnalysisData;
 	let previousCornerstoneValue = null;
-	let snippetEditorData        = { ...initialDataWithTemplates };
+	const snippetEditorData        = { ...initialDataWithTemplates };
 
 	requestWordsToHighlight( window.YoastSEO.analysis.worker.runResearch, store, focusKeyword );
 
@@ -242,8 +243,7 @@ export default function initSiteEditorScraper( store, editorData ) {
 			debounce( () => window.YoastSEO.app.refresh(), 50 )();
 		}
 
-		const data                = getDataFromStore( store );
-		const dataWithoutTemplates = getDataWithoutTemplates( data, snippetEditorTemplates );
+		const data = getDataFromStore( store );
 
 		snippetEditorData.title       = data.title;
 		snippetEditorData.slug        = data.slug;

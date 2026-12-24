@@ -60,7 +60,7 @@ class Site_Editor_Post_Data_Route implements Route_Interface {
 						'sanitize_callback' => 'sanitize_key',
 					],
 				],
-			]
+			],
 		);
 	}
 
@@ -99,8 +99,7 @@ class Site_Editor_Post_Data_Route implements Route_Interface {
 				'title_template'    => \wpseo_replace_vars( \YoastSEO()->helpers->options->get( 'title-' . $post_type, '' ), $post ),
 				'metadesc_template' => \wpseo_replace_vars( \YoastSEO()->helpers->options->get( 'metadesc-' . $post_type, '' ), $post ),
 				'is_front_page'     => (int) \get_option( 'page_on_front' ) === $post_id && \get_option( 'show_on_front' ) === 'page',
-			]
+			],
 		);
 	}
-
 }

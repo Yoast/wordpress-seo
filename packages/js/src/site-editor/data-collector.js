@@ -35,21 +35,21 @@ SiteEditorDataCollector.prototype.getData = function() {
 	const baseUrl      = get( window, "wpseoScriptData.metabox.base_url", "" );
 
 	return {
-		keyword:         isKeywordAnalysisActive() ? this.getKeyword() : "",
-		text:            editorData.content ?? "",
-		title:           editorData.title ?? "",
-		url:             slug,
-		excerpt:         editorData.excerpt ?? "",
+		keyword: isKeywordAnalysisActive() ? this.getKeyword() : "",
+		text: editorData.content ?? "",
+		title: editorData.title ?? "",
+		url: slug,
+		excerpt: editorData.excerpt ?? "",
 		snippetTitle,
 		snippetMeta,
-		snippetCite:     slug,
+		snippetCite: slug,
 		primaryCategory: "",
-		searchUrl:       get( window, "wpseoScriptData.metabox.search_url", "" ),
-		postUrl:         get( window, "wpseoScriptData.metabox.post_edit_url", "" ),
-		permalink:       baseUrl + slug,
-		titleWidth:      measureTextWidth( snippetTitle ),
-		metaTitle:       snippetTitle,
-		meta:            snippetMeta,
+		searchUrl: get( window, "wpseoScriptData.metabox.search_url", "" ),
+		postUrl: get( window, "wpseoScriptData.metabox.post_edit_url", "" ),
+		permalink: baseUrl + slug,
+		titleWidth: measureTextWidth( snippetTitle ),
+		metaTitle: snippetTitle,
+		meta: snippetMeta,
 	};
 };
 
