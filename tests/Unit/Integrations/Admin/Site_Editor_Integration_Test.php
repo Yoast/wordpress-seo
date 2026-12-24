@@ -8,6 +8,7 @@ use WPSEO_Admin_Asset_Manager;
 use WPSEO_Replace_Vars;
 use Yoast\WP\SEO\Conditionals\Admin\Site_Editor_Conditional;
 use Yoast\WP\SEO\Editors\Application\Analysis_Features\Enabled_Analysis_Features_Repository;
+use Yoast\WP\SEO\Editors\Domain\Analysis_Features\Analysis_Features_List;
 use Yoast\WP\SEO\Editors\Application\Site\Website_Information_Repository;
 use Yoast\WP\SEO\Editors\Framework\Site\Post_Site_Information;
 use Yoast\WP\SEO\Integrations\Admin\Site_Editor_Integration;
@@ -166,6 +167,13 @@ final class Site_Editor_Integration_Test extends TestCase {
 
 		$this->replace_vars->expects( 'get_hidden_replace_vars' )->once()->andReturn( [] );
 
+		$features_list = Mockery::mock( Analysis_Features_List::class );
+		$this->enabled_analysis_features_repository
+			->expects( 'get_enabled_features' )
+			->once()
+			->andReturn( $features_list );
+		$features_list->expects( 'parse_to_legacy_array' )->once()->andReturn( [] );
+
 		Functions\when( 'current_user_can' )->justReturn( false );
 		Functions\when( 'current_theme_supports' )->justReturn( false );
 		Functions\when( 'home_url' )->justReturn( 'https://example.com/' );
@@ -208,6 +216,13 @@ final class Site_Editor_Integration_Test extends TestCase {
 			->andReturn( $site_wide_data );
 
 		$this->replace_vars->expects( 'get_hidden_replace_vars' )->once()->andReturn( [] );
+
+		$features_list = Mockery::mock( Analysis_Features_List::class );
+		$this->enabled_analysis_features_repository
+			->expects( 'get_enabled_features' )
+			->once()
+			->andReturn( $features_list );
+		$features_list->expects( 'parse_to_legacy_array' )->once()->andReturn( [] );
 
 		Functions\when( 'home_url' )->justReturn( 'https://example.com/' );
 		Functions\when( 'wpseo_replace_vars' )->justReturn( '' );
