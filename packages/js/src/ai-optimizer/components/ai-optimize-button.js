@@ -24,7 +24,13 @@ const getEditorMode = () => {
 	const editorType = useSelect( ( select ) => select( "yoast-seo/editor" ).getEditorType(), [] );
 
 	if ( editorType === "blockEditor" ) {
-		return useSelect( ( select ) => select( "core/edit-post" ).getEditorMode(), [] );
+		// core/edit-post is only available in the post editor. In the site editor
+		// (which has no TinyMCE text mode) the unified core/editor store is used
+		// instead, falling back to "visual" when neither store exposes the mode.
+		return useSelect( ( select ) =>
+			select( "core/edit-post" )?.getEditorMode() ??
+			select( "core/editor" )?.getEditorMode() ??
+			"visual", [] );
 	} else if ( editorType === "classicEditor" ) {
 		return isTextViewActive() ? "text" : "visual";
 	}
