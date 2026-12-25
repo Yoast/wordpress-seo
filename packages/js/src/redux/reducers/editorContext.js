@@ -1,4 +1,5 @@
-import { get } from "lodash";
+import { get, merge } from "lodash";
+import { SET_EDITOR_CONTEXT } from "../actions/editorContext";
 
 /**
  * Gets the default state.
@@ -28,7 +29,10 @@ function getDefaultState() {
  *
  * @returns {Object} The state.
  */
-function editorContextReducer( state = getDefaultState() ) {
+function editorContextReducer( state = getDefaultState(), action = {} ) {
+	if ( action.type === SET_EDITOR_CONTEXT ) {
+		return merge( {}, state, action.context );
+	}
 	return state;
 }
 

@@ -3,6 +3,7 @@ import { get } from "lodash";
 import { select } from "@wordpress/data";
 import { actions } from "@yoast/externals/redux";
 import getRecommendedReplaceVars from "./recommended-replace-vars";
+import { setEditorContext } from "../redux/actions/editorContext";
 
 const TEMPLATE_POST_TYPES = new Set( [ "wp_template", "wp_template_part" ] );
 
@@ -131,7 +132,17 @@ export async function syncPostToStore( store, postId, postType, onTemplatesChang
 	// is in flight.
 	const entityKey   = `${ postType }:${ postId }`;
 
-	applyClientSideScriptData( isPage, getPostStatus(), postType, scope );
+	const postStatus = getPostStatus();
+	applyClientSideScriptData( isPage, postStatus, postType, scope );
+
+	// Keep state.editorContext in sync — the reducer is static by default and
+	// getPostType() / getIsDraft() would otherwise always return the initial
+	// empty values after navigation.
+	store.dispatch( setEditorContext( {
+		postType,
+		postStatus,
+		isFrontPage: false, // will be corrected below once the endpoint responds
+	} ) );
 
 	store.dispatch( actions.updateSettings( {
 		recommendedReplacementVariables: getRecommendedReplaceVars( postType ),
@@ -148,6 +159,9 @@ export async function syncPostToStore( store, postId, postType, onTemplatesChang
 	if ( `${ currentPostType }:${ currentPostId }` !== entityKey ) {
 		return;
 	}
+
+	// Correct the isFrontPage value now that the server has confirmed it.
+	store.dispatch( setEditorContext( { isFrontPage: data.is_front_page === true } ) );
 
 	applyServerSideData( data, onTemplatesChanged );
 }
