@@ -55,7 +55,12 @@ const SchemaTabContainer = ( props ) => {
 		}
 	}, [] );
 
-	const { pageTypeOptions, articleTypeOptions } = window.wpseoScriptData.metabox.schema;
+	// Provide empty-array defaults so the panel doesn't throw in contexts (e.g.
+	// the site editor) where these options haven't been localised yet.
+	const {
+		pageTypeOptions   = [],
+		articleTypeOptions = [],
+	} = window.wpseoScriptData?.metabox?.schema ?? {};
 
 	const baseProps = {
 		articleTypeLabel: __( "Article type", "wordpress-seo" ),
