@@ -118,25 +118,34 @@ export async function fetchPostData( postId, postType ) {
  */
 export async function syncPostToStore( store, postId, postType, onTemplatesChanged ) {
 	if ( ! postId || TEMPLATE_POST_TYPES.has( postType ) ) {
-		store.dispatch( actions.setSettings( {
-			snippetEditor: { recommendedReplacementVariables: [] },
-		} ) );
+		// updateSettings merges into snippetEditor rather than replacing it,
+		// preserving baseUrl, date, siteIconUrl and other snippet settings.
+		store.dispatch( actions.updateSettings( { recommendedReplacementVariables: [] } ) );
 		return;
 	}
 
-	const isPage = postType === "page";
-	const scope  = isPage ? "page" : "post";
+	const isPage      = postType === "page";
+	const scope       = isPage ? "page" : "post";
+	// Capture the entity key before the async fetch so we can discard stale
+	// responses if the user navigates to a different post while the request
+	// is in flight.
+	const entityKey   = `${ postType }:${ postId }`;
 
 	applyClientSideScriptData( isPage, getPostStatus(), postType, scope );
 
-	store.dispatch( actions.setSettings( {
-		snippetEditor: {
-			recommendedReplacementVariables: getRecommendedReplaceVars( postType ),
-		},
+	store.dispatch( actions.updateSettings( {
+		recommendedReplacementVariables: getRecommendedReplaceVars( postType ),
 	} ) );
 
 	const data = await fetchPostData( postId, postType );
 	if ( ! data ) {
+		return;
+	}
+
+	// Discard if the user navigated away while the request was in flight.
+	const currentPostId   = select( "core/editor" )?.getCurrentPostId();
+	const currentPostType = select( "core/editor" )?.getCurrentPostType();
+	if ( `${ currentPostType }:${ currentPostId }` !== entityKey ) {
 		return;
 	}
 
