@@ -1,11 +1,32 @@
 import { resolveSelect, select, subscribe } from "@wordpress/data";
+import domReady from "@wordpress/dom-ready";
 import { actions } from "@yoast/externals/redux";
 import { get } from "lodash";
+import BlockEditorData from "../analysis/blockEditorData";
 import initEditorStore from "../initializers/editor-store";
+import { registerSiteEditorSidebar } from "./sidebar";
+import initSiteEditorScraper from "./scraper";
+import { syncPostToStore } from "./post-data";
 
 const TEMPLATE_POST_TYPES = new Set( [ "wp_template", "wp_template_part" ] );
 
 const store = initEditorStore();
+
+registerSiteEditorSidebar( store );
+
+// Holds the scraper's onTemplatesChanged callback — set once domReady fires.
+let onTemplatesChanged = null;
+
+domReady( () => {
+	const editorData = new BlockEditorData( () => {}, store );
+	editorData.initialize(
+		get( window, "wpseoScriptData.analysis.plugins.replaceVars.replace_vars", [] ),
+		get( window, "wpseoScriptData.analysis.plugins.replaceVars.hidden_replace_vars", [] )
+	);
+
+	const scraper = initSiteEditorScraper( store, editorData );
+	onTemplatesChanged = scraper?.onTemplatesChanged ?? null;
+} );
 
 // Track the last-seen entity key so the subscriber is a no-op when unrelated stores change.
 let currentEntityKey = null;
@@ -62,13 +83,13 @@ function syncPostData( postId, postType, entityKey ) {
 }
 
 subscribe( () => {
-	const siteEditorSelect = select( "core/edit-site" );
-	if ( ! siteEditorSelect ) {
+	const editorSelect = select( "core/editor" );
+	if ( ! editorSelect ) {
 		return;
 	}
 
-	const postId   = siteEditorSelect.getEditedPostId();
-	const postType = siteEditorSelect.getEditedPostType();
+	const postId   = editorSelect.getCurrentPostId();
+	const postType = editorSelect.getCurrentPostType();
 	const entityKey = `${ postType }:${ postId }`;
 
 	if ( entityKey === currentEntityKey ) {
@@ -77,4 +98,5 @@ subscribe( () => {
 	currentEntityKey = entityKey;
 
 	syncPostData( postId, postType, entityKey );
+	syncPostToStore( store, postId, postType, onTemplatesChanged );
 } );

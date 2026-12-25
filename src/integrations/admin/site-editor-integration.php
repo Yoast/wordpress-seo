@@ -5,7 +5,10 @@ namespace Yoast\WP\SEO\Integrations\Admin;
 use WPSEO_Admin_Asset_Manager;
 use WPSEO_Capability_Utils;
 use WPSEO_Options;
+use WPSEO_Replace_Vars;
+use WPSEO_Utils;
 use Yoast\WP\SEO\Conditionals\Admin\Site_Editor_Conditional;
+use Yoast\WP\SEO\Editors\Application\Analysis_Features\Enabled_Analysis_Features_Repository;
 use Yoast\WP\SEO\Editors\Application\Site\Website_Information_Repository;
 use Yoast\WP\SEO\Integrations\Integration_Interface;
 
@@ -35,6 +38,20 @@ class Site_Editor_Integration implements Integration_Interface {
 	protected $website_information_repository;
 
 	/**
+	 * The replace vars helper.
+	 *
+	 * @var WPSEO_Replace_Vars
+	 */
+	protected $replace_vars;
+
+	/**
+	 * The enabled analysis features repository.
+	 *
+	 * @var Enabled_Analysis_Features_Repository
+	 */
+	protected $enabled_analysis_features_repository;
+
+	/**
 	 * {@inheritDoc}
 	 *
 	 * @return array<Site_Editor_Conditional>
@@ -46,15 +63,21 @@ class Site_Editor_Integration implements Integration_Interface {
 	/**
 	 * Constructor.
 	 *
-	 * @param WPSEO_Admin_Asset_Manager      $asset_manager                  The asset manager.
-	 * @param Website_Information_Repository $website_information_repository The website information repository.
+	 * @param WPSEO_Admin_Asset_Manager            $asset_manager                        The asset manager.
+	 * @param Website_Information_Repository       $website_information_repository       The website information repository.
+	 * @param WPSEO_Replace_Vars                   $replace_vars                         The replace vars helper.
+	 * @param Enabled_Analysis_Features_Repository $enabled_analysis_features_repository The enabled analysis features repository.
 	 */
 	public function __construct(
 		WPSEO_Admin_Asset_Manager $asset_manager,
-		Website_Information_Repository $website_information_repository
+		Website_Information_Repository $website_information_repository,
+		WPSEO_Replace_Vars $replace_vars,
+		Enabled_Analysis_Features_Repository $enabled_analysis_features_repository
 	) {
-		$this->asset_manager                  = $asset_manager;
-		$this->website_information_repository = $website_information_repository;
+		$this->asset_manager                        = $asset_manager;
+		$this->website_information_repository       = $website_information_repository;
+		$this->replace_vars                         = $replace_vars;
+		$this->enabled_analysis_features_repository = $enabled_analysis_features_repository;
 	}
 
 	/**
@@ -77,6 +100,15 @@ class Site_Editor_Integration implements Integration_Interface {
 		$this->asset_manager->enqueue_script( 'site-editor' );
 		$this->asset_manager->localize_script( 'site-editor', 'wpseoScriptData', $this->get_script_data() );
 		$this->asset_manager->localize_script( 'site-editor', 'wpseoAdminL10n', $this->get_admin_l10n() );
+
+		$this->asset_manager->enqueue_style( 'metabox-css' );
+		if ( WPSEO_Options::get( 'content_analysis_active', true ) ) {
+			$this->asset_manager->enqueue_style( 'scoring' );
+		}
+		$this->asset_manager->enqueue_style( 'monorepo' );
+		$this->asset_manager->enqueue_style( 'ai-generator' );
+		$this->asset_manager->enqueue_style( 'ai-fix-assessments' );
+		$this->asset_manager->enqueue_style( 'admin-css' );
 	}
 
 	/**
@@ -97,6 +129,56 @@ class Site_Editor_Integration implements Integration_Interface {
 	}
 
 	/**
+	 * Computes replacement variable values for the site editor.
+	 *
+	 * Uses the same variable list as the post editor metabox. Site-wide
+	 * variables (%%sitename%%, %%sep%%, %%currentyear%%, etc.) resolve to their
+	 * real values. Post-specific variables (%%title%%, %%permalink%%, etc.)
+	 * return an empty string here and are updated dynamically by the JS
+	 * BlockEditorData layer once a post is opened in the site editor.
+	 *
+	 * @return array<string, string> Map of variable name to its resolved value.
+	 */
+	protected function get_replace_vars() {
+		$vars_to_cache = [
+			'date',
+			'id',
+			'sitename',
+			'sitedesc',
+			'sep',
+			'page',
+			'currentdate',
+			'currentyear',
+			'currentmonth',
+			'currentday',
+			'post_year',
+			'post_month',
+			'post_day',
+			'name',
+			'author_first_name',
+			'author_last_name',
+			'permalink',
+			'post_content',
+			'category_title',
+			'tag',
+			'category',
+		];
+
+		$cached = [];
+		foreach ( $vars_to_cache as $var ) {
+			$cached[ $var ] = \wpseo_replace_vars( '%%' . $var . '%%', [] );
+		}
+
+		return \array_merge(
+			$cached,
+			[
+				'custom_fields'     => [],
+				'custom_taxonomies' => [],
+			],
+		);
+	}
+
+	/**
 	 * Builds the `wpseoScriptData` object for the site editor.
 	 *
 	 * Merges site-wide values from the website information repository with
@@ -114,26 +196,51 @@ class Site_Editor_Integration implements Integration_Interface {
 		return \array_merge_recursive(
 			$script_data,
 			[
-				'postId'   => 0,
-				'metabox'  => [
-					'first_content_image'      => '',
-					'twitterCardType'          => '',
-					'metaDescriptionDate'      => '',
-					'countryCode'              => '',
-					'SEMrushLoginStatus'       => false,
-					'wincherLoginStatus'       => false,
-					'wincherWebsiteId'         => '',
-					'wincherAutoAddKeyphrases' => false,
-					'title_template'           => '',
-					'metadesc_template'        => '',
-					'schema'                   => [
-						'displayFooter' => false,
+				'isPost'                      => true,
+				'isBlockEditor'               => true,
+				'disableMetaboxInBlockEditor' => true,
+				'postId'                      => 0,
+				'postStatus'                  => '',
+				'postType'                    => '',
+				'isPage'                      => false,
+				'isFrontPage'                 => false,
+				'usedKeywordsNonce'           => \wp_create_nonce( 'wpseo-keyword-usage-and-post-types' ),
+				'metabox'                     => \array_merge(
+					[
+						'first_content_image'      => '',
+						'twitterCardType'          => '',
+						'metaDescriptionDate'      => '',
+						'countryCode'              => '',
+						'SEMrushLoginStatus'       => false,
+						'wincherLoginStatus'       => false,
+						'wincherWebsiteId'         => '',
+						'wincherAutoAddKeyphrases' => false,
+						'title_template'           => '',
+						'metadesc_template'        => '',
+						'schema'                   => [
+							'displayFooter' => false,
+						],
 					],
-				],
-				'analysis' => [
+					// String-keyed spread (...) requires PHP 8.1+; array_merge covers 7.4/8.0.
+					$this->enabled_analysis_features_repository->get_enabled_features()->parse_to_legacy_array(),
+				),
+				'analysis'                    => [
+					'worker'  => [
+						'url'                     => \YoastSEO()->helpers->asset->get_asset_url( 'yoast-seo-analysis-worker' ),
+						'dependencies'            => \YoastSEO()->helpers->asset->get_dependency_urls_by_handle( 'yoast-seo-analysis-worker' ),
+						'keywords_assessment_url' => \YoastSEO()->helpers->asset->get_asset_url( 'yoast-seo-used-keywords-assessment' ),
+						'log_level'               => WPSEO_Utils::get_analysis_worker_log_level(),
+					],
 					'plugins' => [
 						'replaceVars' => [
-							'recommended_replace_vars' => [],
+							'replace_vars'        => $this->get_replace_vars(),
+							'hidden_replace_vars' => $this->replace_vars->get_hidden_replace_vars(),
+							'scope'               => 'post',
+							'has_taxonomies'      => false,
+						],
+						'shortcodes' => [
+							'wpseo_shortcode_tags'          => \apply_filters( 'wpseo_shortcode_tags', [] ),
+							'wpseo_filter_shortcodes_nonce' => \wp_create_nonce( 'wpseo-filter-shortcodes' ),
 						],
 					],
 				],
