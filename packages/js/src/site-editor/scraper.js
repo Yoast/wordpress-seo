@@ -22,6 +22,7 @@ import {
 	getDataFromCollector,
 	getDataFromStore,
 	getDataWithTemplates,
+	getDataWithoutTemplates,
 	getTemplatesFromL10n,
 } from "../analysis/snippetEditor";
 import CustomAnalysisData from "../analysis/CustomAnalysisData";
@@ -96,7 +97,7 @@ function dispatchFocusKeyphraseFromMeta( store ) {
 		const savedDesc  = SearchMetadataFields.description;
 		if ( savedTitle || savedDesc ) {
 			store.dispatch( updateData( {
-				title:       savedTitle,
+				title: savedTitle,
 				description: savedDesc,
 			} ) );
 		}

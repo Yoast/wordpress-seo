@@ -222,7 +222,7 @@ class Site_Editor_Integration implements Integration_Interface {
 						],
 					],
 					// String-keyed spread (...) requires PHP 8.1+; array_merge covers 7.4/8.0.
-					$this->enabled_analysis_features_repository->get_enabled_features()->parse_to_legacy_array()
+					$this->enabled_analysis_features_repository->get_enabled_features()->parse_to_legacy_array(),
 				),
 				'analysis'                    => [
 					'worker'  => [

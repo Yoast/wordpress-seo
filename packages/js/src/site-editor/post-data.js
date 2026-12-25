@@ -138,10 +138,11 @@ export async function syncPostToStore( store, postId, postType, onTemplatesChang
 	// Keep state.editorContext in sync — the reducer is static by default and
 	// getPostType() / getIsDraft() would otherwise always return the initial
 	// empty values after navigation.
+	// isFrontPage defaults to false and is corrected once the endpoint responds.
 	store.dispatch( setEditorContext( {
 		postType,
 		postStatus,
-		isFrontPage: false, // will be corrected below once the endpoint responds
+		isFrontPage: false,
 	} ) );
 
 	store.dispatch( actions.updateSettings( {
