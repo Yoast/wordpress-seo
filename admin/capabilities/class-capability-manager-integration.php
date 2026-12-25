@@ -71,7 +71,7 @@ class WPSEO_Capability_Manager_Integration implements WPSEO_WordPress_Integratio
 
 		// Register the yoast group.
 		$args = [
-			'label'      => esc_html__( 'Yoast SEO', 'wordpress-seo' ),
+			'label'      => 'Yoast SEO',
 			'caps'       => $this->get_capabilities(),
 			'icon'       => 'dashicons-admin-plugins',
 			'diff_added' => true,
