@@ -268,7 +268,7 @@ function initSiteEditorUsedKeywords( store ) {
 		localizedData,
 		window.YoastSEO.app.refresh,
 		scriptUrl,
-		nonce,
+		nonce
 	);
 	usedKeywords.init();
 
