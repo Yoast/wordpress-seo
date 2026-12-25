@@ -7,7 +7,11 @@ import { useEffect } from "@wordpress/element";
  */
 const useToggleMarkerStatus = () => {
 	const { editorMode, activeAIButtonId } = useSelect( ( select ) => ( {
-		editorMode: select( "core/edit-post" )?.getEditorMode(),
+		// core/edit-post is only present in the post editor; in the site editor
+		// fall back to core/editor and then default to "visual".
+		editorMode: select( "core/edit-post" )?.getEditorMode() ??
+			select( "core/editor" )?.getEditorMode() ??
+			"visual",
 		activeAIButtonId: select( "yoast-seo/editor" ).getActiveAIFixesButton(),
 	} ), [] );
 	const { setMarkerStatus } = useDispatch( "yoast-seo/editor" );

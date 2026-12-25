@@ -205,22 +205,24 @@ class Site_Editor_Integration implements Integration_Interface {
 				'isPage'                      => false,
 				'isFrontPage'                 => false,
 				'usedKeywordsNonce'           => \wp_create_nonce( 'wpseo-keyword-usage-and-post-types' ),
-				'metabox'                     => [
-					'first_content_image'              => '',
-					'twitterCardType'                  => '',
-					'metaDescriptionDate'              => '',
-					'countryCode'                      => '',
-					'SEMrushLoginStatus'               => false,
-					'wincherLoginStatus'               => false,
-					'wincherWebsiteId'                 => '',
-					'wincherAutoAddKeyphrases'         => false,
-					'title_template'                   => '',
-					'metadesc_template'                => '',
-					'schema'                           => [
-						'displayFooter' => false,
+				'metabox'                     => \array_merge(
+					[
+						'first_content_image'              => '',
+						'twitterCardType'                  => '',
+						'metaDescriptionDate'              => '',
+						'countryCode'                      => '',
+						'SEMrushLoginStatus'               => false,
+						'wincherLoginStatus'               => false,
+						'wincherWebsiteId'                 => '',
+						'wincherAutoAddKeyphrases'         => false,
+						'title_template'                   => '',
+						'metadesc_template'                => '',
+						'schema'                           => [
+							'displayFooter' => false,
+						],
 					],
-					...$this->enabled_analysis_features_repository->get_enabled_features()->parse_to_legacy_array(),
-				],
+					$this->enabled_analysis_features_repository->get_enabled_features()->parse_to_legacy_array()
+				),
 				'analysis'                    => [
 					'worker'  => [
 						'url'                     => \YoastSEO()->helpers->asset->get_asset_url( 'yoast-seo-analysis-worker' ),
