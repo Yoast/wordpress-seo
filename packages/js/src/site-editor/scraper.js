@@ -263,9 +263,22 @@ function initSiteEditorUsedKeywords( store ) {
 	const scriptUrl = get( window, [ "wpseoScriptData", "analysis", "worker", "keywords_assessment_url" ], "" );
 	const nonce     = get( window, [ "wpseoScriptData", "usedKeywordsNonce" ], "" );
 
+	// UsedKeywords reads options.keyword_usage / keyword_usage_post_types from
+	// localizedData (wpseoScriptData.metabox). Those keys are not present in the
+	// site editor, so this._keywordUsage would be undefined and crash on the
+	// first AJAX response. Provide empty-object defaults so the class initialises
+	// cleanly and then fills in results as AJAX calls come back.
+	const siteEditorOptions = {
+		...localizedData,
+		keyword_usage:            localizedData.keyword_usage ?? {},
+		keyword_usage_post_types: localizedData.keyword_usage_post_types ?? {},
+		search_url:               localizedData.search_url ?? "",
+		post_edit_url:            localizedData.post_edit_url ?? "",
+	};
+
 	const usedKeywords = new UsedKeywords(
 		"get_focus_keyword_usage_and_post_types",
-		localizedData,
+		siteEditorOptions,
 		window.YoastSEO.app.refresh,
 		scriptUrl,
 		nonce
