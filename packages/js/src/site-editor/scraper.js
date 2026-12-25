@@ -151,7 +151,10 @@ function buildAppArgs( store, dataCollector ) {
 	};
 
 	if ( isKeywordAnalysisActive() ) {
-		store.dispatch( setFocusKeyword( store.getState().focusKeyword ?? "" ) );
+		// Do NOT dispatch setFocusKeyword("") here — the store starts empty and
+		// writing through before dispatchFocusKeyphraseFromMeta runs would clear
+		// any saved keyphrase that the meta subscriber is about to load from
+		// _yoast_wpseo_focuskw.  The subscriber is the sole init source.
 		appArgs.callbacks.saveScores             = dataCollector.saveScores.bind( dataCollector );
 		appArgs.callbacks.updatedKeywordsResults = ( results ) => {
 			const keyword = store.getState().focusKeyword;
@@ -263,7 +266,10 @@ export default function initSiteEditorScraper( store, editorData ) {
 	const initialData             = getDataFromCollector( dataCollector );
 	const initialDataWithTemplates = getDataWithTemplates( initialData, snippetEditorTemplates );
 	store.dispatch( updateData( initialDataWithTemplates ) );
-	store.dispatch( setCornerstoneContent( false ) );
+	// Do NOT dispatch setCornerstoneContent(false) here — when meta is already
+	// loaded, writing false clears the saved _yoast_wpseo_is_cornerstone flag
+	// before dispatchFocusKeyphraseFromMeta reads the actual value.
+	// The meta subscriber below is the sole initializer for cornerstone status.
 	dispatchFocusKeyphraseFromMeta( store );
 
 	let focusKeyword          = store.getState().focusKeyword;
