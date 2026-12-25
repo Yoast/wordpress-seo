@@ -26,7 +26,8 @@ import {
 import CustomAnalysisData from "../analysis/CustomAnalysisData";
 import Pluggable from "../lib/Pluggable";
 import { actions } from "@yoast/externals/redux";
-import initializeUsedKeywords from "../initializers/used-keywords-assessment";
+import UsedKeywords from "../analysis/usedKeywords";
+import getL10nObject from "../analysis/getL10nObject";
 import SiteEditorDataCollector from "./data-collector";
 
 const {
@@ -238,6 +239,60 @@ function setupYoastSEOGlobal( app, store, editorData, dataCollector, customAnaly
 }
 
 /**
+ * Site-editor-aware replacement for initializeUsedKeywords.
+ *
+ * The standard UsedKeywords class reads the post ID from `#post_ID` in the
+ * DOM. That element doesn't exist in the site editor so `_postID` ends up
+ * `undefined`, and the PHP handler (`ajax_get_keyword_usage_and_post_types`)
+ * rejects requests with post_id = 0.
+ *
+ * This wrapper creates the same UsedKeywords instance but injects the current
+ * post ID from `core/editor` before every AJAX call, and also handles the SPA
+ * navigation case where the post ID changes without a page reload.
+ *
+ * @param {Object} store The Yoast SEO Redux store.
+ *
+ * @returns {void}
+ */
+function initSiteEditorUsedKeywords( store ) {
+	const localizedData = getL10nObject();
+	if ( ! localizedData.previouslyUsedKeywordActive ) {
+		return;
+	}
+
+	const scriptUrl = get( window, [ "wpseoScriptData", "analysis", "worker", "keywords_assessment_url" ], "" );
+	const nonce     = get( window, [ "wpseoScriptData", "usedKeywordsNonce" ], "" );
+
+	const usedKeywords = new UsedKeywords(
+		"get_focus_keyword_usage_and_post_types",
+		localizedData,
+		window.YoastSEO.app.refresh,
+		scriptUrl,
+		nonce,
+	);
+	usedKeywords.init();
+
+	let lastFocusKeyword = "";
+	store.subscribe( () => {
+		const state = store.getState() || {};
+		if ( state.focusKeyword === lastFocusKeyword ) {
+			return;
+		}
+		lastFocusKeyword = state.focusKeyword;
+
+		// Inject the current post ID from core/editor before each AJAX call.
+		// UsedKeywords reads _postID once at construction from #post_ID in the DOM;
+		// that element doesn't exist in the site editor and the post ID changes on
+		// SPA navigation, so we update it here on every keyphrase change.
+		const currentPostId = select( "core/editor" )?.getCurrentPostId();
+		if ( currentPostId ) {
+			usedKeywords._postID = String( currentPostId );
+			usedKeywords.setKeyword( state.focusKeyword );
+		}
+	} );
+}
+
+/**
  * Initializes analysis for the WordPress site editor.
  *
  * Sets up the YoastSEO.js App, the analysis web worker, and all required
@@ -328,11 +383,9 @@ export default function initSiteEditorScraper( store, editorData ) {
 		}, 500 );
 	} );
 
-	// Wire up the "Previously used keyphrase" assessment (free feature).
-	// All prerequisites are already localised: previouslyUsedKeywordActive comes
-	// from Enabled_Analysis_Features_Repository, keywords_assessment_url from the
-	// worker config, and usedKeywordsNonce from wp_create_nonce().
-	initializeUsedKeywords( window.YoastSEO.app.refresh, "get_focus_keyword_usage_and_post_types", store );
+	// Wire up the "Previously used keyphrase" assessment with a site-editor-
+	// aware wrapper that injects the post ID from core/editor on each call.
+	initSiteEditorUsedKeywords( store );
 
 	// Initialize the analysis worker and kick off the first analysis run.
 	window.YoastSEO.analysis.worker.initialize( getAnalysisConfiguration() )
