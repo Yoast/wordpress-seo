@@ -270,10 +270,10 @@ function initSiteEditorUsedKeywords( store ) {
 	// cleanly and then fills in results as AJAX calls come back.
 	const siteEditorOptions = {
 		...localizedData,
-		keyword_usage:            localizedData.keyword_usage ?? {},
-		keyword_usage_post_types: localizedData.keyword_usage_post_types ?? {},
-		search_url:               localizedData.search_url ?? "",
-		post_edit_url:            localizedData.post_edit_url ?? "",
+		[ "keyword_usage" ]: localizedData.keyword_usage ?? {},
+		[ "keyword_usage_post_types" ]: localizedData.keyword_usage_post_types ?? {},
+		[ "search_url" ]: localizedData.search_url ?? "",
+		[ "post_edit_url" ]: localizedData.post_edit_url ?? "",
 	};
 
 	const usedKeywords = new UsedKeywords(
