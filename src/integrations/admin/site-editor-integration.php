@@ -207,21 +207,22 @@ class Site_Editor_Integration implements Integration_Interface {
 				'usedKeywordsNonce'           => \wp_create_nonce( 'wpseo-keyword-usage-and-post-types' ),
 				'metabox'                     => \array_merge(
 					[
-						'first_content_image'              => '',
-						'twitterCardType'                  => '',
-						'metaDescriptionDate'              => '',
-						'countryCode'                      => '',
-						'SEMrushLoginStatus'               => false,
-						'wincherLoginStatus'               => false,
-						'wincherWebsiteId'                 => '',
-						'wincherAutoAddKeyphrases'         => false,
-						'title_template'                   => '',
-						'metadesc_template'                => '',
-						'schema'                           => [
+						'first_content_image'      => '',
+						'twitterCardType'          => '',
+						'metaDescriptionDate'      => '',
+						'countryCode'              => '',
+						'SEMrushLoginStatus'       => false,
+						'wincherLoginStatus'       => false,
+						'wincherWebsiteId'         => '',
+						'wincherAutoAddKeyphrases' => false,
+						'title_template'           => '',
+						'metadesc_template'        => '',
+						'schema'                   => [
 							'displayFooter' => false,
 						],
 					],
-					$this->enabled_analysis_features_repository->get_enabled_features()->parse_to_legacy_array(),
+					// String-keyed spread (...) requires PHP 8.1+; array_merge covers 7.4/8.0.
+					$this->enabled_analysis_features_repository->get_enabled_features()->parse_to_legacy_array()
 				),
 				'analysis'                    => [
 					'worker'  => [
