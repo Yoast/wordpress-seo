@@ -8,7 +8,6 @@ import { select, subscribe } from "@wordpress/data";
 import YoastReplaceVarPlugin from "../analysis/plugins/replacevar-plugin";
 import requestWordsToHighlight from "../analysis/requestWordsToHighlight";
 import AnalysisFields from "../helpers/fields/AnalysisFields";
-import SearchMetadataFields from "../helpers/fields/SearchMetadataFields";
 import { isRestMetaActive } from "../helpers/fields/rest-meta";
 import { createAnalysisWorker, getAnalysisConfiguration } from "../analysis/worker";
 import refreshAnalysis, { initializationDone } from "../analysis/refreshAnalysis";
@@ -22,7 +21,6 @@ import {
 	getDataFromCollector,
 	getDataFromStore,
 	getDataWithTemplates,
-	getDataWithoutTemplates,
 	getTemplatesFromL10n,
 } from "../analysis/snippetEditor";
 import CustomAnalysisData from "../analysis/CustomAnalysisData";
@@ -89,18 +87,6 @@ function dispatchFocusKeyphraseFromMeta( store ) {
 			store.dispatch( setFocusKeyword( AnalysisFields.keyphrase ) );
 		}
 		store.dispatch( setCornerstoneContent( meta._yoast_wpseo_is_cornerstone === "1" ) );
-
-		// Load saved SEO title and meta description from post meta so they reach
-		// the snippet preview. SearchMetadataFields reads from core/editor entity
-		// meta when REST meta mode is active (disableMetaboxInBlockEditor: true).
-		const savedTitle = SearchMetadataFields.title;
-		const savedDesc  = SearchMetadataFields.description;
-		if ( savedTitle || savedDesc ) {
-			store.dispatch( updateData( {
-				title: savedTitle,
-				description: savedDesc,
-			} ) );
-		}
 	} );
 }
 
@@ -302,19 +288,7 @@ export default function initSiteEditorScraper( store, editorData ) {
 			debounce( () => window.YoastSEO.app.refresh(), 50 )();
 		}
 
-		const data                = getDataFromStore( store );
-		const dataWithoutTemplates = getDataWithoutTemplates( data, snippetEditorTemplates );
-
-		// Persist changed SEO title / description to post meta via
-		// SearchMetadataFields so the values survive a page reload.
-		// Strip templates first so the raw user-edited text is stored, not the
-		// expanded form with %%sitename%% etc. already substituted.
-		if ( snippetEditorData.title !== data.title ) {
-			SearchMetadataFields.title = dataWithoutTemplates.title;
-		}
-		if ( snippetEditorData.description !== data.description ) {
-			SearchMetadataFields.description = dataWithoutTemplates.description;
-		}
+		const data = getDataFromStore( store );
 
 		snippetEditorData.title       = data.title;
 		snippetEditorData.slug        = data.slug;
