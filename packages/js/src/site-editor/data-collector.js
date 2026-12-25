@@ -1,7 +1,6 @@
 import { get } from "lodash";
 import isKeywordAnalysisActive from "../analysis/isKeywordAnalysisActive";
 import measureTextWidth from "../helpers/measureTextWidth";
-import SearchMetadataFields from "../helpers/fields/SearchMetadataFields";
 
 /**
  * Collects analysis data from the WordPress site editor.
@@ -124,30 +123,11 @@ SiteEditorDataCollector.prototype.getSnippetCite = function() {
 SiteEditorDataCollector.prototype.bindElementEvents = function() {};
 
 /**
- * Persists snippet field edits to post meta via SearchMetadataFields.
- *
- * Called by the snippet editor when the user changes the SEO title,
- * meta description, or slug — NOT on every store update, so there is no
- * risk of an infinite dispatch loop. SearchMetadataFields writes through to
- * core/editor entity meta which WordPress saves via REST on post save.
- *
- * @param {string} value The new value.
- * @param {string} type  "snippet_title" | "snippet_meta" | "snippet_cite"
+ * No-op: snippet data is managed through the Redux store.
  *
  * @returns {void}
  */
-SiteEditorDataCollector.prototype.setDataFromSnippet = function( value, type ) {
-	switch ( type ) {
-		case "snippet_title":
-			SearchMetadataFields.title = value;
-			break;
-		case "snippet_meta":
-			SearchMetadataFields.description = value;
-			break;
-		default:
-			break;
-	}
-};
+SiteEditorDataCollector.prototype.setDataFromSnippet = function() {};
 
 /**
  * No-op: snippet data is managed through the Redux store.
