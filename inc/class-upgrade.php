@@ -8,6 +8,7 @@
 use Yoast\WP\Lib\Model;
 use Yoast\WP\SEO\Helpers\Taxonomy_Helper;
 use Yoast\WP\SEO\Integrations\Cleanup_Integration;
+use Yoast\WP\SEO\Integrations\Term_Meta_Migration_Integration;
 use Yoast\WP\SEO\Integrations\Watchers\Addon_Update_Watcher;
 
 /**
@@ -92,6 +93,7 @@ class WPSEO_Upgrade {
 			'20.8-RC0'   => 'upgrade_208',
 			'22.6-RC0'   => 'upgrade_226',
 			'28.8-RC0'   => 'upgrade_288',
+			'29.3-RC0'   => 'upgrade_293',
 		];
 
 		array_walk( $routines, [ $this, 'run_upgrade_routine' ], $version );
@@ -1174,6 +1176,20 @@ class WPSEO_Upgrade {
 
 		if ( ! is_numeric( WPSEO_Options::get( 'ai_free_sparks_started_on' ) ) ) {
 			WPSEO_Options::set( 'ai_free_sparks_started_on', null, 'wpseo' );
+		}
+	}
+
+	/**
+	 * Performs the 29.3 upgrade routine.
+	 * Schedules the migration of the taxonomy meta option to WordPress term meta.
+	 *
+	 * @return void
+	 */
+	private function upgrade_293() {
+		$tax_meta = get_option( 'wpseo_taxonomy_meta', [] );
+
+		if ( is_array( $tax_meta ) && $tax_meta !== [] && ! wp_next_scheduled( Term_Meta_Migration_Integration::CRON_HOOK ) ) {
+			wp_schedule_single_event( ( time() + ( MINUTE_IN_SECONDS * 2 ) ), Term_Meta_Migration_Integration::CRON_HOOK );
 		}
 	}
 
