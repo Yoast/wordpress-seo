@@ -1,7 +1,7 @@
 /* global wpseoScriptData */
 
 import { App } from "yoastseo";
-import { debounce } from "lodash";
+import { debounce, get } from "lodash";
 import { isShallowEqualObjects } from "@wordpress/is-shallow-equal";
 import { select, subscribe } from "@wordpress/data";
 
