@@ -46,8 +46,9 @@ class WPSEO_Capability_Manager_Integration implements WPSEO_WordPress_Integratio
 	 * Get the Yoast SEO capabilities.
 	 * Optionally append them to an existing array.
 	 *
-	 * @param  array $caps Optional existing capability list.
-	 * @return array
+	 * @param string[] $caps Optional existing capability list.
+	 *
+	 * @return string[] Combined capability list.
 	 */
 	public function get_capabilities( array $caps = [] ) {
 		if ( ! did_action( 'wpseo_register_capabilities' ) ) {
@@ -84,9 +85,9 @@ class WPSEO_Capability_Manager_Integration implements WPSEO_WordPress_Integratio
 	 *
 	 * @see URE_Capabilities_Groups_Manager::get_groups_tree()
 	 *
-	 * @param array $groups Current groups.
+	 * @param array<string, array<string, string|int>> $groups Current groups.
 	 *
-	 * @return array Filtered list of capabilty groups.
+	 * @return array<string, array<string, string|int>> Filtered list of capability groups.
 	 */
 	public function filter_ure_capabilities_groups_tree( $groups = [] ) {
 		$groups = (array) $groups;
@@ -105,10 +106,10 @@ class WPSEO_Capability_Manager_Integration implements WPSEO_WordPress_Integratio
 	 *
 	 * @see URE_Capabilities_Groups_Manager::get_cap_groups()
 	 *
-	 * @param array  $groups Current capability groups.
-	 * @param string $cap_id Capability identifier.
+	 * @param string[] $groups Current capability groups.
+	 * @param string   $cap_id Capability identifier.
 	 *
-	 * @return array List of filtered groups.
+	 * @return string[] List of filtered groups.
 	 */
 	public function filter_ure_custom_capability_groups( $groups = [], $cap_id = '' ) {
 		if ( in_array( $cap_id, $this->get_capabilities(), true ) ) {
