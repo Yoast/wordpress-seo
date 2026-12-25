@@ -26,6 +26,7 @@ import {
 import CustomAnalysisData from "../analysis/CustomAnalysisData";
 import Pluggable from "../lib/Pluggable";
 import { actions } from "@yoast/externals/redux";
+import initializeUsedKeywords from "../initializers/used-keywords-assessment";
 import SiteEditorDataCollector from "./data-collector";
 
 const {
@@ -326,6 +327,12 @@ export default function initSiteEditorScraper( store, editorData ) {
 			window.YoastSEO.app.refresh();
 		}, 500 );
 	} );
+
+	// Wire up the "Previously used keyphrase" assessment (free feature).
+	// All prerequisites are already localised: previouslyUsedKeywordActive comes
+	// from Enabled_Analysis_Features_Repository, keywords_assessment_url from the
+	// worker config, and usedKeywordsNonce from wp_create_nonce().
+	initializeUsedKeywords( window.YoastSEO.app.refresh, "get_focus_keyword_usage_and_post_types", store );
 
 	// Initialize the analysis worker and kick off the first analysis run.
 	window.YoastSEO.analysis.worker.initialize( getAnalysisConfiguration() )
