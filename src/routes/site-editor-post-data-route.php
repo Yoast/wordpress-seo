@@ -96,8 +96,12 @@ class Site_Editor_Post_Data_Route implements Route_Interface {
 		return new WP_REST_Response(
 			[
 				'has_taxonomies'    => ! empty( \get_object_taxonomies( $post_type ) ),
-				'title_template'    => \wpseo_replace_vars( \YoastSEO()->helpers->options->get( 'title-' . $post_type, '' ), $post ),
-				'metadesc_template' => \wpseo_replace_vars( \YoastSEO()->helpers->options->get( 'metadesc-' . $post_type, '' ), $post ),
+				// Return the raw templates — do not pre-expand via wpseo_replace_vars().
+				// Pre-expanding against saved post data locks live tokens such as %%title%%
+				// to fixed text; the client-side replace-var plugin must resolve them so
+				// that unsaved title or excerpt edits update the preview and analysis.
+				'title_template'    => \YoastSEO()->helpers->options->get( 'title-' . $post_type, '' ),
+				'metadesc_template' => \YoastSEO()->helpers->options->get( 'metadesc-' . $post_type, '' ),
 				'is_front_page'     => (int) \get_option( 'page_on_front' ) === $post_id && \get_option( 'show_on_front' ) === 'page',
 			],
 		);

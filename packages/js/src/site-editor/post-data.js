@@ -54,7 +54,9 @@ function applyServerSideData( data, onTemplatesChanged ) {
 	const scriptData = window.wpseoScriptData;
 
 	if ( scriptData ) {
-		scriptData.isFrontPage = data.is_front_page ? "1" : "0";
+		// collectAnalysisData.js recognizes the front page only when this equals
+		// the string "1"; normalize from the boolean the endpoint returns.
+		scriptData.isFrontPage = data.is_front_page ? "1" : "";
 
 		const replaceVars = get( scriptData, [ "analysis", "plugins", "replaceVars" ] );
 		if ( replaceVars ) {
@@ -116,7 +118,9 @@ export async function fetchPostData( postId, postType ) {
  */
 export async function syncPostToStore( store, postId, postType, onTemplatesChanged ) {
 	if ( ! postId || TEMPLATE_POST_TYPES.has( postType ) ) {
-		store.dispatch( actions.updateSettings( { recommendedReplacementVariables: [] } ) );
+		store.dispatch( actions.setSettings( {
+			snippetEditor: { recommendedReplacementVariables: [] },
+		} ) );
 		return;
 	}
 
@@ -125,8 +129,10 @@ export async function syncPostToStore( store, postId, postType, onTemplatesChang
 
 	applyClientSideScriptData( isPage, getPostStatus(), postType, scope );
 
-	store.dispatch( actions.updateSettings( {
-		recommendedReplacementVariables: getRecommendedReplaceVars( postType ),
+	store.dispatch( actions.setSettings( {
+		snippetEditor: {
+			recommendedReplacementVariables: getRecommendedReplaceVars( postType ),
+		},
 	} ) );
 
 	const data = await fetchPostData( postId, postType );
