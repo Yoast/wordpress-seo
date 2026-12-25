@@ -9,7 +9,7 @@ This hook accept a boolean value that indicates when this functionality should b
 
 ### Usage/Examples
 ~~~javascript
-import { useBeforeUnload } from from "@yoast/ui-library";
+import { useBeforeUnload } from "@yoast/ui-library";
 
 const Component = () => {
     const [ hasUnsavedChanges, setHasUnsavedChanges ] = useState( false );
@@ -32,7 +32,7 @@ Accepts id (string) and list (object) and returns object with `ids` and `describ
 
 ### Usage/Examples
 ~~~javascript
-import { useDescribedBy } from from "@yoast/ui-library";
+import { useDescribedBy } from "@yoast/ui-library";
 
 const Component = () => {
     const { ids, describedBy } = useDescribedBy( id, { error, description } );
@@ -52,7 +52,7 @@ The callback function receives the KeyboardEvent as an argument.
 
 ### Usage/Examples
 ~~~javascript
-import { useKeydown } from from "@yoast/ui-library";
+import { useKeydown } from "@yoast/ui-library";
 
 const Component = () => {
   useKeydown( ( event ) => {
@@ -66,6 +66,28 @@ const Component = () => {
 
 ~~~
 
+## useIsNarrowerThan
+The `useIsNarrowerThan` hook tracks whether an element is narrower than a given width. Unlike `useMediaQuery`, it measures the element itself (with a `ResizeObserver`), so it responds to the room the element actually gets.
+
+Accepts `width` (number) The width in pixels below which the element counts as narrow. Without it, the element never counts as narrow.
+Returns an array with a callback ref to put on the element, and a boolean that is true while the element is narrow.
+
+A hidden element (`display: none`) measures 0 wide and keeps the last result.
+
+### Related
+* https://developer.mozilla.org/en-US/docs/Web/API/ResizeObserver
+
+### Usage/Examples
+~~~javascript
+import { useIsNarrowerThan } from "@yoast/ui-library";
+
+const Component = () => {
+    const [ ref, isNarrow ] = useIsNarrowerThan( 640 );
+
+    return <div ref={ ref }>{ isNarrow ? "Stacked" : "Side by side" }</div>;
+};
+~~~
+
 ## useMediaQuery
 The `useMediaQuery` hook creates a media query and returns a boolean that informs whether the query is met.
 
@@ -77,7 +99,7 @@ Returns an object with a .matches field that is true if the media query is met.
 
 ### Usage/Examples
 ~~~javascript
-import { useMediaQuery } from from "@yoast/ui-library";
+import { useMediaQuery } from "@yoast/ui-library";
 
 const Component = () => {
     const isSingleColumn = ! useMediaQuery( "(min-width: 1536px)" ).matches;
@@ -91,7 +113,7 @@ The `usePrevious` hook accepts the initial value and return the previous value.
 
 ### Usage/Examples
 ~~~javascript
-import { usePrevious } from from "@yoast/ui-library";
+import { usePrevious } from "@yoast/ui-library";
 
 const Component = () => {
     const previousCompanyOrPerson = usePrevious( companyOrPerson );
@@ -106,7 +128,7 @@ The `useRootContext` hook returns the root context.
 
 ### Usage/Examples
 ~~~javascript
-import { useRootContext } from from "@yoast/ui-library";
+import { useRootContext } from "@yoast/ui-library";
 
 const Component = () => {
     const { isRtl } = useRootContext();
@@ -128,7 +150,7 @@ Accepts boolean value to indicate if it should be focusable, returns object with
 
 ### Usage/Examples
 ~~~javascript
-import { useSvgAria } from from "@yoast/ui-library";
+import { useSvgAria } from "@yoast/ui-library";
 
 const Component = () => {
     const ariaSvgProps = useSvgAria();
@@ -155,7 +177,7 @@ const [ state, , , setTrue, setFalse ] = useToggleState();
 ### Usage/Examples
 
 ~~~javascript
-import { useToggleState } from from "@yoast/ui-library";
+import { useToggleState } from "@yoast/ui-library";
 
 const Component = () => {
    const [ state, toggleState, setState, setTrue, setFalse ] = useToggleState();

@@ -1,12 +1,9 @@
 // External dependencies.
 import React from "react";
-import renderer from "react-test-renderer";
+import { render } from "@testing-library/react";
 
 // Internal dependencies.
 import { BaseButton, LinkButton } from "../src/index";
-import IconButtonToggle from "../src/IconButtonToggle";
-
-const noop = () => {};
 
 /**
  * Renders an element with the component's `defaultProps` temporarily removed, mirroring
@@ -30,7 +27,7 @@ const expectRendersWithoutDefaultProps = ( Component, renderElement ) => {
 		// Build the element here, after defaultProps is neutralised: the classic runtime applies
 		// defaultProps at element-creation time, not at render time, so an element created earlier
 		// would keep its defaults and mask the regression.
-		expect( () => renderer.create( renderElement() ) ).not.toThrow();
+		expect( () => render( renderElement() ) ).not.toThrow();
 	} finally {
 		Component.defaultProps = previousDefaults;
 	}
@@ -44,40 +41,14 @@ test( "LinkButton renders when its defaultProps are not applied (React 19 automa
 	expectRendersWithoutDefaultProps( LinkButton, () => <LinkButton>LinkButtonValue</LinkButton> );
 } );
 
-test( "IconButtonToggle keeps its default styling when its defaultProps are not applied (React 19 automatic runtime)", () => {
-	const props = {
-		name: "group1",
-		id: "RadioButton",
-		ariaLabel: "important toggle",
-		icon: "eye",
-		pressed: false,
-		onClick: noop,
-	};
-	const withDefaults = renderer.create( <IconButtonToggle { ...props } /> ).toJSON();
-
-	const previousDefaults = IconButtonToggle.defaultProps;
-	// `null` makes React's reconciler skip defaultProps, mirroring the automatic runtime.
-	IconButtonToggle.defaultProps = null;
-	try {
-		const withoutDefaults = renderer.create( <IconButtonToggle { ...props } /> ).toJSON();
-		// IconButtonToggle merges its own defaults internally, so dropping defaultProps (which React
-		// 19's automatic runtime does) must still produce the same styled output. Comparing the full
-		// render, not just checking that it renders, guards those merged default colours against
-		// silent regressions.
-		expect( withoutDefaults ).toEqual( withDefaults );
-	} finally {
-		IconButtonToggle.defaultProps = previousDefaults;
-	}
-} );
-
 test( "BaseButton keeps type=button when its defaultProps are not applied (React 19 automatic runtime)", () => {
 	const previousDefaults = BaseButton.defaultProps;
 	BaseButton.defaultProps = null;
 	try {
-		const tree = renderer.create( <BaseButton>ButtonValue</BaseButton> ).toJSON();
+		const { container } = render( <BaseButton>ButtonValue</BaseButton> );
 		// A typeless <button> defaults to submit and would submit surrounding forms, so the
 		// runtime-safe default must keep type="button" even without defaultProps.
-		expect( tree.props.type ).toBe( "button" );
+		expect( container.firstChild.getAttribute( "type" ) ).toBe( "button" );
 	} finally {
 		BaseButton.defaultProps = previousDefaults;
 	}

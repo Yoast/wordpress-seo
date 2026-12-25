@@ -16,7 +16,7 @@ export class DataTracker {
 
 	/**
 	 * @param {trackingRoute} trackingRoute The data to track.
-	 * @param {import("./remote-data-provider").RemoteDataProvider} remoteDataProvider The remote data provider.
+	 * @param {import("@yoast/dashboard-frontend").RemoteDataProvider} remoteDataProvider The remote data provider.
 	 */
 	constructor( trackingRoute, remoteDataProvider ) {
 		this.#data = trackingRoute.data;
@@ -40,7 +40,7 @@ export class DataTracker {
 		const trackingData = cloneDeep( this.#data );
 
 		let hasDataChanged = false;
-		/* eslint-disable no-undefined */
+
 		Object.entries( values ).forEach( ( [ key, value ] ) => {
 			if ( trackingData[ key ] !== undefined && trackingData[ key ] !== value ) {
 				trackingData[ key ] = value;

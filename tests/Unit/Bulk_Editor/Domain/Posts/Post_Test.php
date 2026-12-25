@@ -33,23 +33,98 @@ final class Post_Test extends TestCase {
 			'Social hello',
 			'Social description.',
 			true,
+			[
+				'seo_title'          => false,
+				'meta_description'   => true,
+				'social_title'       => false,
+				'social_description' => true,
+			],
+			'',
+			'',
+			'',
+			'',
 		);
 
 		$this->assertSame(
 			[
-				'id'                 => 7,
-				'title'              => 'Hello world',
-				'status'             => 'draft',
-				'edit_link'          => 'post.php?post=7&action=edit',
-				'focus_keyphrase'    => 'hello',
-				'seo_title'          => 'Hello | Site',
-				'meta_description'   => 'A description.',
-				'social_title'       => 'Social hello',
-				'social_description' => 'Social description.',
-				'editable'           => true,
+				'id'                          => 7,
+				'title'                       => 'Hello world',
+				'status'                      => 'draft',
+				'edit_link'                   => 'post.php?post=7&action=edit',
+				'focus_keyphrase'             => 'hello',
+				'seo_title'                   => 'Hello | Site',
+				'meta_description'            => 'A description.',
+				'social_title'                => 'Social hello',
+				'social_description'          => 'Social description.',
+				'seo_title_fallback'          => '',
+				'meta_description_fallback'   => '',
+				'social_title_fallback'       => '',
+				'social_description_fallback' => '',
+				'editable'                    => true,
+				'needs_improvement'           => [
+					'seo_title'          => false,
+					'meta_description'   => true,
+					'social_title'       => false,
+					'social_description' => true,
+				],
+				'images'                      => [],
+				'context'                     => [],
 			],
 			$instance->to_array(),
 		);
+	}
+
+	/**
+	 * Tests that the images passed to the post are exposed as they were given.
+	 *
+	 * @return void
+	 */
+	public function test_to_array_with_images() {
+		$images = [
+			[
+				'id'   => 12,
+				'src'  => 'https://example.com/product.jpg',
+				'alt'  => 'A blue mug',
+				'type' => 'featured',
+			],
+		];
+
+		$instance = new Post(
+			7,
+			'Hello world',
+			'draft',
+			'',
+			'',
+			'',
+			'',
+			'',
+			'',
+			true,
+			[
+				'seo_title'          => false,
+				'meta_description'   => true,
+				'social_title'       => false,
+				'social_description' => true,
+			],
+			'',
+			'',
+			'',
+			'',
+			$images,
+		);
+
+		$this->assertSame( $images, $instance->to_array()['images'] );
+	}
+
+	/**
+	 * Tests that a post without images sends them to the client as an empty JSON array, since the images are a list.
+	 *
+	 * @return void
+	 */
+	public function test_to_array_without_images_encodes_as_empty_json_array() {
+		$instance = new Post( 7, 'Hello world', 'draft', '', '', '', '', '', '', true );
+
+		$this->assertSame( '[]', \json_encode( $instance->to_array()['images'] ) );
 	}
 
 	/**
@@ -62,16 +137,28 @@ final class Post_Test extends TestCase {
 
 		$this->assertSame(
 			[
-				'id'                 => 7,
-				'title'              => 'Hello world',
-				'status'             => 'draft',
-				'edit_link'          => '',
-				'focus_keyphrase'    => '',
-				'seo_title'          => '',
-				'meta_description'   => '',
-				'social_title'       => '',
-				'social_description' => '',
-				'editable'           => false,
+				'id'                          => 7,
+				'title'                       => 'Hello world',
+				'status'                      => 'draft',
+				'edit_link'                   => '',
+				'focus_keyphrase'             => '',
+				'seo_title'                   => '',
+				'meta_description'            => '',
+				'social_title'                => '',
+				'social_description'          => '',
+				'seo_title_fallback'          => '',
+				'meta_description_fallback'   => '',
+				'social_title_fallback'       => '',
+				'social_description_fallback' => '',
+				'editable'                    => false,
+				'needs_improvement'           => [
+					'seo_title'          => false,
+					'meta_description'   => false,
+					'social_title'       => false,
+					'social_description' => false,
+				],
+				'images'                      => [],
+				'context'                     => [],
 			],
 			$instance->to_array(),
 		);

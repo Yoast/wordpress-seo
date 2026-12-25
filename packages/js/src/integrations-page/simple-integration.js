@@ -3,24 +3,53 @@ import LockOpenIcon from "@heroicons/react/outline/LockOpenIcon";
 import ArrowSmRightIcon from "@heroicons/react/solid/ArrowSmRightIcon";
 import CheckIcon from "@heroicons/react/solid/CheckIcon";
 import { useSelect } from "@wordpress/data";
+import { Fragment } from "@wordpress/element";
 import { __ } from "@wordpress/i18n";
 import { Badge, Button, Link } from "@yoast/ui-library";
-import { PropTypes } from "prop-types";
+import { get } from "lodash";
 import { getIsFreeIntegrationOrPremiumAvailable } from "./helper";
 import { Card } from "./tailwind-components/card";
 
 /**
+ * @typedef {Object} Integration
+ * @property {string} [name] The integration name.
+ * @property {import("react").ReactNode} [claim] The integration claim, shown as the card heading.
+ * @property {string} [learnMoreLink] The URL of the "Learn more" link.
+ * @property {string} [logoLink] The URL the logo links to.
+ * @property {string} [slug] The integration slug.
+ * @property {string} [description] The integration description.
+ * @property {Array} [usps] The unique selling points of the integration.
+ * @property {Function} logo The logo component.
+ * @property {boolean} [isPremium] Whether the integration requires Yoast SEO Premium.
+ * @property {boolean} [isNew] Whether to show the "New" badge.
+ * @property {boolean} [isMultisiteAvailable] Whether the integration is available on multisites.
+ * @property {string} [upsellLink] The URL of the upsell button.
+ */
+
+/**
  * Represents an integration.
  *
- * @param {Object} integration The integration.
- * @param {boolean} [isActive=true] The integration state.
- * @param {boolean} [isSchemaFrameworkDisabled=false] Whether the schema framework is disabled.
- * @param {React.ReactNode} [children=null] The child components.
+ * @param {Object} props Component props.
+ * @param {Integration} props.integration The integration.
+ * @param {boolean} [props.isActive=true] The integration state.
+ * @param {boolean} [props.isSchemaPartner=false] Whether the card is a Yoast Schema API partner.
+ * @param {boolean} [props.showSchemaFrameworkAlertInBody=false] Whether a Schema API partner shows the Schema Framework alert in the card's
+ *   body, alongside its children, instead of in the footer, in place of its children.
+ * @param {React.ReactNode} [props.children=null] The child components.
  *
  * @returns {JSX.Element} A card representing an integration.
  */
-export const SimpleIntegration = ( { integration, isActive = true, isSchemaFrameworkDisabled = false, children = null } ) => {
+export const SimpleIntegration = ( {
+	integration,
+	isActive = true,
+	isSchemaPartner = false,
+	showSchemaFrameworkAlertInBody = false,
+	children = null,
+} ) => {
 	const IntegrationLogo = integration.logo;
+	const isSchemaFrameworkDisabled = isSchemaPartner && ! get( window, "wpseoIntegrationsData.schema_framework_enabled", false );
+	const showAlertInFooter = isSchemaFrameworkDisabled && ! showSchemaFrameworkAlertInBody;
+	const showAlertInBody = isSchemaFrameworkDisabled && showSchemaFrameworkAlertInBody;
 
 	const learnMoreLink = useSelect( select => select( "yoast-seo/settings" ).selectLink( integration.learnMoreLink ), [] );
 	const logoLink = useSelect( select => select( "yoast-seo/settings" ).selectLink( integration.logoLink ), [] );
@@ -34,8 +63,8 @@ export const SimpleIntegration = ( { integration, isActive = true, isSchemaFrame
 				>
 					{ integration.logo && <IntegrationLogo
 						alt={ `${integration.name} logo` }
-						// If the schema is disabled we want to gray out the logo eventhough the plugin is active
-						className={ `${ isActive && ! isSchemaFrameworkDisabled ? "" : "yst-opacity-50 yst-filter yst-grayscale" }` }
+						// If the schema is disabled we want to gray out the logo eventhough the plugin is active.
+						className={ `${ isActive && ! showAlertInFooter ? "" : "yst-opacity-50 yst-filter yst-grayscale" }` }
 					/> }
 					<span className="yst-sr-only">
 						{
@@ -48,6 +77,13 @@ export const SimpleIntegration = ( { integration, isActive = true, isSchemaFrame
 			</Card.Header>
 			<Card.Content>
 				<div>
+					{ isSchemaPartner && <Badge
+						variant="plain"
+						size="small"
+						className="yst-mb-2"
+					>
+						{ __( "Schema partner", "wordpress-seo" ) }
+					</Badge> }
 					{ integration.claim && <h4 className="yst-text-base yst-mb-3 yst-font-medium yst-text-[#111827] yst-leading-tight">
 						{ integration.claim }
 					</h4> }
@@ -78,10 +114,29 @@ export const SimpleIntegration = ( { integration, isActive = true, isSchemaFrame
 						</span>
 						<ArrowSmRightIcon className="yst-h-4 yst-w-4 yst-ms-1 yst-icon-rtl" />
 					</Link> }
+					{ showAlertInBody && <Fragment>
+						<hr className="yst-my-4" />
+						<p>
+							<Link
+								id={ `${ integration.slug }-schema-framework-link` }
+								href="admin.php?page=wpseo_page_settings#/schema-framework"
+								variant="error"
+								className="yst-font-medium"
+							>
+								{ __( "Schema Framework disabled", "wordpress-seo" ) }
+								<span className="yst-sr-only">
+									{
+										/* translators: Hidden accessibility text. */
+										__( "(Go to the Schema Framework settings)", "wordpress-seo" )
+									}
+								</span>
+							</Link>
+						</p>
+					</Fragment> }
 				</div>
 			</Card.Content>
 			<Card.Footer>
-				{ ! isSchemaFrameworkDisabled && ! getIsFreeIntegrationOrPremiumAvailable( integration ) && <Button
+				{ ! showAlertInFooter && ! getIsFreeIntegrationOrPremiumAvailable( integration ) && <Button
 					id={ `${ integration.slug }-upsell-button` }
 					type="button"
 					as="a"
@@ -104,31 +159,24 @@ export const SimpleIntegration = ( { integration, isActive = true, isSchemaFrame
 					</span>
 				</Button>
 				}
-				{ ( isSchemaFrameworkDisabled || getIsFreeIntegrationOrPremiumAvailable( integration ) ) && <p className="yst-flex yst-items-start yst-justify-between">
-					{ children }
+				{ ( showAlertInFooter || getIsFreeIntegrationOrPremiumAvailable( integration ) ) && <p className="yst-flex yst-items-start yst-justify-between">
+					{ showAlertInFooter && <Link
+						id={ `${ integration.slug }-schema-framework-link` }
+						href="admin.php?page=wpseo_page_settings#/schema-framework"
+						variant="error"
+						className="yst-font-medium"
+					>
+						{ __( "Schema Framework disabled", "wordpress-seo" ) }
+						<span className="yst-sr-only">
+							{
+								/* translators: Hidden accessibility text. */
+								__( "(Go to the Schema Framework settings)", "wordpress-seo" )
+							}
+						</span>
+					</Link> }
+					{ ! showAlertInFooter && children }
 				</p> }
 			</Card.Footer>
 		</Card>
 	);
-};
-
-SimpleIntegration.propTypes = {
-	integration: PropTypes.shape( {
-		name: PropTypes.string,
-		claim: PropTypes.node,
-		learnMoreLink: PropTypes.string,
-		logoLink: PropTypes.string,
-		slug: PropTypes.string,
-		description: PropTypes.string,
-		usps: PropTypes.array,
-		logo: PropTypes.func.isRequired,
-		isNew: PropTypes.bool,
-		upsellLink: PropTypes.string,
-	} ).isRequired,
-	isActive: PropTypes.bool,
-	isSchemaFrameworkDisabled: PropTypes.bool,
-	children: PropTypes.oneOfType( [
-		PropTypes.node,
-		PropTypes.arrayOf( PropTypes.node ),
-	] ),
 };

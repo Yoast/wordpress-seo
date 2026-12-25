@@ -22,6 +22,22 @@ export const WithLabelAndDescription = {
 	},
 };
 
+export const WithoutLabel = {
+	name: "Without label",
+	parameters: {
+		controls: { disable: false },
+		docs: {
+			description: {
+				story: "When no label is provided, supply an `aria-label` so the field has an accessible name.",
+			},
+		},
+	},
+	args: {
+		id: "textarea-field-no-label",
+		"aria-label": "Description",
+	},
+};
+
 export const Validation = {
 	render: () => (
 		<div className="yst-space-y-8">
@@ -44,10 +60,6 @@ export const Validation = {
 			) ) }
 		</div>
 	),
-	parameters: {
-		// Since upgrade to Storybook 7 this story renders empty. Disabling it for now.
-		storyshots: { disable: true },
-	},
 };
 
 export default {
@@ -59,9 +71,9 @@ export default {
 	parameters: {
 		docs: {
 			description: {
-				component: "A simple textarea field component.",
+				component: "A textarea field component with optional label, description, and validation.",
 			},
-			page: () => <InteractiveDocsPage stories={ [ WithLabelAndDescription, Validation ] } />,
+			page: () => <InteractiveDocsPage stories={ [ WithLabelAndDescription, WithoutLabel, Validation ] } />,
 		},
 	},
 	args: {

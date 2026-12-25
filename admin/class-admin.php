@@ -24,7 +24,7 @@ class WPSEO_Admin {
 	/**
 	 * Array of classes that add admin functionality.
 	 *
-	 * @var array
+	 * @var object[]
 	 */
 	protected $admin_features;
 
@@ -124,22 +124,10 @@ class WPSEO_Admin {
 	/**
 	 * Returns all the classes for the admin features.
 	 *
-	 * @return array
+	 * @return object[]
 	 */
 	public function get_admin_features() {
 		return $this->admin_features;
-	}
-
-	/**
-	 * Register assets needed on admin pages.
-	 *
-	 * @deprecated 25.5
-	 * @codeCoverageIgnore
-	 *
-	 * @return void
-	 */
-	public function enqueue_assets() {
-		_deprecated_function( __METHOD__, 'Yoast SEO 25.5' );
 	}
 
 	/**
@@ -206,10 +194,10 @@ class WPSEO_Admin {
 	/**
 	 * Adds links to Premium Support and FAQ under the plugin in the plugin overview page.
 	 *
-	 * @param array  $links Array of links for the plugins, adapted when the current plugin is found.
-	 * @param string $file  The filename for the current plugin, which the filter loops through.
+	 * @param string[] $links Array of links for the plugins, adapted when the current plugin is found.
+	 * @param string   $file  The filename for the current plugin, which the filter loops through.
 	 *
-	 * @return array
+	 * @return string[]
 	 */
 	public function add_action_link( $links, $file ) {
 		$first_time_configuration_notice_helper = YoastSEO()->helpers->first_time_configuration_notice;
@@ -291,35 +279,6 @@ class WPSEO_Admin {
 	}
 
 	/**
-	 * Filter the $contactmethods array and add a set of social profiles.
-	 *
-	 * These are used with the Facebook author, rel="author" and Twitter cards implementation.
-	 *
-	 * @deprecated 22.6
-	 * @codeCoverageIgnore
-	 *
-	 * @param array<string, string> $contactmethods Currently set contactmethods.
-	 *
-	 * @return array<string, string> Contactmethods with added contactmethods.
-	 */
-	public function update_contactmethods( $contactmethods ) {
-		_deprecated_function( __METHOD__, 'Yoast SEO 22.6' );
-
-		$contactmethods['facebook']   = __( 'Facebook profile URL', 'wordpress-seo' );
-		$contactmethods['instagram']  = __( 'Instagram profile URL', 'wordpress-seo' );
-		$contactmethods['linkedin']   = __( 'LinkedIn profile URL', 'wordpress-seo' );
-		$contactmethods['myspace']    = __( 'MySpace profile URL', 'wordpress-seo' );
-		$contactmethods['pinterest']  = __( 'Pinterest profile URL', 'wordpress-seo' );
-		$contactmethods['soundcloud'] = __( 'SoundCloud profile URL', 'wordpress-seo' );
-		$contactmethods['tumblr']     = __( 'Tumblr profile URL', 'wordpress-seo' );
-		$contactmethods['twitter']    = __( 'X username (without @)', 'wordpress-seo' );
-		$contactmethods['youtube']    = __( 'YouTube profile URL', 'wordpress-seo' );
-		$contactmethods['wikipedia']  = __( 'Wikipedia page about you', 'wordpress-seo' ) . '<br/><small>' . __( '(if one exists)', 'wordpress-seo' ) . '</small>';
-
-		return $contactmethods;
-	}
-
-	/**
 	 * Log the updated timestamp for user profiles when theme is changed.
 	 *
 	 * @return void
@@ -338,7 +297,7 @@ class WPSEO_Admin {
 	/**
 	 * Localization for the dismiss urls.
 	 *
-	 * @return array
+	 * @return array<string, string|bool>
 	 */
 	private function localize_admin_global_script() {
 		return array_merge(
