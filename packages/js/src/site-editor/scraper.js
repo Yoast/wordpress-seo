@@ -8,6 +8,7 @@ import { select, subscribe } from "@wordpress/data";
 import YoastReplaceVarPlugin from "../analysis/plugins/replacevar-plugin";
 import requestWordsToHighlight from "../analysis/requestWordsToHighlight";
 import AnalysisFields from "../helpers/fields/AnalysisFields";
+import SearchMetadataFields from "../helpers/fields/SearchMetadataFields";
 import { isRestMetaActive } from "../helpers/fields/rest-meta";
 import { createAnalysisWorker, getAnalysisConfiguration } from "../analysis/worker";
 import refreshAnalysis, { initializationDone } from "../analysis/refreshAnalysis";
@@ -87,6 +88,20 @@ function dispatchFocusKeyphraseFromMeta( store ) {
 			store.dispatch( setFocusKeyword( AnalysisFields.keyphrase ) );
 		}
 		store.dispatch( setCornerstoneContent( meta._yoast_wpseo_is_cornerstone === "1" ) );
+
+		// Load saved SEO title and meta description from post meta so they reach
+		// the snippet preview. SearchMetadataFields.title/description read from
+		// core/editor entity meta when REST meta mode is active. We only dispatch
+		// non-empty values so we don't override template-based defaults when the
+		// user hasn't set a custom value.
+		const savedTitle = SearchMetadataFields.title;
+		const savedDesc  = SearchMetadataFields.description;
+		if ( savedTitle || savedDesc ) {
+			store.dispatch( updateData( {
+				...( savedTitle ? { title: savedTitle } : {} ),
+				...( savedDesc  ? { description: savedDesc } : {} ),
+			} ) );
+		}
 	} );
 }
 
