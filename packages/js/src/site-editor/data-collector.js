@@ -1,6 +1,7 @@
 import { get } from "lodash";
 import isKeywordAnalysisActive from "../analysis/isKeywordAnalysisActive";
 import measureTextWidth from "../helpers/measureTextWidth";
+import AnalysisFields from "../helpers/fields/AnalysisFields";
 import SearchMetadataFields from "../helpers/fields/SearchMetadataFields";
 
 /**
@@ -74,26 +75,41 @@ SiteEditorDataCollector.prototype.getKeyword = function() {
 };
 
 /**
- * No-op: the site editor sidebar components update the Yoast store directly
- * so there are no DOM score fields to write to.
+ * Persists the SEO (keyword) score to post meta via AnalysisFields.
+ *
+ * AnalysisFields.seoScore uses setScoreMeta → setMetaValue which writes to
+ * core/editor entity meta in REST meta mode, so the value is saved with the
+ * post and reflected in the indexable on the next save.
+ *
+ * @param {number} score The numeric SEO score.
  *
  * @returns {void}
  */
-SiteEditorDataCollector.prototype.saveScores = function() {};
+SiteEditorDataCollector.prototype.saveScores = function( score ) {
+	AnalysisFields.seoScore = score;
+};
 
 /**
- * No-op: see saveScores.
+ * Persists the readability score to post meta via AnalysisFields.
+ *
+ * @param {number} score The numeric readability score.
  *
  * @returns {void}
  */
-SiteEditorDataCollector.prototype.saveContentScore = function() {};
+SiteEditorDataCollector.prototype.saveContentScore = function( score ) {
+	AnalysisFields.readabilityScore = score;
+};
 
 /**
- * No-op: see saveScores.
+ * Persists the inclusive language score to post meta via AnalysisFields.
+ *
+ * @param {number} score The numeric inclusive language score.
  *
  * @returns {void}
  */
-SiteEditorDataCollector.prototype.saveInclusiveLanguageScore = function() {};
+SiteEditorDataCollector.prototype.saveInclusiveLanguageScore = function( score ) {
+	AnalysisFields.inclusiveLanguageScore = score;
+};
 
 /**
  * Returns the snippet title from the store.
