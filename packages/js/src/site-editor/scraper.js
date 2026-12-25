@@ -287,7 +287,7 @@ export default function initSiteEditorScraper( store, editorData ) {
 	dispatchFocusKeyphraseFromMeta( store );
 
 	let focusKeyword          = store.getState().focusKeyword;
-	let currentAnalysisData;
+	let currentAnalysisData   = "";
 	let previousCornerstoneValue = null;
 	const snippetEditorData        = { ...initialDataWithTemplates };
 
@@ -320,7 +320,7 @@ export default function initSiteEditorScraper( store, editorData ) {
 		snippetEditorData.slug        = data.slug;
 		snippetEditorData.description = data.description;
 
-		const previousAnalysisData = currentAnalysisData ?? "";
+		const previousAnalysisData = currentAnalysisData;
 		currentAnalysisData = store.getState().analysisData.snippet;
 		if ( ! isShallowEqualObjects( previousAnalysisData, currentAnalysisData ) ) {
 			window.YoastSEO.app.refresh();

@@ -102,6 +102,21 @@ export async function fetchPostData( postId, postType ) {
 }
 
 /**
+ * Returns true when the editor is still on the entity identified by `entityKey`.
+ *
+ * Used to discard server responses that arrived after the user navigated away.
+ *
+ * @param {string} entityKey The `"postType:postId"` key captured before the fetch.
+ *
+ * @returns {boolean} Whether the response is still current.
+ */
+function isCurrentEntity( entityKey ) {
+	const postId   = select( "core/editor" )?.getCurrentPostId();
+	const postType = select( "core/editor" )?.getCurrentPostType();
+	return `${ postType }:${ postId }` === entityKey;
+}
+
+/**
  * Syncs all post-specific values to the Yoast store and `wpseoScriptData`
  * whenever the site editor navigates to a different post.
  *
@@ -155,9 +170,7 @@ export async function syncPostToStore( store, postId, postType, onTemplatesChang
 	}
 
 	// Discard if the user navigated away while the request was in flight.
-	const currentPostId   = select( "core/editor" )?.getCurrentPostId();
-	const currentPostType = select( "core/editor" )?.getCurrentPostType();
-	if ( `${ currentPostType }:${ currentPostId }` !== entityKey ) {
+	if ( ! isCurrentEntity( entityKey ) ) {
 		return;
 	}
 
