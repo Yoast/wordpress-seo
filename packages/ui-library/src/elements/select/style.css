@@ -70,14 +70,14 @@
 			yst-px-3
 			yst-py-2
 			yst-text-slate-700;
+		}
 
-			&--active {
-				@apply yst-bg-slate-200;
-			}
+		.yst-select__option--active {
+			@apply yst-bg-slate-200;
+		}
 
-			&--selected {
-				@apply yst-text-white yst-bg-primary-600;
-			}
+		.yst-select__option--selected {
+			@apply yst-text-white yst-bg-primary-600;
 		}
 
 		.yst-select__option-label,

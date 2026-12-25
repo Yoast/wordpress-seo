@@ -17,7 +17,7 @@ describe( "test to check if all images have alt tags", function() {
 		}, true ) );
 
 		expect( result.getScore() ).toEqual( 9 );
-		expect( result.getText() ).toEqual( "<a href='' target='_blank'>Image alt attributes</a>: All images have alt attributes. Good job!" );
+		expect( result.getText() ).toEqual( "<a href='https://yoa.st/33c' target='_blank'>Image alt attributes</a>: All images have alt attributes. Good job!" );
 	} );
 
 	it( "shows the assessment when there is an image but no text and gives the correct feedback", function() {
@@ -31,7 +31,7 @@ describe( "test to check if all images have alt tags", function() {
 		}, true ) );
 
 		expect( result.getScore() ).toEqual( 3 );
-		expect( result.getText() ).toEqual( "<a href='' target='_blank'>Image alt attributes</a>: None of the images have alt attributes. <a href='' target='_blank'>Add alt attributes to your images</a>!" );
+		expect( result.getText() ).toEqual( "<a href='https://yoa.st/33c' target='_blank'>Image alt attributes</a>: None of the images have alt attributes. <a href='https://yoa.st/33d' target='_blank'>Add alt attributes to your images</a>!" );
 	} );
 
 	it( "shows the assessment when the page is empty and gives the correct feedback", function() {
@@ -45,7 +45,7 @@ describe( "test to check if all images have alt tags", function() {
 		}, true ) );
 
 		expect( result.getScore() ).toEqual( 3 );
-		expect( result.getText() ).toEqual( "<a href='' target='_blank'>Image alt attributes</a>: This page does not have images with alt attributes. <a href='' target='_blank'>Add some</a>!" );
+		expect( result.getText() ).toEqual( "<a href='https://yoa.st/33c' target='_blank'>Image alt attributes</a>: This page does not have images with alt attributes. <a href='https://yoa.st/33d' target='_blank'>Add some</a>!" );
 	} );
 
 	it( "assesses a paper with text but no images found", () => {
@@ -59,7 +59,7 @@ describe( "test to check if all images have alt tags", function() {
 		}, true ) );
 
 		expect( result.getScore() ).toEqual( 3 );
-		expect( result.getText() ).toEqual( "<a href='' target='_blank'>Image alt attributes</a>: This page does not have images with alt attributes. <a href='' target='_blank'>Add some</a>!" );
+		expect( result.getText() ).toEqual( "<a href='https://yoa.st/33c' target='_blank'>Image alt attributes</a>: This page does not have images with alt attributes. <a href='https://yoa.st/33d' target='_blank'>Add some</a>!" );
 	} );
 
 	it( "assesses text with 4 images and none of them has alt tags", function() {
@@ -73,7 +73,7 @@ describe( "test to check if all images have alt tags", function() {
 			},
 		}, true ) );
 		expect( result.getScore() ).toEqual( 3 );
-		expect( result.getText() ).toEqual( "<a href='' target='_blank'>Image alt attributes</a>: None of the images have alt attributes. <a href='' target='_blank'>Add alt attributes to your images</a>!" );
+		expect( result.getText() ).toEqual( "<a href='https://yoa.st/33c' target='_blank'>Image alt attributes</a>: None of the images have alt attributes. <a href='https://yoa.st/33d' target='_blank'>Add alt attributes to your images</a>!" );
 	} );
 
 	it( "assesses text with 4 images and 1 of the doesn't have alt tags", function() {
@@ -89,7 +89,7 @@ describe( "test to check if all images have alt tags", function() {
 		}, true ) );
 
 		expect( result.getScore() ).toEqual( 3 );
-		expect( result.getText() ).toEqual( "<a href='' target='_blank'>Image alt attributes</a>: One image doesn't have alt attributes. <a href='' target='_blank'>Add alt attributes to your images</a>!" );
+		expect( result.getText() ).toEqual( "<a href='https://yoa.st/33c' target='_blank'>Image alt attributes</a>: 1 image out of 4 doesn't have alt attributes. <a href='https://yoa.st/33d' target='_blank'>Add alt attributes to your images</a>!" );
 	} );
 
 	it( "assesses text with 4 images and 2 of the doesn't have alt tags", function() {
@@ -104,7 +104,7 @@ describe( "test to check if all images have alt tags", function() {
 		}, true ) );
 
 		expect( result.getScore() ).toEqual( 3 );
-		expect( result.getText() ).toEqual(  "<a href='' target='_blank'>Image alt attributes</a>: Some images don't have alt attributes. <a href='' target='_blank'>Add alt attributes to your images</a>!" );
+		expect( result.getText() ).toEqual(  "<a href='https://yoa.st/33c' target='_blank'>Image alt attributes</a>: 2 images out of 4 don't have alt attributes. <a href='https://yoa.st/33d' target='_blank'>Add alt attributes to your images</a>!" );
 	} );
 
 	it( "assesses a text with 4 images and all of them have alt attributes", function() {
@@ -119,7 +119,7 @@ describe( "test to check if all images have alt tags", function() {
 		}, true ) );
 
 		expect( result.getScore() ).toEqual( 9 );
-		expect( result.getText() ).toEqual( "<a href='' target='_blank'>Image alt attributes</a>: All images have alt attributes. Good job!" );
+		expect( result.getText() ).toEqual( "<a href='https://yoa.st/33c' target='_blank'>Image alt attributes</a>: All images have alt attributes. Good job!" );
 	} );
 } );
 
@@ -137,10 +137,10 @@ describe( "tests for retrieving the feedback strings.", function() {
 		}, true ) );
 
 		expect( assessment.getFeedbackStrings() ).toEqual( {
-			good: "<a href='' target='_blank'>Image alt attributes</a>: All images have alt attributes. Good job!",
-			noImagesBad: "<a href='' target='_blank'>Image alt attributes</a>: This page does not have images with alt attributes. <a href='' target='_blank'>Add some</a>!",
-			noneHasAltBad: "<a href='' target='_blank'>Image alt attributes</a>: None of the images have alt attributes. <a href='' target='_blank'>Add alt attributes to your images</a>!",
-			someHaveAltBad: "<a href='' target='_blank'>Image alt attributes</a>: Some images don't have alt attributes. <a href='' target='_blank'>Add alt attributes to your images</a>!",
+			good: "<a href='https://yoa.st/33c' target='_blank'>Image alt attributes</a>: All images have alt attributes. Good job!",
+			noImagesBad: "<a href='https://yoa.st/33c' target='_blank'>Image alt attributes</a>: This page does not have images with alt attributes. <a href='https://yoa.st/33d' target='_blank'>Add some</a>!",
+			noneHasAltBad: "<a href='https://yoa.st/33c' target='_blank'>Image alt attributes</a>: None of the images have alt attributes. <a href='https://yoa.st/33d' target='_blank'>Add alt attributes to your images</a>!",
+			someHaveAltBad: "<a href='https://yoa.st/33c' target='_blank'>Image alt attributes</a>: 0 images out of 4 don't have alt attributes. <a href='https://yoa.st/33d' target='_blank'>Add alt attributes to your images</a>!",
 		} );
 	} );
 
@@ -216,10 +216,10 @@ describe( "tests for retrieving the feedback strings.", function() {
 		}, true ) );
 
 		expect( assessment.getFeedbackStrings() ).toEqual( {
-			good: "<a href='' target='_blank'>Image alt attributes</a>: All images have alt attributes. Good job!",
-			noImagesBad: "<a href='' target='_blank'>Image alt attributes</a>: This page does not have images with alt attributes. <a href='' target='_blank'>Add some</a>!",
-			noneHasAltBad: "<a href='' target='_blank'>Image alt attributes</a>: None of the images has alt attributes. <a href='' target='_blank'>Add alt attributes to your images</a>!",
-			someHaveAltBad: "<a href='' target='_blank'>Image alt attributes</a>: 0 images out of 4 don't have alt attributes. <a href='' target='_blank'>Add alt attributes to your images</a>!",
+			good: "<a href='https://yoa.st/33c' target='_blank'>Image alt attributes</a>: All images have alt attributes. Good job!",
+			noImagesBad: "<a href='https://yoa.st/33c' target='_blank'>Image alt attributes</a>: This page does not have images with alt attributes. <a href='https://yoa.st/33d' target='_blank'>Add some</a>!",
+			noneHasAltBad: "<a href='https://yoa.st/33c' target='_blank'>Image alt attributes</a>: None of the images has alt attributes. <a href='https://yoa.st/33d' target='_blank'>Add alt attributes to your images</a>!",
+			someHaveAltBad: "<a href='https://yoa.st/33c' target='_blank'>Image alt attributes</a>: 0 images out of 4 don't have alt attributes. <a href='https://yoa.st/33d' target='_blank'>Add alt attributes to your images</a>!",
 		} );
 	} );
 } );
@@ -247,8 +247,8 @@ describe( "tests for the product type passed to the feedback-strings callback.",
 
 		expect( result.getText() ).toEqual( "some have alt" );
 		expect( getResultTexts ).toHaveBeenCalledWith( {
-			urlTitleAnchorOpeningTag: "<a href='' target='_blank'>",
-			urlActionAnchorOpeningTag: "<a href='' target='_blank'>",
+			urlTitleAnchorOpeningTag: "<a href='https://yoa.st/33c' target='_blank'>",
+			urlActionAnchorOpeningTag: "<a href='https://yoa.st/33d' target='_blank'>",
 			numberOfImagesWithoutAlt: 2,
 			totalNumberOfImages: 4,
 			isVariableProduct: true,

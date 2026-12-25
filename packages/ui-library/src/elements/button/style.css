@@ -69,20 +69,37 @@
 			}
 		}
 
+		/*
+		 * The background comes from the gradient border's `:after`, so it shows on any background.
+		 * Change it with `--yst-button-ai-secondary-background` and `--yst-button-ai-secondary-hover-background`.
+		 */
 		.yst-button--ai-secondary {
 			@apply
 			yst-text-slate-800
 			yst-ps-2
 			yst-gap-1.5
-			hover:yst-bg-ai-100
 			focus:yst-text-slate-800
 			visited:yst-text-slate-800
 			visited:hover:yst-text-slate-800;
+
+			--yst-ai-gradient-border-background: var(--yst-button-ai-secondary-background, theme("colors.white"));
+
+			&:hover {
+				--yst-ai-gradient-border-background: var(--yst-button-ai-secondary-hover-background, theme("backgroundImage.ai-100"));
+			}
 		}
 
+		/*
+		 * A gradient border, around a background set on the `:after`. Change the background with
+		 * `--yst-ai-gradient-border-background` (any `background` value, e.g. a gradient).
+		 *
+		 * The element is its own stacking context, so the `:after` sits above the background of its container,
+		 * not behind it.
+		 */
 		.yst-ai-gradient-border {
 			@apply yst-bg-transparent
 			yst-relative;
+			isolation: isolate;
 			border-image: linear-gradient(to bottom right, var(--yst-ai-color-pink-300), var(--yst-ai-color-purple-300)) 1;
 			&:before {
 				@apply
@@ -105,7 +122,8 @@
 			}
 
 			&:after {
-				@apply yst-absolute yst-inset-px yst-rounded-md yst-bg-white;
+				@apply yst-absolute yst-inset-px yst-rounded-md;
+				background: var(--yst-ai-gradient-border-background, theme("colors.white"));
 				content: '';
 				z-index: -1;
 			}

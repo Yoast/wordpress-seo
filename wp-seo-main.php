@@ -15,7 +15,7 @@ if ( ! function_exists( 'add_filter' ) ) {
  * {@internal Nobody should be able to overrule the real version number as this can cause
  *            serious issues with the options, so no if ( ! defined() ).}}
  */
-define( 'WPSEO_VERSION', '28.9-RC5' );
+define( 'WPSEO_VERSION', '29.2-RC4' );
 
 
 if ( ! defined( 'WPSEO_PATH' ) ) {
@@ -35,7 +35,7 @@ define( 'YOAST_VENDOR_DEFINE_PREFIX', 'YOASTSEO_VENDOR__' );
 define( 'YOAST_VENDOR_PREFIX_DIRECTORY', 'vendor_prefixed' );
 
 define( 'YOAST_SEO_PHP_REQUIRED', '7.4' );
-define( 'YOAST_SEO_WP_TESTED', '7.1.4' );
+define( 'YOAST_SEO_WP_TESTED', '7.2' );
 define( 'YOAST_SEO_WP_REQUIRED', '7.0' );
 
 if ( ! defined( 'WPSEO_NAMESPACES' ) ) {
@@ -421,9 +421,6 @@ if ( ! wp_installing() && ( $spl_autoload_exists ) ) {
 
 		if ( wp_doing_ajax() ) {
 			require_once WPSEO_PATH . 'admin/ajax.php';
-
-			// Plugin conflict ajax hooks.
-			new Yoast_Plugin_Conflict_Ajax();
 
 			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Reason: We are not processing form information but only loading the admin init class.
 			if ( isset( $_POST['action'] ) && is_string( $_POST['action'] ) ) {

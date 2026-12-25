@@ -1,12 +1,14 @@
 import React from "react";
 import PropTypes from "prop-types";
 import Styles from "./Styles";
+import { warnDeprecated } from "../warnDeprecated";
 
 /**
  * Renders a [Skiplink](http://webaim.org/techniques/skipnav/) that is only
  * shown when focused. It can be used to enable keyboard-only and screen reader
  * users to navigate quickly to the main content.
  *
+ * @deprecated Unused. Do not use in new code.
  * @constructor
  */
 class ScreenReaderShortcut extends React.Component {
@@ -18,6 +20,7 @@ class ScreenReaderShortcut extends React.Component {
 	 */
 	constructor() {
 		super();
+		warnDeprecated( "ScreenReaderShortcut" );
 
 		this.focus = this.focus.bind( this );
 		this.blur = this.blur.bind( this );

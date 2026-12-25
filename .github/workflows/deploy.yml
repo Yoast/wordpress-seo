@@ -52,7 +52,7 @@ jobs:
     # Don't run on forks.
     if: github.repository_owner == 'Yoast'
 
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout code
@@ -61,7 +61,7 @@ jobs:
           persist-credentials: false
 
       - name: Install PHP
-        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: 7.4
           coverage: none
@@ -70,7 +70,7 @@ jobs:
 
       # https://github.com/actions/setup-node
       - name: Set up node and disable caching of dependencies
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: './.nvmrc'
           # Explicitly NOT using the cache functionality to prevent cache poisoning for deployments.
@@ -83,7 +83,7 @@ jobs:
           node --version
           npm --version
           yarn --version
-          yarn grunt --version
+          grunt --version
           git --version
 
       # The Grunt artifact creation will run `composer install` twice (first: no-dev, then dev).
@@ -100,14 +100,14 @@ jobs:
         if: ${{ github.event_name == 'push' && github.ref_type == 'tag' }}
         env:
           REF_NAME: ${{ github.ref_name }}
-        run: yarn grunt set-version -new-version="$REF_NAME"
+        run: grunt set-version -new-version="$REF_NAME"
 
       - name: "Grunt: update package version (tags only)"
         if: ${{ github.event_name == 'push' && github.ref_type == 'tag' }}
-        run: yarn grunt update-version
+        run: grunt update-version
 
       - name: "Grunt: create artifact"
-        run: yarn grunt artifact
+        run: grunt artifact
 
       - name: "Copy composer.json"
         run: cp composer.json ./artifact
