@@ -92,7 +92,8 @@ class WPSEO_Upgrade {
 			'20.7-RC0'   => 'upgrade_207',
 			'20.8-RC0'   => 'upgrade_208',
 			'22.6-RC0'   => 'upgrade_226',
-			'28.9-RC0'   => 'upgrade_289',
+			'28.8-RC0'   => 'upgrade_288',
+			'29.3-RC0'   => 'upgrade_293',
 		];
 
 		array_walk( $routines, [ $this, 'run_upgrade_routine' ], $version );
@@ -1161,12 +1162,30 @@ class WPSEO_Upgrade {
 	}
 
 	/**
-	 * Performs the 28.9 upgrade routine.
+	 * Performs the 28.8 upgrade routine.
+	 * Repairs the timestamps that the settings page stored as the text "null".
+	 * A site with the schema aggregation endpoint already enabled gets the upgrade time as its timestamp.
+	 *
+	 * @return void
+	 */
+	protected function upgrade_288() {
+		if ( ! is_numeric( WPSEO_Options::get( 'schema_aggregation_endpoint_enabled_on' ) ) ) {
+			$enabled_on = ( WPSEO_Options::get( 'enable_schema_aggregation_endpoint' ) ) ? time() : null;
+			WPSEO_Options::set( 'schema_aggregation_endpoint_enabled_on', $enabled_on, 'wpseo' );
+		}
+
+		if ( ! is_numeric( WPSEO_Options::get( 'ai_free_sparks_started_on' ) ) ) {
+			WPSEO_Options::set( 'ai_free_sparks_started_on', null, 'wpseo' );
+		}
+	}
+
+	/**
+	 * Performs the 29.3 upgrade routine.
 	 * Schedules the migration of the taxonomy meta option to WordPress term meta.
 	 *
 	 * @return void
 	 */
-	private function upgrade_289() {
+	private function upgrade_293() {
 		$tax_meta = get_option( 'wpseo_taxonomy_meta', [] );
 
 		if ( is_array( $tax_meta ) && $tax_meta !== [] && ! wp_next_scheduled( Term_Meta_Migration_Integration::CRON_HOOK ) ) {

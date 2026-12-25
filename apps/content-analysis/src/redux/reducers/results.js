@@ -12,7 +12,6 @@ const INITIAL_STATE = {
 		score: 0,
 	},
 	activeMarker: "",
-	tree: {},
 };
 
 /**
