@@ -1,11 +1,11 @@
 // External dependencies.
 import React from "react";
-import PropTypes from "prop-types";
 import { __, sprintf } from "@wordpress/i18n";
 import { safeCreateInterpolateElement } from "./safeCreateInterpolateElement";
 
 // Yoast dependencies.
 import WordOccurrences from "./WordOccurrences";
+import { warnDeprecated } from "./warnDeprecated";
 
 
 /**
@@ -56,14 +56,17 @@ const getExplanation = keywords => {
 };
 
 /**
+ * @deprecated Unused. Do not use in new code.
  * @summary WordList component.
  *
- * @param {WordCombination[]|ProminentWord[]} words The relevant words.
- * @param {string} researchArticleLink The link to the article explaining keyword research.
+ * @param {Object} props Component props.
+ * @param {WordCombination[]|ProminentWord[]} props.words The relevant words.
+ * @param {string} props.researchArticleLink The link to the article explaining keyword research.
  *
  * @returns {JSX.Element} Rendered WordList component.
  */
 const WordOccurrenceInsights = ( { words, researchArticleLink } ) => {
+	warnDeprecated( "WordOccurrenceInsights" );
 	const header = <p className="yoast-field-group__title">{ __( "Prominent words", "wordpress-seo" ) }</p>;
 	const introduction = <p>{ getExplanation( words ) }</p>;
 	const footer = <p>{ getKeywordResearchArticleLink( researchArticleLink ) }</p>;
@@ -75,11 +78,6 @@ const WordOccurrenceInsights = ( { words, researchArticleLink } ) => {
 			footer={ footer }
 		/>
 	);
-};
-
-WordOccurrenceInsights.propTypes = {
-	words: PropTypes.arrayOf( PropTypes.object ).isRequired,
-	researchArticleLink: PropTypes.string.isRequired,
 };
 
 export default WordOccurrenceInsights;

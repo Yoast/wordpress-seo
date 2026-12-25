@@ -4,34 +4,11 @@ import { noop } from "lodash";
 import { BulkEditorBody } from "./table-body";
 import { BulkEditorHeader } from "./table-header";
 import { getColumnCount } from "./table-helpers";
+import { BulkEditorTableToolbar } from "./table-toolbar";
 
-const getTableClassName = ( isLoading, hasFooter ) =>
+const getTableClassName = ( isLoading ) =>
 	// Aligns the title column (2nd cell) with the Select button, and round off the last body row's cells.
-	`yst-table-auto sm:yst-table-fixed yst-w-full [&_thead]:!yst-border-t-0 [&_td]:yst-align-top [&_th]:yst-align-top [&_th]:yst-font-medium [&_tbody_td]:!yst-border-t-slate-100 [&_tbody_th]:!yst-border-t-slate-100 [&_thead_th]:!yst-border-b-slate-200 [&_tr>*:nth-child(2)]:!yst-ps-1.5${ hasFooter ? " [&_tbody_.yst-table-row:last-of-type_.yst-table-cell]:!yst-rounded-none" : "" } yst-transition-opacity yst-duration-150 ${ isLoading ? "yst-opacity-60" : "yst-opacity-100" }`;
-
-/**
- * The results footer as the table's bottom row, so it sits inside the table card and takes its rounded corners.
- *
- * @param {Object}      props             The props.
- * @param {number}      props.columnCount The total number of columns (the footer cell spans them all).
- * @param {JSX.Element} [props.children]  The footer content; when absent no footer row is rendered.
- *
- * @returns {JSX.Element|null} The footer row, or null when there is no footer.
- */
-const TableFooter = ( { columnCount, children } ) => {
-	if ( ! children ) {
-		return null;
-	}
-	return (
-		<tfoot>
-			<Table.Row>
-				<Table.Cell colSpan={ columnCount } className="yst-border-t yst-border-slate-200 yst-bg-white yst-rounded-es-lg yst-rounded-ee-lg">
-					{ children }
-				</Table.Cell>
-			</Table.Row>
-		</tfoot>
-	);
-};
+	`yst-table-fixed yst-w-full max-sm:yst-min-w-[786px] [&_thead]:!yst-border-t-0 [&_td]:yst-align-top [&_th]:yst-align-top [&_th]:yst-font-medium [&_tbody_td]:!yst-border-t-slate-100 [&_tbody_th]:!yst-border-t-slate-100 [&_thead_th]:!yst-border-b-slate-200 [&_tr>*:nth-child(2)]:!yst-ps-1.5 yst-transition-opacity yst-duration-150 ${ isLoading ? "yst-opacity-60" : "yst-opacity-100" }`;
 
 /**
  * The bulk editor selection.
@@ -39,7 +16,7 @@ const TableFooter = ( { columnCount, children } ) => {
  * @typedef {Object} BulkEditorSelection
  * @property {number[]}  [selectedIds]   IDs of the selected items.
  * @property {boolean}   [isAllSelected] Whether the header "select all" checkbox is checked.
- * @property {Function}  [onToggleRow]   Called with an item id when its checkbox is toggled.
+ * @property {Function}  [onToggleRow]   Called with an item id and shift-key state when its checkbox is toggled.
  * @property {Function}  [onToggleAll]   Called when the header "select all" checkbox is toggled.
  */
 /**
@@ -101,26 +78,30 @@ export const BulkEditorTable = ( {
 	};
 
 	return (
-		<>
+		<div className="yst-bulk-editor-table-wrapper yst-shadow yst-ring-1 yst-ring-black yst-ring-opacity-5 yst-rounded-lg">
 			<div role="status" className="yst-sr-only">
-				{ isLoading ? __( "Loading content…", "wordpress-seo" ) : "" }
+				{ isLoading ? (
+					/* translators: Hidden accessibility text. */
+					__( "Loading content…", "wordpress-seo" )
+				) : "" }
 			</div>
-			<Table aria-label={ fieldSet.label } aria-busy={ isLoading } className={ getTableClassName( isLoading, Boolean( footer ) ) }>
+			<BulkEditorTableToolbar
+				selectionToolbar={ selectionToolbar }
+				bulkActions={ bulkActions }
+				showBulkActions={ showBulkActions }
+				filters={ filters }
+			/>
+			<Table aria-label={ fieldSet.label } aria-busy={ isLoading } className={ getTableClassName( isLoading ) }>
 				<colgroup>
-					<col className="sm:yst-w-[38px]" />
+					<col className="yst-w-[38px]" />
 					<col />
 					{ fieldSet.fields.map( ( field ) => (
 						<col key={ field.key } className={ field.width } />
 					) ) }
-					<col className="sm:yst-w-[5%]" />
+					<col className="yst-w-[5%]" />
 				</colgroup>
 				<BulkEditorHeader
 					fields={ fieldSet.fields }
-					columnCount={ columnCount }
-					selectionToolbar={ selectionToolbar }
-					bulkActions={ bulkActions }
-					showBulkActions={ showBulkActions }
-					filters={ filters }
 				/>
 				<Table.Body>
 					<BulkEditorBody
@@ -135,8 +116,8 @@ export const BulkEditorTable = ( {
 						hasExternalGeneration={ hasExternalGeneration }
 					/>
 				</Table.Body>
-				<TableFooter columnCount={ columnCount }>{ footer }</TableFooter>
+				{ footer }
 			</Table>
-		</>
+		</div>
 	);
 };

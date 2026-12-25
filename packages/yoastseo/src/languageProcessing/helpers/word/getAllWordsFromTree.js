@@ -1,6 +1,6 @@
-import getSentencesFromTree from "../sentence/getSentencesFromTree";
+import getSentencesFromTree from "../sentence/getSentencesFromTree.js";
 import { flatMap } from "lodash";
-import removePunctuation from "../sanitize/removePunctuation";
+import removePunctuation from "../sanitize/removePunctuation.js";
 
 /**
  * @typedef {import("../../../parse/structure/Token").default} Token
@@ -9,26 +9,29 @@ import removePunctuation from "../sanitize/removePunctuation";
 
 /**
  * Merges words surrounding a separator into one word.
+ * A separator at the beginning or end of the array is removed. Merges chain from left to right,
+ * so `a`, `-`, `b`, `-`, `c` becomes `a-b-c`.
+ * Runs in one pass, so the time grows linearly with the number of words, also with many separators.
  *
  * @param {string[]} words The array of words to split and merge.
  * @param {string} separator The separator to split on.
  *
- * @returns {void} This function mutates the `words` array through splicing.
+ * @returns {void} This function mutates the `words` array in place.
  */
 function mergeBy( words, separator ) {
-	while ( words.indexOf( separator ) !== -1 ) {
-		// Special case: separator is at the beginning or end of the array: remove it.
-		if ( words.indexOf( separator ) === 0 || words.indexOf( separator ) === words.length - 1 ) {
-			words.splice( words.indexOf( separator ), 1 );
+	let length = 0;
+	for ( let i = 0; i < words.length; i++ ) {
+		if ( words[ i ] !== separator ) {
+			words[ length++ ] = words[ i ];
 			continue;
 		}
-
-		// Default case: separator is in the middle of the array: merge the words surrounding it.
-		const currentSeparator = words.indexOf( separator );
-		const wordBefore = words[ currentSeparator - 1 ];
-		const wordAfter = words[ currentSeparator + 1 ];
-		words.splice( currentSeparator - 1, 3, wordBefore + separator + wordAfter );
+		if ( length === 0 || i === words.length - 1 ) {
+			continue;
+		}
+		words[ length - 1 ] = words[ length - 1 ] + separator + words[ i + 1 ];
+		i++;
 	}
+	words.length = length;
 }
 
 /**

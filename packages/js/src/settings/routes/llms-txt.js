@@ -13,7 +13,6 @@ import {
 	FormikIndexablePageSelectField,
 	FormLayout,
 	RouteLayout,
-	LlmTxtPopover,
 	LlmsTxtAlert,
 	LlmsTxtUnsavedChangesModal,
 } from "../components";
@@ -143,8 +142,6 @@ const LlmTxt = () => {
 		}
 	}, [ fetchIndexablePages, isLlmsTxtEnabled, llmsTxtSelectionMode ] );
 
-	const isOptIn = useMemo( () => ! isLlmsTxtEnabled && sessionStorage?.getItem( "yoast-highlight-setting" ) === "llm-txt", [ isLlmsTxtEnabled ] );
-
 	const [ openUnsavedFile, , , setOpenUnsavedFile, unsetOpenUnsavedFile ] = useToggleState( false );
 
 	return (
@@ -158,7 +155,7 @@ const LlmTxt = () => {
 
 						{ generationFailure && initialIsLlmsTxtEnabled && isLlmsTxtEnabled && <LlmsTxtAlert reason={ generationFailureReason } /> }
 
-						<div className="yst-relative yst-max-w-sm">
+						<div className="yst-max-w-sm">
 							<FormikValueChangeFieldWithDisabledMessage
 								as={ ToggleField }
 								type="checkbox"
@@ -177,9 +174,7 @@ const LlmTxt = () => {
 									),
 									LABEL
 								) }
-								className={ isOptIn ? "yst-popover-backdrop-highlight-button" : "" }
 							/>
-							{ isOptIn && <LlmTxtPopover /> }
 						</div>
 					</fieldset>
 					{ ! showUnsavedChangesModal && <Button
@@ -333,8 +328,9 @@ const LlmTxt = () => {
 														// eslint-disable-next-line react/jsx-no-bind
 														onClick={ arrayHelpers.remove.bind( null, index ) }
 														className={ classNames( "yst-p-2.5", index === 0 && "yst-mt-7" ) }
-														// translators: %1$s expands to array index + 1.
-														aria-label={ sprintf( __( "Remove page %1$s", "wordpress-seo" ), index + 1 ) }
+														aria-label={
+															/* translators: Hidden accessibility text, %1$s expands to array index + 1. */
+															sprintf( __( "Remove page %1$s", "wordpress-seo" ), index + 1 ) }
 														disabled={ ! activeManualSelection }
 													>
 														<TrashIcon className="yst-h-5 yst-w-5" />

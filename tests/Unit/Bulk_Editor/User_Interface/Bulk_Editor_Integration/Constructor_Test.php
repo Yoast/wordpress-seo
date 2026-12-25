@@ -4,14 +4,20 @@
 // phpcs:disable Yoast.NamingConventions.NamespaceName.MaxExceeded
 namespace Yoast\WP\SEO\Tests\Unit\Bulk_Editor\User_Interface\Bulk_Editor_Integration;
 
+use WPSEO_Addon_Manager;
 use WPSEO_Admin_Asset_Manager;
+use WPSEO_Replace_Vars;
 use Yoast\WP\SEO\Bulk_Editor\Application\Content_Types\Content_Types_Repository;
 use Yoast\WP\SEO\Bulk_Editor\Application\Endpoints\Endpoints_Repository;
 use Yoast\WP\SEO\Bulk_Editor\Infrastructure\Nonces\Nonce_Repository;
+use Yoast\WP\SEO\Conditionals\Woo_SEO_Inactive_Conditional;
+use Yoast\WP\SEO\Editors\Framework\Keyphrase_Analysis;
 use Yoast\WP\SEO\Helpers\Current_Page_Helper;
 use Yoast\WP\SEO\Helpers\Options_Helper;
 use Yoast\WP\SEO\Helpers\Product_Helper;
 use Yoast\WP\SEO\Helpers\Short_Link_Helper;
+use Yoast\WP\SEO\Helpers\User_Helper;
+use Yoast\WP\SEO\MyYoast_Client\User_Interface\Myyoast_Connection_Data_Presenter;
 
 /**
  * Tests the Bulk_Editor_Integration constructor.
@@ -20,7 +26,7 @@ use Yoast\WP\SEO\Helpers\Short_Link_Helper;
  *
  * @covers Yoast\WP\SEO\Bulk_Editor\User_Interface\Bulk_Editor_Integration::__construct
  */
-final class Constructor_Test extends Abstract_Bulk_Editor_Integration_Test {
+final class Constructor_Test extends Abstract_Test {
 
 	/**
 	 * Tests the constructor.
@@ -59,6 +65,30 @@ final class Constructor_Test extends Abstract_Bulk_Editor_Integration_Test {
 		$this->assertInstanceOf(
 			Options_Helper::class,
 			$this->getPropertyValue( $this->instance, 'options_helper' ),
+		);
+		$this->assertInstanceOf(
+			User_Helper::class,
+			$this->getPropertyValue( $this->instance, 'user_helper' ),
+		);
+		$this->assertInstanceOf(
+			Myyoast_Connection_Data_Presenter::class,
+			$this->getPropertyValue( $this->instance, 'myyoast_connection_data_presenter' ),
+		);
+		$this->assertInstanceOf(
+			WPSEO_Replace_Vars::class,
+			$this->getPropertyValue( $this->instance, 'replace_vars' ),
+		);
+		$this->assertInstanceOf(
+			Woo_SEO_Inactive_Conditional::class,
+			$this->getPropertyValue( $this->instance, 'woo_seo_inactive_conditional' ),
+		);
+		$this->assertInstanceOf(
+			WPSEO_Addon_Manager::class,
+			$this->getPropertyValue( $this->instance, 'addon_manager' ),
+		);
+		$this->assertInstanceOf(
+			Keyphrase_Analysis::class,
+			$this->getPropertyValue( $this->instance, 'keyphrase_analysis' ),
 		);
 	}
 }

@@ -4,9 +4,11 @@ module.exports = {
 	presets: [ preset ],
 	content: [
 		"./packages/ui-library/src/**/!(stories).js",
+		"./packages/analysis-report/src/**/!(stories).js",
 		"./packages/related-keyphrase-suggestions/src/**/!(stories).js",
 		"./packages/dashboard-frontend/src/**/!(stories).js",
 		"./packages/js/src/**/*.js",
+		"./node_modules/@yoast/ai-frontend/dist/build.js",
 		"./src/integrations/settings-integration.php",
 	],
 	theme: {
@@ -55,5 +57,6 @@ module.exports = {
 		"sm:yst-ml-3",
 		"sm:yst-flex",
 		"sm:yst-flex-row-reverse",
+		"max-sm:yst-hidden",
 	],
 };

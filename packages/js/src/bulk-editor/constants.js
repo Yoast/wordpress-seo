@@ -20,8 +20,28 @@ export const MIN_SEARCH_LENGTH = 3;
 export const FIELD_SET_SEARCH = "search";
 export const FIELD_SET_SOCIAL = "social";
 
+// The Products-only "Image alt text" tab id.
+export const FIELD_SET_IMAGE_ALT_TEXT = "image_alt_text";
+
 // The focus keyphrase field key; also used to give that column its own text styling.
 export const FOCUS_KEYPHRASE_KEY = "focusKeyphrase";
+
+// The "needs improvement" filter concepts. They are tab-agnostic: the active tab decides which concrete
+// field each one targets, so a checked box relabels and re-targets when the user switches tabs.
+export const NEEDS_IMPROVEMENT_TITLE = "title";
+export const NEEDS_IMPROVEMENT_DESCRIPTION = "description";
+
+// Resolves a "needs improvement" concept to the request parameter key the posts endpoint expects, per tab.
+export const NEEDS_IMPROVEMENT_FIELD_PARAMS = {
+	[ FIELD_SET_SEARCH ]: {
+		[ NEEDS_IMPROVEMENT_TITLE ]: "seo_title",
+		[ NEEDS_IMPROVEMENT_DESCRIPTION ]: "meta_description",
+	},
+	[ FIELD_SET_SOCIAL ]: {
+		[ NEEDS_IMPROVEMENT_TITLE ]: "social_title",
+		[ NEEDS_IMPROVEMENT_DESCRIPTION ]: "social_description",
+	},
+};
 
 // The SlotFill name Premium fills with its bulk actions.
 export const BULK_ACTIONS_SLOT = "yoast.bulkEditor.bulkActions";
@@ -32,6 +52,9 @@ export const BULK_NOTICES_SLOT = "yoast.bulkEditor.bulkNotices";
 
 // The PluginArea scope Premium registers its fills under, so they mount inside this page's React tree.
 export const PLUGIN_SCOPE = "yoast-seo-bulk-editor";
+
+// The opt-in-notification key that tracks whether the first-run guided tour has been seen.
+export const TOUR_OPT_IN_KEY = "bulk_editor_tour";
 
 // The filter Premium uses to add items to the Select menu.
 export const SELECT_MENU_ITEMS_FILTER = "yoast.bulkEditor.selectMenuItems";
@@ -51,6 +74,11 @@ export const PENDING_CHANGES_MODAL_SLOT = "yoast.bulkEditor.pendingChangesModal"
 // info icon, a generation-error icon) can fill the same spot.
 export const TABLE_ROW_INDICATOR_SLOT = "yoast.bulkEditor.TableRowIndicator";
 
+// The slot the "Image alt text" tab panel renders: the WooCommerce SEO addon fills it with the product image
+// alt-text table when installed and active. Falls back to ImageAltTextUpsell when unfilled.
+// fillProps: { items }.
+export const IMAGE_ALT_TEXT_SLOT = "yoast.bulkEditor.imageAltText";
+
 // The WooCommerce product post type.
 export const PRODUCT_CONTENT_TYPE = "product";
 
@@ -62,6 +90,9 @@ export const AI_UPSELL = {
 
 // The "Learn more" shortlink for the bulk editor upsell modal.
 export const LEARN_MORE_LINK = "https://yoa.st/bulk-editor-learn-more";
+
+// The Yoast WooCommerce SEO shortlink of the "Image alt text" tab upsell, shown when the add-on is not active.
+export const IMAGE_ALT_TEXT_UPSELL_LINK = "https://yoa.st/bulk-editor-img-alt-upsell-woo";
 
 // The generic (non-product) body copy for the bulk AI upsell modal; also the modal's default description.
 export const AI_UPSELL_DESCRIPTION = __( "Instantly create SEO titles, meta descriptions, and social metadata for all your content. Upgrade to unlock bulk AI generation and streamline your workflow.", "wordpress-seo" );

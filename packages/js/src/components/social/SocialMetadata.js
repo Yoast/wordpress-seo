@@ -3,13 +3,13 @@
 import { Fragment } from "@wordpress/element";
 import MetaboxCollapsible from "../MetaboxCollapsible";
 import { __ } from "@wordpress/i18n";
-import PropTypes from "prop-types";
 import styled from "styled-components";
 
 /* Internal dependencies */
 import FacebookContainer from "../../containers/FacebookEditor";
 import TwitterContainer from "../../containers/TwitterEditor";
 import { StyledDescription, StyledDescriptionTop } from "../../helpers/styledDescription";
+import SocialPreviewsHelpLink from "./SocialPreviewsHelpLink";
 
 const StyledSocialAppearanceMetabox = styled.div`
 	padding: 16px;
@@ -19,6 +19,8 @@ const StyledSocialAppearanceMetabox = styled.div`
  * Component that renders the social metadata collapsibles.
  *
  * @param {Object} props The props object.
+ * @param {boolean} props.useOpenGraphData Whether the Open Graph data is enabled in the settings.
+ * @param {boolean} props.useTwitterData Whether the Twitter card data is enabled in the settings.
  *
  * @returns {wp.Element} The social metadata collapsibles.
  */
@@ -31,6 +33,7 @@ const SocialMetadata = ( { useOpenGraphData, useTwitterData } ) => {
 					/* translators: Social media appearance refers to a preview of how a page will be represented on social media. */
 					title={ __( "Social media appearance", "wordpress-seo" ) }
 					initialIsOpen={ true }
+					HeaderHelpLink={ SocialPreviewsHelpLink }
 				>
 					<StyledDescriptionTop>{
 						__( "Determine how your post should look on social media like Facebook, X, Instagram, WhatsApp, Threads, LinkedIn, Slack, and more.",
@@ -55,10 +58,12 @@ const SocialMetadata = ( { useOpenGraphData, useTwitterData } ) => {
 			{ ( useOpenGraphData && ! useTwitterData ) &&
 				// If X is not enabled, don't display Social appearance as a collapsible.
 				<StyledSocialAppearanceMetabox>
-					<StyledDescriptionTop>{
-						__( "Determine how your post should look on social media like Facebook, X, Instagram, WhatsApp, Threads, LinkedIn, Slack, and more.",
-							"wordpress-seo" )
-					}</StyledDescriptionTop>
+					<StyledDescriptionTop>
+						{ __( "Determine how your post should look on social media like Facebook, X, Instagram, WhatsApp, Threads, LinkedIn, Slack, and more.",
+							"wordpress-seo" ) }
+						{ /* Without X appearance this section is not a collapsible, so there is no header to put the link in. */ }
+						<SocialPreviewsHelpLink />
+					</StyledDescriptionTop>
 					<FacebookContainer />
 				</StyledSocialAppearanceMetabox>
 			}
@@ -74,11 +79,6 @@ const SocialMetadata = ( { useOpenGraphData, useTwitterData } ) => {
 			}
 		</Fragment>
 	);
-};
-
-SocialMetadata.propTypes = {
-	useOpenGraphData: PropTypes.bool.isRequired,
-	useTwitterData: PropTypes.bool.isRequired,
 };
 
 export default SocialMetadata;

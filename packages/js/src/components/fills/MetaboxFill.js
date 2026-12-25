@@ -3,7 +3,6 @@ import { useSelect } from "@wordpress/data";
 import { Fragment } from "@wordpress/element";
 import { Fill } from "@wordpress/components";
 import { __ } from "@wordpress/i18n";
-import PropTypes from "prop-types";
 
 /* Internal dependencies */
 import WincherSEOPerformanceModal from "../../containers/WincherSEOPerformanceModal";
@@ -26,6 +25,7 @@ import isBlockEditor from "../../helpers/isBlockEditor";
 import useToggleMarkerStatus from "./hooks/useToggleMarkerStatus";
 import ContentPlannerEditorItem from "../../ai-content-planner/containers/content-planner-editor-item";
 import { EditorIntro, EditorIntroText } from "../EditorIntro";
+import { WooSeoProductUpsellAd } from "../WooSeoProductUpsellAd";
 
 const BlackFridayPromotionWithMetaboxWarningsCheck = withMetaboxWarningsCheck( BlackFridayPromotion );
 
@@ -33,7 +33,8 @@ const BlackFridayPromotionWithMetaboxWarningsCheck = withMetaboxWarningsCheck( B
 /**
  * Creates the Metabox component.
  *
- * @param {Object} settings The feature toggles.
+ * @param {Object} props Component props.
+ * @param {Object} props.settings The feature toggles.
  *
  * @returns {wp.Element} The Metabox component.
  */
@@ -69,6 +70,7 @@ export default function MetaboxFill( { settings } ) {
 							withPromptForContentSuggestions={ isAiFeatureActive && isBlockEditorActive && isPost }
 						/>
 						{ isPost && isBlockEditorActive && isAiFeatureActive && <ContentPlannerEditorItem location="metabox" /> }
+						<WooSeoProductUpsellAd />
 					</EditorIntro>
 				</SidebarItem>
 				{ settings.isKeywordAnalysisActive && <SidebarItem key="keyword-input" renderPriority={ 8 }>
@@ -142,9 +144,5 @@ export default function MetaboxFill( { settings } ) {
 		</>
 	);
 }
-
-MetaboxFill.propTypes = {
-	settings: PropTypes.object.isRequired,
-};
 
 /* eslint-enable complexity */

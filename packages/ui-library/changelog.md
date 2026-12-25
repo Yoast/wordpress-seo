@@ -1,5 +1,68 @@
 # Changelog
 
+## 4.8.0
+
+### Enhancements:
+
+* Adds the `--yst-button-ai-secondary-background` and `--yst-button-ai-secondary-hover-background` CSS variables to change the background of the `ai-secondary` button. [#23880](https://github.com/Yoast/wordpress-seo/pull/23880)
+
+### Bugfixes:
+
+* Fixes a bug where the `ai-secondary` button showed the background of its container instead of white when it was placed on a non-white background. [#23880](https://github.com/Yoast/wordpress-seo/pull/23880)
+
+### Non user facing:
+
+* Bumps `@yoast/eslint-config` to version `8.4.0` from `8.3.0`. [#23838](https://github.com/Yoast/wordpress-seo/pull/23838)
+* Upgrades Storybook from 7 to 8. [#23853](https://github.com/Yoast/wordpress-seo/pull/23853)
+
+## 4.7.0
+
+### Enhancements:
+
+* Adds the `ContentTabs` component and its sub-components. [#23572](https://github.com/Yoast/wordpress-seo/pull/23572) [#23608](https://github.com/Yoast/wordpress-seo/pull/23608)
+* Adds an accordion mode to `ContentTabs`, which turns the tabs into an accordion when the component is narrower than `accordionBreakpoint`. [#23710](https://github.com/Yoast/wordpress-seo/pull/23710)
+* Adds a `useIsNarrowerThan` hook that tracks whether an element is narrower than a given width. [#23710](https://github.com/Yoast/wordpress-seo/pull/23710)
+* Adds `Table.CheckboxHeader` and `Table.CheckboxCell` sub-components to the `Table` element. [#23573](https://github.com/Yoast/wordpress-seo/pull/23573) [#23608](https://github.com/Yoast/wordpress-seo/pull/23608)
+* Adds a `Table.ImageCell` sub-component that renders a thumbnail, and a placeholder when no image source is given. [#23574](https://github.com/Yoast/wordpress-seo/pull/23574) [#23608](https://github.com/Yoast/wordpress-seo/pull/23608)
+* Adds a `Table.Pagination` sub-component to the `Table` element. [#23632](https://github.com/Yoast/wordpress-seo/pull/23632)
+
+### Bugfixes:
+
+* Fixes a bug where `TooltipWithContext` threw an error when its tooltip element was not rendered. [#23051](https://github.com/Yoast/wordpress-seo/pull/23051)
+
+### Other:
+
+* Widens the `react` and `react-dom` peer-dependency range to also allow React 19. [#23562](https://github.com/Yoast/wordpress-seo/pull/23562)
+
+### Non user facing:
+
+* Bumps `@yoast/eslint-config` to version `8.3.0` from `8.1.0`. [#23576](https://github.com/Yoast/wordpress-seo/pull/23576)
+
+## 4.6.0
+
+### Enhancements:
+
+* Exposes the sparkles gradient icon and decouples the gradient border styling. [#23205](https://github.com/Yoast/wordpress-seo/pull/23205)
+* Adds `yst-mt-2` spacing to the `TextField` description. [#23233](https://github.com/Yoast/wordpress-seo/pull/23233)
+* Adds a `Divider` element and a `SidebarNavigation.MenuItemWithLimiter` component. [#23343](https://github.com/Yoast/wordpress-seo/pull/23343)
+* Adds support for using the `TextareaField` without a label. [#23534](https://github.com/Yoast/wordpress-seo/pull/23534)
+
+### Bugfixes:
+
+* Fixes a bug where a table's row separator was not rendered next to a taller cell in Firefox. [#23387](https://github.com/Yoast/wordpress-seo/pull/23387)
+* Fixes a bug where the text color of the `ai-primary` and `ai-secondary` button variants would change to the browser's default visited-link color when the button was rendered as a link. [#23567](https://github.com/Yoast/wordpress-seo/pull/23567)
+
+### Other:
+
+* Improves the tooltip arrow styling to avoid conflicting style sheets. [#23205](https://github.com/Yoast/wordpress-seo/pull/23205)
+
+### Non user facing:
+
+* Switches Heroicons imports to individual ESM paths, to reduce the plugin bundle size. [#23292](https://github.com/Yoast/wordpress-seo/pull/23292)
+* Replaces deprecated `defaultProps` with ES6 default parameters across components, for React 19 compatibility. [#23317](https://github.com/Yoast/wordpress-seo/pull/23317)
+* Adds a React render smoke test that mounts every component, runs in CI on React 18.3 and 19.2. [#23320](https://github.com/Yoast/wordpress-seo/pull/23320)
+* Makes `SidebarNavigation.Sidebar` pass extra props to the `nav` element, so the navigation landmark can be named via `aria-label`. [#23333](https://github.com/Yoast/wordpress-seo/pull/23333)
+
 ## 4.5.0
 
 ### Enhancements:
