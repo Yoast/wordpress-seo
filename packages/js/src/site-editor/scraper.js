@@ -69,12 +69,20 @@ function retrieveTargets() {
  * mode (disableMetaboxInBlockEditor: true) the entity meta loads asynchronously
  * after the editor mounts, so we cannot read it synchronously at init time.
  *
- * @param {Object} store The Yoast SEO Redux store.
+ * Once meta is confirmed available, `onMetaReady` is called so the data
+ * collector can enable meta writes — separating navigation hydration (where
+ * writes must be blocked) from genuine user edits.
+ *
+ * @param {Object}   store       The Yoast SEO Redux store.
+ * @param {Function} onMetaReady Called after meta has been loaded and dispatched.
  *
  * @returns {void}
  */
-function dispatchFocusKeyphraseFromMeta( store ) {
+function dispatchFocusKeyphraseFromMeta( store, onMetaReady ) {
 	if ( ! isRestMetaActive() ) {
+		if ( typeof onMetaReady === "function" ) {
+			onMetaReady();
+		}
 		return;
 	}
 
@@ -89,6 +97,12 @@ function dispatchFocusKeyphraseFromMeta( store ) {
 			store.dispatch( setFocusKeyword( AnalysisFields.keyphrase ) );
 		}
 		store.dispatch( setCornerstoneContent( meta._yoast_wpseo_is_cornerstone === "1" ) );
+
+		// Meta is loaded — enable writes so subsequent user edits in the
+		// snippet editor are persisted to post meta.
+		if ( typeof onMetaReady === "function" ) {
+			onMetaReady();
+		}
 	} );
 }
 
@@ -339,7 +353,11 @@ export default function initSiteEditorScraper( store, editorData ) {
 	// loaded, writing false clears the saved _yoast_wpseo_is_cornerstone flag
 	// before dispatchFocusKeyphraseFromMeta reads the actual value.
 	// The meta subscriber below is the sole initializer for cornerstone status.
-	dispatchFocusKeyphraseFromMeta( store );
+	//
+	// enableWrites is passed as onMetaReady: writes to SearchMetadataFields are
+	// gated until AFTER entity meta has been confirmed loaded, so navigation
+	// hydration (ordinary title/excerpt dispatch) cannot overwrite saved SEO meta.
+	dispatchFocusKeyphraseFromMeta( store, dataCollector.enableWrites.bind( dataCollector ) );
 
 	let focusKeyword          = store.getState().focusKeyword;
 	let currentAnalysisData   = "";
@@ -388,10 +406,14 @@ export default function initSiteEditorScraper( store, editorData ) {
 		// Give BlockEditorData time to pick up the new post's blocks,
 		// then refresh snippet data and trigger analysis.
 		setTimeout( () => {
+			// Disable writes before hydrating the new post's data so that the
+			// ordinary title/excerpt dispatch doesn't overwrite saved SEO meta.
+			dataCollector.disableWrites();
+
 			const freshData              = getDataFromCollector( dataCollector );
 			const freshDataWithTemplates = getDataWithTemplates( freshData, snippetEditorTemplates );
 			store.dispatch( updateData( freshDataWithTemplates ) );
-			dispatchFocusKeyphraseFromMeta( store );
+			dispatchFocusKeyphraseFromMeta( store, dataCollector.enableWrites.bind( dataCollector ) );
 			window.YoastSEO.app.refresh();
 		}, 500 );
 	} );

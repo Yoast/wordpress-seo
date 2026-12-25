@@ -1,6 +1,7 @@
 import { get } from "lodash";
 import isKeywordAnalysisActive from "../analysis/isKeywordAnalysisActive";
 import measureTextWidth from "../helpers/measureTextWidth";
+import SearchMetadataFields from "../helpers/fields/SearchMetadataFields";
 
 /**
  * Collects analysis data from the WordPress site editor.
@@ -14,8 +15,14 @@ import measureTextWidth from "../helpers/measureTextWidth";
  * @param {Object} args.store The Yoast SEO Redux store.
  */
 const SiteEditorDataCollector = function( args ) {
-	this._data  = args.data;
-	this._store = args.store;
+	this._data          = args.data;
+	this._store         = args.store;
+	// Writes to SearchMetadataFields (post meta) are gated behind this flag.
+	// It is off during navigation hydration so that the initial dispatch of the
+	// ordinary post title/excerpt does not overwrite the saved SEO title/desc
+	// before dispatchFocusKeyphraseFromMeta has loaded them from entity meta.
+	// enableWrites() is called after the meta subscriber confirms meta is ready.
+	this._writesEnabled = false;
 };
 
 /**
@@ -123,11 +130,56 @@ SiteEditorDataCollector.prototype.getSnippetCite = function() {
 SiteEditorDataCollector.prototype.bindElementEvents = function() {};
 
 /**
- * No-op: snippet data is managed through the Redux store.
+ * Enables meta writes after entity meta has been confirmed loaded.
+ *
+ * Call this once dispatchFocusKeyphraseFromMeta has successfully read entity
+ * meta, so that setDataFromSnippet knows it is safe to persist user edits
+ * without overwriting the loaded SEO title/description.
  *
  * @returns {void}
  */
-SiteEditorDataCollector.prototype.setDataFromSnippet = function() {};
+SiteEditorDataCollector.prototype.enableWrites = function() {
+	this._writesEnabled = true;
+};
+
+/**
+ * Resets the writes gate on navigation so hydration writes for the new post
+ * do not prematurely persist before meta is loaded.
+ *
+ * @returns {void}
+ */
+SiteEditorDataCollector.prototype.disableWrites = function() {
+	this._writesEnabled = false;
+};
+
+/**
+ * Persists snippet field edits to post meta via SearchMetadataFields.
+ *
+ * Only fires when _writesEnabled is true (i.e. after entity meta has been
+ * loaded by dispatchFocusKeyphraseFromMeta), preventing navigation hydration
+ * from overwriting saved SEO title/description with the raw post title/excerpt.
+ *
+ * @param {string} value The new value.
+ * @param {string} type  "snippet_title" | "snippet_meta" | "snippet_cite"
+ *
+ * @returns {void}
+ */
+SiteEditorDataCollector.prototype.setDataFromSnippet = function( value, type ) {
+	if ( ! this._writesEnabled ) {
+		return;
+	}
+
+	switch ( type ) {
+		case "snippet_title":
+			SearchMetadataFields.title = value;
+			break;
+		case "snippet_meta":
+			SearchMetadataFields.description = value;
+			break;
+		default:
+			break;
+	}
+};
 
 /**
  * No-op: snippet data is managed through the Redux store.
