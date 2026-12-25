@@ -612,6 +612,7 @@ final class Article_Test extends TestCase {
 	 */
 	public function test_word_count( $post_content, $post_title, $expected, $message ) {
 		$reflection = new ReflectionMethod( Article::class, 'word_count' );
+		$reflection->setAccessible( true );
 
 		$this->assertSame( $expected, $reflection->invoke( $this->instance, $post_content, $post_title ), $message );
 	}
