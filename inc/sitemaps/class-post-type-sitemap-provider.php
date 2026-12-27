@@ -163,15 +163,9 @@ class WPSEO_Post_Type_Sitemap_Provider implements WPSEO_Sitemap_Provider {
 			throw new OutOfBoundsException( 'Invalid sitemap page requested' );
 		}
 
-		$steps  = min( 100, $max_entries );
 		$offset = ( $current_page > 1 ) ? ( ( $current_page - 1 ) * $max_entries ) : 0;
-		$total  = ( $offset + $max_entries );
 
 		$post_type_entries = $this->get_post_type_count( $post_type );
-
-		if ( $total > $post_type_entries ) {
-			$total = $post_type_entries;
-		}
 
 		if ( $current_page === 1 ) {
 			$links = array_merge( $links, $this->get_first_links( $post_type ) );
@@ -188,17 +182,12 @@ class WPSEO_Post_Type_Sitemap_Provider implements WPSEO_Sitemap_Provider {
 
 		$posts_to_exclude = $this->get_excluded_posts( $type );
 
-		while ( $total > $offset ) {
+		$post_ids = $this->get_post_ids( $post_type, $max_entries, $offset );
 
-			$posts = $this->get_posts( $post_type, $steps, $offset );
+		// Loading the posts in steps limits the memory use.
+		foreach ( array_chunk( $post_ids, 100 ) as $step_ids ) {
 
-			$offset += $steps;
-
-			if ( empty( $posts ) ) {
-				continue;
-			}
-
-			foreach ( $posts as $post ) {
+			foreach ( $this->get_posts( $post_type, $step_ids ) as $post ) {
 
 				if ( in_array( $post->ID, $posts_to_exclude, true ) ) {
 					continue;
@@ -497,15 +486,15 @@ class WPSEO_Post_Type_Sitemap_Provider implements WPSEO_Sitemap_Provider {
 	}
 
 	/**
-	 * Retrieve set of posts with optimized query routine.
+	 * Retrieves the IDs of the posts in a sitemap, in the order of the sitemap.
 	 *
 	 * @param string $post_type Post type to retrieve.
 	 * @param int    $count     Count of posts to retrieve.
 	 * @param int    $offset    Starting offset.
 	 *
-	 * @return object[]
+	 * @return string[] The post IDs.
 	 */
-	protected function get_posts( $post_type, $count, $offset ) {
+	protected function get_post_ids( $post_type, $count, $offset ) {
 
 		global $wpdb;
 
@@ -542,28 +531,44 @@ class WPSEO_Post_Type_Sitemap_Provider implements WPSEO_Sitemap_Provider {
 		 * Also see {@link http://explainextended.com/2009/10/23/mysql-order-by-limit-performance-late-row-lookups/}.
 		 */
 		$sql = "
-			SELECT l.ID, post_title, post_content, post_name, post_parent, post_author, post_status, post_modified_gmt, post_date, post_date_gmt
-			FROM (
-				SELECT {$wpdb->posts}.ID
-				FROM {$wpdb->posts}
-				{$join_filter}
-				{$where}
-					{$where_filter}
-				ORDER BY {$wpdb->posts}.post_modified ASC LIMIT %d OFFSET %d
-			)
-			o JOIN {$wpdb->posts} l ON l.ID = o.ID
+			SELECT {$wpdb->posts}.ID
+			FROM {$wpdb->posts}
+			{$join_filter}
+			{$where}
+				{$where_filter}
+			ORDER BY {$wpdb->posts}.post_modified ASC LIMIT %d OFFSET %d
 		";
 
-		$posts = $wpdb->get_results( $wpdb->prepare( $sql, $count, $offset ) );
+		return $wpdb->get_col( $wpdb->prepare( $sql, $count, $offset ) );
+	}
 
-		$post_ids = [];
+	/**
+	 * Retrieves the posts with the given IDs, in the order of the sitemap.
+	 *
+	 * @param string   $post_type Post type to retrieve.
+	 * @param string[] $post_ids  The post IDs, at least one.
+	 *
+	 * @return WP_Post[] The posts.
+	 */
+	protected function get_posts( $post_type, $post_ids ) {
+
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Reason: Only the fields that a sitemap needs.
+		$posts = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT ID, post_title, post_content, post_name, post_parent, post_author, post_status, post_modified_gmt, post_date, post_date_gmt
+				FROM {$wpdb->posts}
+				WHERE ID IN ( " . implode( ', ', array_fill( 0, count( $post_ids ), '%d' ) ) . ' )
+				ORDER BY post_modified ASC',
+				$post_ids,
+			),
+		);
 
 		foreach ( $posts as $post_index => $post ) {
 			$post->post_type      = $post_type;
 			$sanitized_post       = sanitize_post( $post, 'raw' );
 			$posts[ $post_index ] = new WP_Post( $sanitized_post );
-
-			$post_ids[] = $sanitized_post->ID;
 		}
 
 		/**
