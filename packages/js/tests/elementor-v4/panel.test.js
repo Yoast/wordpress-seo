@@ -20,6 +20,7 @@ describe( "initializePanelV4", () => {
 		expect( arg.id ).toBe( "yoast-seo" );
 		expect( typeof arg.label ).toBe( "string" );
 		expect( typeof arg.component ).toBe( "function" );
+		expect( arg.panel ).toBe( "atomic" );
 	} );
 
 	it( "does nothing when window.elementorV2 is not defined", () => {
