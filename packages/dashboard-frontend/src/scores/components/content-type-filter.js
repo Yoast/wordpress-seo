@@ -4,7 +4,7 @@ import { AutocompleteField } from "@yoast/ui-library";
 import { replace, unescape } from "lodash";
 
 /**
- * @type {import("../index").ContentType} ContentType
+ * @type {import("../../index").ContentType} ContentType
  */
 
 

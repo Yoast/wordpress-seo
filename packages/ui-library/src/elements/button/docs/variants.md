@@ -39,5 +39,9 @@ In our user interfaces, we distinguish five different button variants:
 
   > Example actions: *Generate SEO titles* or *Generate meta descriptions*.
 
+  The button has its own background, so it stays white on any background. To change it, set these CSS variables on the button or any of its parents, with any `background` value (e.g. a color or a gradient):
+  - `--yst-button-ai-secondary-background`: the background, white by default.
+  - `--yst-button-ai-secondary-hover-background`: the background on hover, the light AI gradient by default.
+
 **Accessibility**<br>
 All button variants have a clear hover and focus state, to help users with motor impairments understand which element they are interacting with.

@@ -2,6 +2,7 @@ import styled from "styled-components";
 import { getDirectionalStyle } from "@yoast/helpers";
 import { colors } from "@yoast/style-guide";
 import { Button, VariableEditorInputContainer } from "@yoast/components";
+import { warnDeprecated } from "./helpers/warnDeprecated";
 
 const greyPlaceholderColor = "#707070";
 
@@ -44,7 +45,8 @@ export const FormSection = styled.div`
 	margin: 16px 0 0 0;
 `;
 
-export const StandardButton = styled( Button )`
+// The buttons below build on this base, so it must not log a warning itself.
+const StandardButtonBase = styled( Button )`
 	color: #303030;
 	box-sizing: border-box;
 	border-radius: 4px;
@@ -60,9 +62,23 @@ export const StandardButton = styled( Button )`
 	padding: 0 0.5em;
 `;
 
-export const TriggerReplacementVariableSuggestionsButton = styled( StandardButton )`
+/**
+ * @deprecated Unused. Do not use in new code.
+ */
+export const StandardButton = styled( StandardButtonBase ).attrs( () => {
+	warnDeprecated( "StandardButton" );
+	return {};
+} )``;
+
+/**
+ * @deprecated Unused. Do not use in new code.
+ */
+export const TriggerReplacementVariableSuggestionsButton = styled( StandardButtonBase ).attrs( () => {
+	warnDeprecated( "TriggerReplacementVariableSuggestionsButton" );
+	return {};
+} )`
 	font-size: 13px;
-	margin-bottom: 0; /* Override StandardButton margin instead of changing that. */
+	margin-bottom: 0; /* Override StandardButtonBase margin instead of changing that. */
 	& svg {
 		${ getDirectionalStyle( "margin-right", "margin-left" ) }: 7px;
 		fill: ${ colors.$color_grey_dark };

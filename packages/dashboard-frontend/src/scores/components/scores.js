@@ -7,10 +7,10 @@ import { TermFilter } from "./term-filter";
 import { ErrorAlert } from "../../components/error-alert";
 
 /**
- * @type {import("../index").ContentType} ContentType
- * @type {import("../index").Taxonomy} Taxonomy
- * @type {import("../index").Term} Term
- * @type {import("../index").AnalysisType} AnalysisType
+ * @type {import("../../index").ContentType} ContentType
+ * @type {import("../../index").Taxonomy} Taxonomy
+ * @type {import("../../index").Term} Term
+ * @type {import("../../index").AnalysisType} AnalysisType
  */
 
 /**
@@ -39,8 +39,8 @@ const prepareScoreData = ( data ) => data?.scores;
 /**
  * @param {AnalysisType} analysisType The analysis type. Either "seo" or "readability".
  * @param {ContentType[]} contentTypes The content types. May not be empty.
- * @param {import("../services/data-provider")} dataProvider The data provider.
- * @param {import("../services/remote-data-provider")} remoteDataProvider The remote data provider.
+ * @param {import("../../services/data-provider")} dataProvider The data provider.
+ * @param {import("../../services/remote-data-provider")} remoteDataProvider The remote data provider.
  * @returns {JSX.Element} The element.
  */
 export const Scores = ( { analysisType, contentTypes, dataProvider, remoteDataProvider } ) => {
@@ -58,7 +58,7 @@ export const Scores = ( { analysisType, contentTypes, dataProvider, remoteDataPr
 
 	useEffect( () => {
 		// Reset the selected term when the selected content type changes.
-		setSelectedTerm( undefined ); // eslint-disable-line no-undefined
+		setSelectedTerm( undefined );
 	}, [ selectedContentType?.name ] );
 
 	return (

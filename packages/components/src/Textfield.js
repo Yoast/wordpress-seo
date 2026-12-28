@@ -1,12 +1,15 @@
 import React from "react";
 import PropTypes from "prop-types";
 
-import Label from "./Label";
+import { BaseLabel } from "./Label";
 import Input from "./input/Input";
-import Textarea from "./Textarea";
+import { BaseTextarea } from "./Textarea";
+import { warnDeprecated } from "./warnDeprecated";
 
 /**
  * Represents the Textfield composite component.
+ *
+ * @deprecated Unused. Do not use in new code.
  */
 class Textfield extends React.Component {
 	/**
@@ -17,6 +20,7 @@ class Textfield extends React.Component {
 	 */
 	constructor( props ) {
 		super( props );
+		warnDeprecated( "Textfield" );
 		this.optionalAttributes = this.parseOptionalAttributes();
 	}
 
@@ -34,7 +38,7 @@ class Textfield extends React.Component {
 
 		return (
 			<div { ...this.optionalAttributes.container }>
-				<Label for={ this.props.name } optionalAttributes={ this.optionalAttributes.label }>{ this.props.label }</Label>
+				<BaseLabel for={ this.props.name } optionalAttributes={ this.optionalAttributes.label }>{ this.props.label }</BaseLabel>
 				{ this.getTextField() }
 			</div>
 		);
@@ -49,7 +53,7 @@ class Textfield extends React.Component {
 		if ( this.props.multiline === true ) {
 			return (
 				<div>
-					<Textarea
+					<BaseTextarea
 						name={ this.props.name }
 						id={ this.props.name }
 						onChange={ this.props.onChange }

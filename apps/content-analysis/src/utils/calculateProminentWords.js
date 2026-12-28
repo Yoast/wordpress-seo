@@ -1,16 +1,6 @@
-import { isEqual, take } from "lodash-es";
-import getLanguage from "yoastseo/src/languageProcessing/helpers/language/getLanguage";
-import {
-	collapseProminentWordsOnStem,
-	filterProminentWords,
-	getProminentWords,
-	getProminentWordsFromPaperAttributes,
-	retrieveAbbreviations,
-	sortProminentWords,
-} from "yoastseo/src/languageProcessing/helpers/prominentWords/determineProminentWords";
-import { getSubheadingsTopLevel, removeSubheadingsTopLevel } from "yoastseo/src/languageProcessing/helpers/html/getSubheadings";
-import getMorphologyData from "yoastspec/specHelpers/getMorphologyData";
-import getResearcher from "yoastspec/specHelpers/getResearcher";
+import { isEqual } from "lodash-es";
+import { Paper } from "yoastseo";
+import { prepareResearcher } from "./prepareResearcher";
 
 // Cache the relevant words.
 let previousProminentWordsInternalLinking = {
@@ -30,106 +20,31 @@ let previousProminentWordsInsights = {
 };
 
 /**
- * Rounds number to four decimals.
- *
- * @param {number} number The number to be rounded.
- *
- * @returns {number} The rounded number.
+ * @typedef {import("yoastseo/src/languageProcessing/values/ProminentWord").default} ProminentWord
  */
-function formatNumber( number ) {
-	if ( Math.round( number ) === number ) {
-		return number;
-	}
-
-	return Math.round( number * 10000 ) / 10000;
-}
 
 /**
- * Calculates all properties for the relevant word objects.
+ * Calculates the prominent words with the same researches the plugin uses, so the app shows what the plugin computes.
+ * Morphology data is always added: prominent words are only used in Premium, where the data is always available.
  *
- * @param {Paper}   paper           The paper to analyse.
- * @param {boolean} internalLinking Whether the paper should be processed as for internal linking (true) or for insights (false).
+ * @param {Object}  paper           The paper data from the store.
+ * @param {boolean} internalLinking Whether to get the prominent words for internal linking (true) or for Insights (false).
  *
- * @returns {Object} The relevant word objects.
+ * @returns {{word: string, stem: string, occurrences: number}[]} The prominent words.
  */
 function calculateProminentWords( paper, internalLinking ) {
-	let text = paper.text;
-	const language = getLanguage( paper.locale );
-	const morphologyData = getMorphologyData( language );
-	const Researcher = getResearcher( language );
-	const languageResearcher = new Researcher( paper );
-	// We always provide the morphology data here as the prominent words functionality only available in Premium,
-	// Where we can assume that the data is always available in real world situation.
-	languageResearcher.addResearchData( "morphology", morphologyData );
+	const researcher = prepareResearcher( Paper.parse( paper ), true );
 
-	const functionWords = languageResearcher.getConfig( "functionWords" );
-	// An optional custom helper to return custom function to return the stem of a word.
-	const customStemmer = languageResearcher.getHelper( "customGetStemmer" );
-	const stemmer = customStemmer ? customStemmer( languageResearcher ) : languageResearcher.getHelper( "getStemmer" )( languageResearcher );
-	// An optional custom helper to get words from the text.
-	const getWordsCustomHelper = languageResearcher.getHelper( "getWordsCustomHelper" );
+	/** @type {ProminentWord[]} */
+	const prominentWords = internalLinking
+		? researcher.getResearch( "getProminentWordsForInternalLinking" ).prominentWords
+		: researcher.getResearch( "getProminentWordsForInsights" );
 
-	const subheadings = getSubheadingsTopLevel( text ).map( subheading => subheading[ 2 ] );
-
-	const attributes = internalLinking ? [
-		paper.keyword,
-		paper.synonyms,
-		paper.description,
-		paper.title,
-		subheadings.join( " " ),
-	] : [];
-
-	text = internalLinking ? removeSubheadingsTopLevel( text ) : text;
-
-	const abbreviations = getWordsCustomHelper ? [] : retrieveAbbreviations( text.concat( attributes.join( " " ) ) );
-
-	const relevantWordsFromText = internalLinking
-		? getProminentWords( removeSubheadingsTopLevel( text ), abbreviations, stemmer, functionWords, getWordsCustomHelper )
-		: getProminentWords( text, abbreviations, stemmer, functionWords, getWordsCustomHelper );
-
-	let relevantWordsFromPaperAttributes = [];
-
-	if ( internalLinking ) {
-		relevantWordsFromPaperAttributes = getProminentWordsFromPaperAttributes(
-			attributes,
-			abbreviations,
-			stemmer,
-			functionWords,
-			getWordsCustomHelper,
-		);
-
-		/*
-		 * Analogous to the research src/researches/relevantWords.js, all relevant words that come from paper attributes
-		 * (and not from text) get a times-3 number of occurrences to support the idea that they are more important than
-		 * the words coming from the text. For instance, if a word occurs twice in paper attributes it receives
-		 * number_of_occurrences = 6.
-		 */
-		relevantWordsFromPaperAttributes.forEach( relevantWord => relevantWord.setOccurrences( relevantWord.getOccurrences() * 3 ) );
-	}
-
-	const collapsedWords = collapseProminentWordsOnStem( relevantWordsFromPaperAttributes.concat( relevantWordsFromText ) );
-	sortProminentWords( collapsedWords );
-
-	/*
-	 * For Internal linking:
-	 * Analogous to the research src/researches/relevantWords.js, we limit the number of relevant words in consideration
-	 * to 100, i.e. we take 100 first relevant words from the list sorted by number of occurrences first and then
-	 * alphabetically and we only take words that occur 2 or more times.
-	 * For Insights:
-	 * Analogous to the research src/researches/getProminentWordsForInsights.js, we limit the number of relevant words
-	 * in consideration to 20 and we only take words that occur 5 or more times.
-	 */
-	const relevantWords = internalLinking
-		? take( filterProminentWords( collapsedWords, 2 ), 100 )
-		: take( filterProminentWords( collapsedWords, 5 ), 20 );
-
-	return relevantWords.map( ( word ) => {
-		return {
-			word: word.getWord(),
-			stem: word.getStem(),
-			occurrences: word.getOccurrences(),
-		};
-	} );
+	return prominentWords.map( word => ( {
+		word: word.getWord(),
+		stem: word.getStem(),
+		occurrences: word.getOccurrences(),
+	} ) );
 }
 
 /**

@@ -1,14 +1,15 @@
 import React from "react";
 import PropTypes from "prop-types";
+import { warnDeprecated } from "./warnDeprecated";
 
 /**
- * Represents the textarea HTML element.
+ * Represents the textarea HTML element, without the deprecation warning, for the deprecated components that use it.
  *
  * @param {Object} props The properties to use.
  * @returns {JSX} A representation of the textarea HTML element based on the passed props.
  * @constructor
  */
-class Textarea extends React.Component {
+export class BaseTextarea extends React.Component {
 	/**
 	 * Textarea component constructor.
 	 *
@@ -64,7 +65,7 @@ class Textarea extends React.Component {
  *
  * @type {{name: string, value: string, onChange:function, optionalAttributes: object}}
  */
-Textarea.propTypes = {
+BaseTextarea.propTypes = {
 	name: PropTypes.string,
 	value: PropTypes.string,
 	onChange: PropTypes.func,
@@ -77,12 +78,29 @@ Textarea.propTypes = {
  *
  * @type {{name: string, value: string, optionalAttributes: object}}
  */
-Textarea.defaultProps = {
+BaseTextarea.defaultProps = {
 	name: "textarea",
 	value: "",
 	hasFocus: false,
 	onChange: null,
 	optionalAttributes: {},
 };
+
+/**
+ * Represents the textarea HTML element.
+ *
+ * @deprecated Unused. Do not use in new code.
+ */
+class Textarea extends BaseTextarea {
+	/**
+	 * Textarea component constructor.
+	 *
+	 * @param {Object} props The component's props.
+	 */
+	constructor( props ) {
+		super( props );
+		warnDeprecated( "Textarea" );
+	}
+}
 
 export default Textarea;

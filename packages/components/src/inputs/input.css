@@ -2,7 +2,6 @@
 	--yoast-color-placeholder: #707070;
 }
 
-.yoast .yoast-field-group__textarea,
 .yoast .yoast-field-group__inputfield {
 	width: 100%;
 	font-size: var(--yoast-font-size-default);
@@ -14,7 +13,6 @@
 	border-radius: 0;
 }
 
-.yoast .yoast-field-group__textarea:focus,
 .yoast .yoast-field-group__inputfield:focus {
 	box-shadow: var(--yoast-color-focus);
 	outline: none;
@@ -26,10 +24,6 @@
 
 .yoast-field-group__inputfield {
 	height: 40px;
-}
-
-.yoast-field-group__textarea {
-	min-height: 200px;
 }
 
 .yoast input + .description,

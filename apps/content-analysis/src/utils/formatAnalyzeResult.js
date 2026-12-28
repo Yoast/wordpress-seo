@@ -34,6 +34,10 @@ function mapResult( result ) {
 	result.rating = scoreToRating( result.score );
 	result.hasMarks = result.hasMarks();
 	result.marker = result.getMarker();
+	// The AnalysisList component expects booleans here; on the result object these names are methods, so they are always truthy.
+	result.hasBetaBadge = result.isBeta();
+	result.hasJumps = result.hasJumps();
+	result.hasAIFixes = result.isOptimizable();
 
 	// Because of inconsistency between YoastSEO and yoast-components.
 	if ( result.rating === "ok" ) {

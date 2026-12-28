@@ -20,10 +20,6 @@ export * from "./new-badge";
 export * from "./premium-badge";
 export * from "./beta-badge";
 
-
-// Referenced index.js explicitly due to case-sensitive path conflicts.
-export * from "./toggle/index.js";
-
 export {
 	StyledSection,
 	StyledSectionBase,
@@ -63,6 +59,7 @@ export { default as Heading } from "./Heading";
 export { default as HelpText } from "./HelpText";
 export { default as Icon } from "./Icon";
 export { default as IconButtonBase } from "./IconButtonBase";
+// Deprecated, kept in place because moving them changes the generated styled-components class names.
 export { default as IconButtonToggle } from "./IconButtonToggle.js";
 export { default as IconCTAEditButton } from "./IconCTAEditButton.js";
 export { default as IFrame } from "./IFrame";
@@ -103,6 +100,3 @@ export { Row } from "./table/Row";
 
 export { default as ScreenReaderText } from "./a11y/ScreenReaderText";
 export { default as ScreenReaderShortcut } from "./a11y/ScreenReaderShortcut";
-
-// Deprecated:
-export { default as KeywordSuggestions } from "./WordOccurrenceInsights";

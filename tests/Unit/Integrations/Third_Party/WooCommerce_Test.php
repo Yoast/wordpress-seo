@@ -175,6 +175,62 @@ final class WooCommerce_Test extends TestCase {
 		$this->assertNotFalse( Monkey\Filters\has( 'wpseo_frontend_page_type_simple_page_id', [ $this->instance, 'get_page_id' ] ) );
 		$this->assertNotFalse( Monkey\Filters\has( 'wpseo_title', [ $this->instance, 'title' ] ) );
 		$this->assertNotFalse( Monkey\Filters\has( 'wpseo_metadesc', [ $this->instance, 'description' ] ) );
+		$this->assertNotFalse( Monkey\Filters\has( 'woocommerce_open_graph_tags', [ $this->instance, 'remove_woocommerce_og_type' ] ) );
+	}
+
+	/**
+	 * Tests that WooCommerce's og:type group is removed when Yoast SEO outputs Open Graph tags.
+	 *
+	 * @covers ::remove_woocommerce_og_type
+	 *
+	 * @return void
+	 */
+	public function test_remove_woocommerce_og_type() {
+		$this->options->expects( 'get' )->once()->with( 'opengraph' )->andReturn( true );
+
+		$tags = [
+			[ 'og:title' => 'Shop' ],
+			[ 'og:type' => 'website' ],
+			[ 'og:url' => 'https://example.com/shop/' ],
+			[ 'twitter:card' => 'summary' ],
+		];
+
+		$expected = [
+			[ 'og:title' => 'Shop' ],
+			[ 'og:url' => 'https://example.com/shop/' ],
+			[ 'twitter:card' => 'summary' ],
+		];
+
+		$this->assertSame( $expected, $this->instance->remove_woocommerce_og_type( $tags ) );
+	}
+
+	/**
+	 * Tests that WooCommerce's og:type group is kept when Yoast SEO's Open Graph output is off.
+	 *
+	 * @covers ::remove_woocommerce_og_type
+	 *
+	 * @return void
+	 */
+	public function test_remove_woocommerce_og_type_opengraph_disabled() {
+		$this->options->expects( 'get' )->once()->with( 'opengraph' )->andReturn( false );
+
+		$tags = [
+			[ 'og:title' => 'Shop' ],
+			[ 'og:type' => 'website' ],
+		];
+
+		$this->assertSame( $tags, $this->instance->remove_woocommerce_og_type( $tags ) );
+	}
+
+	/**
+	 * Tests that a non-array value from another filter is passed on unchanged.
+	 *
+	 * @covers ::remove_woocommerce_og_type
+	 *
+	 * @return void
+	 */
+	public function test_remove_woocommerce_og_type_not_an_array() {
+		$this->assertNull( $this->instance->remove_woocommerce_og_type( null ) );
 	}
 
 	/**

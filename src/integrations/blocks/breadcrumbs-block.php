@@ -122,6 +122,15 @@ class Breadcrumbs_Block extends Dynamic_Block_V3 {
 			$class_name .= ' ' . \esc_attr( $attributes['className'] );
 		}
 
-		return '<div class="' . $class_name . '">' . $presenter->present() . '</div>';
+		// Block output passes through do_shortcode(), so encode square brackets to keep crumb text from running shortcodes.
+		$breadcrumbs = \strtr(
+			$presenter->present(),
+			[
+				'[' => '&#91;',
+				']' => '&#93;',
+			],
+		);
+
+		return '<div class="' . $class_name . '">' . $breadcrumbs . '</div>';
 	}
 }

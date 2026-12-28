@@ -38,6 +38,20 @@ describe( "Matches keyphrase in SEO title", function() {
 		expect( result.position ).toBe( 0 );
 	} );
 
+	it( "does not treat a space as a period in a keyphrase with a period", function() {
+		const mockPaper = new Paper( "", {
+			keyword: "Ubuntu 26.04 available",
+			title: "Ubuntu 26 04 available for VPS",
+			locale: "en_EN",
+		} );
+		const researcher = new Researcher( mockPaper );
+		researcher.addResearchData( "morphology", morphologyData );
+
+		result = findKeyphraseInSEOTitle( mockPaper, researcher );
+		expect( result.exactMatchFound ).toBe( false );
+		expect( result.allWordsFound ).toBe( false );
+	} );
+
 	it( "returns the exact match and its position", function() {
 		const mockPaper = new Paper( "", {
 			keyword: "keyword",

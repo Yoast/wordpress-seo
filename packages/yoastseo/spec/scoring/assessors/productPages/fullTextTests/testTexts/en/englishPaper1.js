@@ -103,11 +103,6 @@ const expectedResults = {
 		score: 9,
 		resultText: "<a href='https://yoa.st/4lw' target='_blank'>SKU</a>: Your product has a SKU. Good job!",
 	},
-	imageKeyphrase: {
-		isApplicable: true,
-		score: 9,
-		resultText: "<a href='https://yoa.st/shopify22' target='_blank'>Keyphrase in image alt attributes</a>: Good job!",
-	},
 	imageCount: {
 		isApplicable: true,
 		score: 9,
@@ -116,7 +111,7 @@ const expectedResults = {
 	imageAltTags: {
 		isApplicable: true,
 		score: 3,
-		resultText: "<a href='https://yoa.st/shopify40' target='_blank'>Image alt attributes</a>: One image doesn't have alt attributes." +
+		resultText: "<a href='https://yoa.st/shopify40' target='_blank'>Image alt attributes</a>: 1 image out of 4 doesn't have alt attributes." +
 			" <a href='https://yoa.st/shopify41' target='_blank'>Add alt attributes to your images</a>!",
 	},
 	keyphraseDistribution: {

@@ -117,14 +117,14 @@
 			yst-px-3
 			yst-py-2
 			yst-text-slate-700;
+		}
 
-			&--active {
-				@apply yst-bg-slate-200;
-			}
+		.yst-autocomplete__option--active {
+			@apply yst-bg-slate-200;
+		}
 
-			&--selected {
-				@apply yst-bg-primary-500 yst-text-white;
-			}
+		.yst-autocomplete__option--selected {
+			@apply yst-bg-primary-500 yst-text-white;
 		}
 
 		.yst-select__option-label {
