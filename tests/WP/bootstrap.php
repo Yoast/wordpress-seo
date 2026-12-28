@@ -41,6 +41,10 @@ return [
 		'dependencies' => [],
 		'version'      => 'test',
 	],
+	'elementor-v4.js' => [
+		'dependencies' => [],
+		'version'      => 'test',
+	],
 ];
 ",
 		'src/generated/assets/externals.php'              => '<?php return [];',
