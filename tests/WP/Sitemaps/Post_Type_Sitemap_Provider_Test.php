@@ -607,6 +607,8 @@ final class Post_Type_Sitemap_Provider_Test extends TestCase {
 	/**
 	 * Posts that share post_modified must not be repeated or skipped across offsets.
 	 *
+	 * MySQL only showed the unstable order with many tied rows, hence the 1000 posts.
+	 *
 	 * @covers ::get_posts
 	 *
 	 * @return void
@@ -615,60 +617,27 @@ final class Post_Type_Sitemap_Provider_Test extends TestCase {
 		global $wpdb;
 
 		$post_type = 'yoast_tie_test';
-		$ids       = [];
+		$tied      = '2020-01-01 00:00:00';
 
-		for ( $i = 0; $i < 5; $i++ ) {
-			$ids[] = $this->factory->post->create(
-				[
-					'post_type'   => $post_type,
-					'post_status' => 'publish',
-				],
-			);
-		}
-
-		$tied = '2020-01-01 00:00:00';
-
-		foreach ( $ids as $id ) {
-			$wpdb->update(
+		for ( $i = 0; $i < 1000; $i++ ) {
+			$wpdb->insert(
 				$wpdb->posts,
 				[
-					'post_modified'     => $tied,
-					'post_modified_gmt' => $tied,
+					'post_type'     => $post_type,
+					'post_status'   => 'publish',
+					'post_date'     => $tied,
+					'post_modified' => $tied,
 				],
-				[ 'ID' => $id ],
-				[ '%s', '%s' ],
-				[ '%d' ],
 			);
 		}
 
 		$provider = new Post_Type_Sitemap_Provider_Double();
 		$seen     = [];
-		$queries  = [];
-		$order_by = "{$wpdb->posts}.post_modified ASC, {$wpdb->posts}.ID ASC";
-		$listener = static function ( $query ) use ( &$queries, $order_by ) {
-			if ( \strpos( $query, $order_by ) !== false ) {
-				$queries[] = $query;
-			}
 
-			return $query;
-		};
-
-		\add_filter( 'query', $listener );
-
-		for ( $offset = 0; $offset < 6; $offset += 2 ) {
-			foreach ( $provider->get_posts( $post_type, 2, $offset ) as $post ) {
-				$seen[] = (int) $post->ID;
-			}
+		for ( $offset = 0; $offset < 1000; $offset += 100 ) {
+			$seen = \array_merge( $seen, \wp_list_pluck( $provider->get_posts( $post_type, 100, $offset ), 'ID' ) );
 		}
 
-		\remove_filter( 'query', $listener );
-
-		\sort( $ids );
-		$unique = $seen;
-		\sort( $unique );
-
-		$this->assertNotEmpty( $queries );
-		$this->assertSame( $ids, \array_values( \array_unique( $unique ) ) );
-		$this->assertCount( \count( $ids ), $seen );
+		$this->assertCount( 1000, \array_unique( $seen ) );
 	}
 }
