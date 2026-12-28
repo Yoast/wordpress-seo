@@ -10,6 +10,7 @@ import { registerElementorUIHookAfter, registerElementorUIHookBefore } from "../
 import { isFormId, isFormIdEqualToDocumentId } from "../elementor/helpers/is-form-id";
 import { handleEditorChange, debouncedHandleEditorChange } from "./change-handler";
 import { resetMarks, getWidgetMap } from "./marks";
+import { initializePanelV4 } from "./panel";
 
 // Expose V4 utilities so premium's mark applicator can locate widgets by ID
 // without re-implementing the content-walker tree traversal.
@@ -87,6 +88,11 @@ function initializeElementorV4() {
 
 	handleEditorChange();
 }
+
+// Inject the Yoast SEO tab into the V4 atomic elements panel.
+// Called at module load time: the elementor-v2-editor-elements-panel dependency
+// guarantees window.elementorV2 is ready before this script runs.
+initializePanelV4();
 
 jQuery( window ).on( "elementor:init", () => {
 	window.elementor.on( "panel:init", () => {

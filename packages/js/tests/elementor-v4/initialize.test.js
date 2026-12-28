@@ -27,6 +27,9 @@ jest.mock( "../../src/elementor-v4/marks", () => ( {
 	resetMarks: mockResetMarks,
 	getWidgetMap: mockGetWidgetMap,
 } ) );
+jest.mock( "../../src/elementor-v4/panel", () => ( {
+	initializePanelV4: jest.fn(),
+} ) );
 
 describe( "elementor-v4 initialize — first-load content observer", () => {
 	it( "observes the preview DOM and triggers extraction on attach-preview", () => {
