@@ -1,7 +1,8 @@
-import { createElement } from "@wordpress/element";
+import { createElement, useLayoutEffect } from "@wordpress/element";
 import { __ } from "@wordpress/i18n";
+import { REACT_PANEL_ELEMENT_ID } from "../elementor/components/YoastPanelView";
 
-const YOAST_PANEL_ELEMENT_ID = "yoast-elementor-react-panel";
+const YOAST_PANEL_ELEMENT_ID = "yoast-elementor-v4-react-panel";
 
 /**
  * React component for the Yoast SEO tab in the Elementor V4 atomic elements panel.
@@ -12,6 +13,15 @@ const YOAST_PANEL_ELEMENT_ID = "yoast-elementor-react-panel";
  * @returns {JSX.Element} The panel container.
  */
 function YoastElementorV4Panel() {
+	useLayoutEffect( () => {
+		// The legacy elements-panel div stays in the DOM after visiting that panel,
+		// keeping its portal active. If both portals render simultaneously the slot
+		// receives two Fill registrations and shows all content (including EditorIntro)
+		// twice. Removing the legacy div here deactivates it before first paint.
+		// showYoastPanelAnalysis() recreates the div on demand when the user returns.
+		document.getElementById( REACT_PANEL_ELEMENT_ID )?.remove();
+	}, [] );
+
 	return createElement( "div", {
 		id: YOAST_PANEL_ELEMENT_ID,
 		className: "yoast yoast-elementor-panel__fills",
