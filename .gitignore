@@ -115,3 +115,7 @@ dependencies.md
 # AI
 ############
 /.claude/
+
+# Local development stub server TLS files
+/apps/components/privatekey.pem
+/apps/components/certificate.pem

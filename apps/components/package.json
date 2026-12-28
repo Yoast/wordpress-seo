@@ -7,6 +7,7 @@
   "license": "GPL",
   "private": true,
   "scripts": {
+    "prestart": "umask 077 && openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=localhost -keyout privatekey.pem -out certificate.pem",
     "start": "concurrently --kill-others \"stubby -d stubby/endpoints.yaml -k privatekey.pem -c certificate.pem\" \"webpack-dev-server --mode=development\"",
     "test": "jest"
   },

@@ -32,8 +32,8 @@ class SEMrush_Client extends OAuth_Client {
 	public function __construct( Options_Helper $options_helper, WP_Remote_Handler $wp_remote_handler ) {
 		$provider = new GenericProvider(
 			[
-				'clientId'                => 'yoast',
-				'clientSecret'            => 'YdqNsWwnP4vE54WO1ugThKEjGMxMAHJt',
+				'clientId'                => \getenv( 'YOAST_SEMRUSH_CLIENT_ID' ) ?: '',
+				'clientSecret'            => \getenv( 'YOAST_SEMRUSH_CLIENT_SECRET' ) ?: '',
 				'redirectUri'             => 'https://oauth.semrush.com/oauth2/yoast/success',
 				'urlAuthorize'            => 'https://oauth.semrush.com/oauth2/authorize',
 				'urlAccessToken'          => 'https://oauth.semrush.com/oauth2/access_token',
