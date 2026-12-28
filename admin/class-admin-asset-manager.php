@@ -298,7 +298,7 @@ class WPSEO_Admin_Asset_Manager {
 			'elementor-v4'             => array_merge(
 				[ self::PREFIX . 'elementor' ],
 				$elementor_dependencies,
-				\wp_script_is( 'elementor-v2-editor-elements-panel', 'registered' ) ? [ 'elementor-v2-editor-elements-panel' ] : []
+				wp_script_is( 'elementor-v2-editor-elements-panel', 'registered' ) ? [ 'elementor-v2-editor-elements-panel' ] : [],
 			),
 			'indexation'               => [
 				'jquery-ui-core',
