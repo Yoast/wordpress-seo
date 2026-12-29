@@ -8,6 +8,7 @@ const mockHandleEditorChange = jest.fn();
 const mockDebouncedHandleEditorChange = jest.fn();
 const mockResetMarks = jest.fn();
 const mockGetWidgetMap = jest.fn();
+const mockInitializePanelV4 = jest.fn();
 
 jest.mock( "../../src/elementor/helpers/hooks", () => ( {
 	registerElementorUIHookAfter: ( id, key, callback ) => {
@@ -26,6 +27,9 @@ jest.mock( "../../src/elementor-v4/change-handler", () => ( {
 jest.mock( "../../src/elementor-v4/marks", () => ( {
 	resetMarks: mockResetMarks,
 	getWidgetMap: mockGetWidgetMap,
+} ) );
+jest.mock( "../../src/elementor-v4/panel", () => ( {
+	initializePanelV4: mockInitializePanelV4,
 } ) );
 
 describe( "elementor-v4 initialize — first-load content observer", () => {
