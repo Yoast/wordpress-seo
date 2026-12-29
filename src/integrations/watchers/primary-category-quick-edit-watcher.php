@@ -3,6 +3,7 @@
 namespace Yoast\WP\SEO\Integrations\Watchers;
 
 use WP_Post;
+use WP_Term;
 use WPSEO_Meta;
 use Yoast\WP\SEO\Builders\Indexable_Hierarchy_Builder;
 use Yoast\WP\SEO\Conditionals\Admin\Doing_Post_Quick_Edit_Save_Conditional;
@@ -127,8 +128,9 @@ class Primary_Category_Quick_Edit_Watcher implements Integration_Interface {
 			return;
 		}
 
-		// The primary category isn't removed.
-		if ( \in_array( (string) $primary_category, $tt_ids, true ) ) {
+		// The primary category isn't removed. Compare term taxonomy IDs, because those can differ from term IDs.
+		$primary_term = \get_term( (int) $primary_category, $main_taxonomy );
+		if ( $primary_term instanceof WP_Term && \in_array( (int) $primary_term->term_taxonomy_id, \array_map( 'intval', $tt_ids ), true ) ) {
 			return;
 		}
 
