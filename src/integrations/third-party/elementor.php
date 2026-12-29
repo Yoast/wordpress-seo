@@ -523,6 +523,20 @@ class Elementor implements Integration_Interface {
 	}
 
 	/**
+	 * Returns the raw ELEMENTOR_VERSION string, or null when Elementor is not loaded.
+	 *
+	 * Extracted so unit tests can stub it without defining a PHP constant.
+	 *
+	 * @return string|null The version string, or null.
+	 */
+	protected function get_elementor_version(): ?string {
+		if ( ! \defined( 'ELEMENTOR_VERSION' ) ) {
+			return null;
+		}
+		return \ELEMENTOR_VERSION;
+	}
+
+	/**
 	 * Checks whether the current Elementor version supports the panel:'atomic' filter in injectTab().
 	 *
 	 * Elementor 4.4.x has the editorElementsPanel.injectTab() API but ignores the panel
@@ -533,12 +547,13 @@ class Elementor implements Integration_Interface {
 	 * @return bool Whether the atomic panel injection should be used.
 	 */
 	private function is_elementor_atomic_panel_supported(): bool {
-		if ( ! \defined( 'ELEMENTOR_VERSION' ) ) {
+		$version_string = $this->get_elementor_version();
+		if ( $version_string === null ) {
 			return false;
 		}
 
 		$matches = [];
-		$version = ( \preg_match( '/^([0-9]+.[0-9]+.[0-9]+)/', \ELEMENTOR_VERSION, $matches ) > 0 ) ? $matches[1] : \ELEMENTOR_VERSION;
+		$version = ( \preg_match( '/^([0-9]+.[0-9]+.[0-9]+)/', $version_string, $matches ) > 0 ) ? $matches[1] : $version_string;
 
 		return \version_compare( $version, '4.5.0', '>=' );
 	}
