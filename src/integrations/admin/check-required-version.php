@@ -5,7 +5,7 @@ namespace Yoast\WP\SEO\Integrations\Admin;
 use Plugin_Upgrader;
 use WP_Error;
 use WP_Upgrader;
-use Yoast\WP\SEO\Conditionals\Check_Required_Version_Conditional;
+use Yoast\WP\SEO\Conditionals\No_Conditionals;
 use Yoast\WP\SEO\Integrations\Integration_Interface;
 
 /**
@@ -16,6 +16,15 @@ use Yoast\WP\SEO\Integrations\Integration_Interface;
  */
 class Check_Required_Version implements Integration_Interface {
 
+	use No_Conditionals;
+
+	/**
+	 * The name of the main plugin file of Yoast SEO Premium.
+	 *
+	 * @var string
+	 */
+	private const PREMIUM_FILE = 'wp-seo-premium.php';
+
 	/**
 	 * Initializes the integration.
 	 *
@@ -24,15 +33,6 @@ class Check_Required_Version implements Integration_Interface {
 	public function register_hooks() {
 		\add_filter( 'upgrader_source_selection', [ $this, 'check_required_version' ], 10, 3 );
 		\add_filter( 'install_plugin_overwrite_comparison', [ $this, 'update_comparison_table' ], 10, 3 );
-	}
-
-	/**
-	 * Returns the conditionals based on which this loadable should be active.
-	 *
-	 * @return string[] The conditionals based on which this loadable should be active.
-	 */
-	public static function get_conditionals() {
-		return [ Check_Required_Version_Conditional::class ];
 	}
 
 	/**
@@ -65,12 +65,20 @@ class Check_Required_Version implements Integration_Interface {
 			return $source;
 		}
 
+		if ( ! \function_exists( 'get_plugin_data' ) ) {
+			require_once \ABSPATH . 'wp-admin/includes/plugin.php';
+		}
+
 		// Check that the folder contains at least 1 valid plugin.
 		$files = \glob( $working_directory . '*.php' );
 		if ( $files ) {
 			foreach ( $files as $file ) {
 				$info = \get_plugin_data( $file, false, false );
 				if ( ! empty( $info['Name'] ) ) {
+					if ( \basename( $file ) === self::PREMIUM_FILE ) {
+						return $source;
+					}
+
 					break;
 				}
 			}
@@ -82,7 +90,7 @@ class Check_Required_Version implements Integration_Interface {
 			$error = \sprintf(
 				/* translators: 1: Current Yoast SEO version, 2: Version required by the uploaded plugin. */
 				\__( 'The Yoast SEO version on your site is %1$s, however the uploaded plugin requires %2$s.', 'wordpress-seo' ),
-				\WPSEO_VERSION,
+				\esc_html( $this->get_yoast_seo_version() ),
 				\esc_html( $requires_yoast_seo ),
 			);
 
@@ -135,6 +143,19 @@ class Check_Required_Version implements Integration_Interface {
 			return true;
 		}
 
-		return \version_compare( \WPSEO_VERSION, $required_version . '-RC0', '>=' );
+		return \version_compare( $this->get_yoast_seo_version(), $required_version . '-RC0', '>=' );
+	}
+
+	/**
+	 * Retrieves the version of Yoast SEO that is on disk.
+	 *
+	 * This can be newer than the version that is loaded, when Yoast SEO was updated earlier in the same request.
+	 *
+	 * @return string The version of Yoast SEO.
+	 */
+	private function get_yoast_seo_version() {
+		$yoast_seo = \get_plugin_data( \WPSEO_FILE, false, false );
+
+		return ( ! empty( $yoast_seo['Version'] ) ) ? $yoast_seo['Version'] : \WPSEO_VERSION;
 	}
 }

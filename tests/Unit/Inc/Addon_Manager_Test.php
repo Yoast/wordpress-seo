@@ -189,16 +189,62 @@ final class Addon_Manager_Test extends TestCase {
 			->once()
 			->andReturnFalse();
 
+		$default = (object) [
+			'subscriptions' => [],
+		];
+
 		$this->instance
 			->expects( 'get_site_information_default' )
 			->once()
-			->andReturn(
-				(object) [
-					'subscriptions' => [],
-				],
-			);
+			->andReturn( $default );
+
+		$this->instance
+			->expects( 'set_site_information_transient' )
+			->once()
+			->with( $default, ( 5 * \MINUTE_IN_SECONDS ) );
 
 		$this->assertEquals( [], $this->instance->get_subscriptions() );
+	}
+
+	/**
+	 * Tests that a failed request is only remembered for a short time, and is not repeated within the same request.
+	 *
+	 * @covers ::get_myyoast_site_information
+	 *
+	 * @return void
+	 */
+	public function test_get_myyoast_site_information_with_failed_request() {
+		$default = (object) [
+			'url'           => 'https://example.org',
+			'subscriptions' => [],
+		];
+
+		$this->instance
+			->expects( 'get_site_information_transient' )
+			->once()
+			->andReturnFalse();
+
+		$this->instance
+			->expects( 'request_current_sites' )
+			->once()
+			->andReturnFalse();
+
+		$this->instance
+			->expects( 'map_site_information' )
+			->never();
+
+		$this->instance
+			->expects( 'get_site_information_default' )
+			->once()
+			->andReturn( $default );
+
+		$this->instance
+			->expects( 'set_site_information_transient' )
+			->once()
+			->with( $default, ( 5 * \MINUTE_IN_SECONDS ) );
+
+		$this->assertSame( $default, $this->instance->get_myyoast_site_information() );
+		$this->assertSame( $default, $this->instance->get_myyoast_site_information() );
 	}
 
 	/**
@@ -587,7 +633,195 @@ final class Addon_Manager_Test extends TestCase {
 			$updates    = $this->instance->check_for_updates( $data );
 
 			$this->assertTrue( isset( $updates->no_update['wp-seo-premium.php'] ) );
+			$this->assertFalse( isset( $updates->response['wp-seo-premium.php'] ) );
 		}
+	}
+
+	/**
+	 * Tests that a Premium update is held back until the matching Yoast SEO version is available,
+	 * and that an add-on without an update does not keep an earlier offer.
+	 *
+	 * @dataProvider holds_back_premium_provider
+	 *
+	 * @covers ::check_for_updates
+	 * @covers ::is_held_back_until_free_available
+	 * @covers ::get_yoast_seo_version
+	 * @covers ::get_major_minor
+	 *
+	 * @param string      $plugin_file            The add-on plugin file.
+	 * @param string      $slug                   The add-on subscription slug.
+	 * @param string      $installed_version      The installed add-on version.
+	 * @param string      $offered_version        The add-on version offered by the My Yoast API.
+	 * @param string|null $installed_free_version The Yoast SEO version on disk, null when unknown.
+	 * @param string|null $free_new_version       The latest Yoast SEO version the site can see, null when unknown.
+	 * @param string      $expected_location      Where the add-on should end up: 'response' or 'no_update'.
+	 * @param string      $message                Message to show when the test fails.
+	 *
+	 * @return void
+	 */
+	public function test_check_for_updates_holds_back_premium_until_free_available( $plugin_file, $slug, $installed_version, $offered_version, $installed_free_version, $free_new_version, $expected_location, $message ) {
+		$addons = [ $plugin_file => [ 'Version' => $installed_version ] ];
+
+		$this->instance
+			->shouldReceive( 'get_installed_addons' )
+			->andReturn( $addons );
+
+		$this->instance
+			->shouldReceive( 'get_subscriptions' )
+			->andReturn( $this->build_subscriptions( $plugin_file, $slug, $offered_version ) );
+
+		$plugins = [];
+		if ( $installed_free_version !== null ) {
+			$plugins[ \WPSEO_BASENAME ] = [ 'Version' => $installed_free_version ];
+		}
+
+		$this->instance
+			->shouldReceive( 'get_plugins' )
+			->andReturn( $plugins );
+
+		$yoast_free_data = [ 'requires' => \YOAST_SEO_WP_REQUIRED ];
+		if ( $free_new_version !== null ) {
+			$yoast_free_data['new_version'] = $free_new_version;
+		}
+
+		$this->instance
+			->shouldReceive( 'extract_yoast_data' )
+			->andReturn( (object) $yoast_free_data );
+
+		$product_helper_mock = Mockery::mock( Product_Helper::class );
+		$product_helper_mock->shouldReceive( 'is_premium' )->andReturn( false );
+
+		$container = $this->create_container_with(
+			[
+				Product_Helper::class => $product_helper_mock,
+			],
+		);
+
+		Monkey\Functions\expect( 'YoastSEO' )
+			->zeroOrMoreTimes()
+			->andReturn( (object) [ 'helpers' => $this->create_helper_surface( $container ) ] );
+
+		global $wp_version;
+		$wp_version = \YOAST_SEO_WP_REQUIRED;
+
+		$data = (object) [
+			'response'  => [
+				$plugin_file => (object) [ 'new_version' => 'earlier-offer' ],
+			],
+			'no_update' => [],
+		];
+
+		$result = $this->instance->check_for_updates( $data );
+
+		if ( $expected_location === 'response' ) {
+			$this->assertArrayHasKey( $plugin_file, $result->response, $message );
+			$this->assertSame( $offered_version, $result->response[ $plugin_file ]->new_version, $message );
+			$this->assertArrayNotHasKey( $plugin_file, $result->no_update, $message );
+		}
+		else {
+			$this->assertArrayHasKey( $plugin_file, $result->no_update, $message );
+			$this->assertArrayNotHasKey( $plugin_file, $result->response, $message );
+		}
+	}
+
+	/**
+	 * Provides data to the Premium hold-back test.
+	 *
+	 * @return array<string, array<string, string|null>> Values for the test.
+	 */
+	public static function holds_back_premium_provider() {
+		return [
+			'Premium ahead of Free is hidden'                      => [
+				'plugin_file'            => 'wp-seo-premium.php',
+				'slug'                   => 'yoast-seo-wordpress-premium',
+				'installed_version'      => '9.0',
+				'offered_version'        => '10.0',
+				'installed_free_version' => '9.0',
+				'free_new_version'       => '9.0',
+				'expected_location'      => 'no_update',
+				'message'                => 'Premium 10.0 must be hidden while Free is only 9.0.',
+			],
+			'Premium matching the Free on offer is shown'          => [
+				'plugin_file'            => 'wp-seo-premium.php',
+				'slug'                   => 'yoast-seo-wordpress-premium',
+				'installed_version'      => '9.0',
+				'offered_version'        => '10.0',
+				'installed_free_version' => '9.0',
+				'free_new_version'       => '10.0',
+				'expected_location'      => 'response',
+				'message'                => 'Premium 10.0 must be shown once Free 10.0 is available.',
+			],
+			'Premium matching the installed Free is shown'         => [
+				'plugin_file'            => 'wp-seo-premium.php',
+				'slug'                   => 'yoast-seo-wordpress-premium',
+				'installed_version'      => '9.0',
+				'offered_version'        => '10.0',
+				'installed_free_version' => '10.0',
+				'free_new_version'       => '9.0',
+				'expected_location'      => 'response',
+				'message'                => 'Premium 10.0 must be shown when Free 10.0 is already installed.',
+			],
+			'Premium matching an installed Free pre-release is shown' => [
+				'plugin_file'            => 'wp-seo-premium.php',
+				'slug'                   => 'yoast-seo-wordpress-premium',
+				'installed_version'      => '9.0',
+				'offered_version'        => '10.0',
+				'installed_free_version' => '10.0-RC1',
+				'free_new_version'       => '9.0',
+				'expected_location'      => 'response',
+				'message'                => 'Premium 10.0 must be shown when a Free 10.0 pre-release is installed.',
+			],
+			'Loaded Free is used when the one on disk is unknown'  => [
+				'plugin_file'            => 'wp-seo-premium.php',
+				'slug'                   => 'yoast-seo-wordpress-premium',
+				'installed_version'      => '9.0',
+				'offered_version'        => '10.0',
+				'installed_free_version' => null,
+				'free_new_version'       => '9.0',
+				'expected_location'      => 'no_update',
+				'message'                => 'Premium 10.0 must be hidden when the Free version on disk is unknown and the loaded Free is older.',
+			],
+			'Premium patch on the installed Premium line is shown' => [
+				'plugin_file'            => 'wp-seo-premium.php',
+				'slug'                   => 'yoast-seo-wordpress-premium',
+				'installed_version'      => '10.0',
+				'offered_version'        => '10.0.1',
+				'installed_free_version' => '9.0',
+				'free_new_version'       => '9.0',
+				'expected_location'      => 'response',
+				'message'                => 'Premium patch 10.0.1 must be shown to a site that already runs Premium 10.0.',
+			],
+			'Premium is shown when the Free on offer is unknown'   => [
+				'plugin_file'            => 'wp-seo-premium.php',
+				'slug'                   => 'yoast-seo-wordpress-premium',
+				'installed_version'      => '9.0',
+				'offered_version'        => '10.0',
+				'installed_free_version' => '9.0',
+				'free_new_version'       => null,
+				'expected_location'      => 'response',
+				'message'                => 'Premium 10.0 must be shown when the Free version on offer is unknown.',
+			],
+			'Non-Premium add-on ahead of Free is shown'            => [
+				'plugin_file'            => 'wpseo-news.php',
+				'slug'                   => 'yoast-seo-news',
+				'installed_version'      => '9.0',
+				'offered_version'        => '10.0',
+				'installed_free_version' => '9.0',
+				'free_new_version'       => '9.0',
+				'expected_location'      => 'response',
+				'message'                => 'Only Premium is held back, so News must still be shown.',
+			],
+			'Up-to-date add-on does not keep an earlier offer'     => [
+				'plugin_file'            => 'wpseo-news.php',
+				'slug'                   => 'yoast-seo-news',
+				'installed_version'      => '10.0',
+				'offered_version'        => '10.0',
+				'installed_free_version' => '9.0',
+				'free_new_version'       => '9.0',
+				'expected_location'      => 'no_update',
+				'message'                => 'An add-on without an update must not keep an earlier offer.',
+			],
+		];
 	}
 
 	/**
@@ -1060,6 +1294,37 @@ final class Addon_Manager_Test extends TestCase {
 							'version'      => '10.0',
 							'name'         => 'Extension',
 							'slug'         => 'yoast-seo-news',
+							'last_updated' => 'yesterday',
+							'store_url'    => 'https://example.org/store',
+							'download'     => 'https://example.org/extension.zip',
+							'changelog'    => 'changelog',
+						],
+					],
+				],
+			),
+			false,
+		);
+	}
+
+	/**
+	 * Builds a single-subscription object mirroring the My Yoast API response.
+	 *
+	 * @param string $plugin_file The add-on plugin file.
+	 * @param string $slug        The add-on subscription slug.
+	 * @param string $version     The add-on version offered by the API.
+	 *
+	 * @return stdClass The subscriptions object.
+	 */
+	protected function build_subscriptions( $plugin_file, $slug, $version ) {
+		return \json_decode(
+			WPSEO_Utils::format_json_encode(
+				[
+					$plugin_file => [
+						'expiry_date' => $this->get_future_date(),
+						'product'     => [
+							'version'      => $version,
+							'name'         => 'Extension',
+							'slug'         => $slug,
 							'last_updated' => 'yesterday',
 							'store_url'    => 'https://example.org/store',
 							'download'     => 'https://example.org/extension.zip',
