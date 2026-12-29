@@ -14,9 +14,9 @@ use Yoast\WP\SEO\Tests\Unit\TestCase;
 /**
  * Test class for the site editor integration.
  *
- * @coversDefaultClass \Yoast\WP\SEO\Integrations\Blocks\Site_Editor_Integration
+ * @coversDefaultClass \Yoast\WP\SEO\Integrations\Admin\Site_Editor_Integration
  *
- * @group blocks
+ * @group integrations
  */
 final class Site_Editor_Integration_Test extends TestCase {
 
