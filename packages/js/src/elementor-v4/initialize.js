@@ -89,10 +89,14 @@ function initializeElementorV4() {
 	handleEditorChange();
 }
 
-// Inject the Yoast SEO tab into the V4 atomic elements panel.
-// Called at module load time: the elementor-v2-editor-elements-panel dependency
-// guarantees window.elementorV2 is ready before this script runs.
-initializePanelV4();
+// Inject the Yoast SEO tab into the V4 atomic elements panel only on Elementor
+// versions that honour the panel:'atomic' filter in injectTab(). Earlier versions
+// (e.g. 4.4.x) ignore the filter and inject into the legacy panel too, producing
+// a duplicate tab alongside the existing initializePanel() injection.
+// The flag is set by PHP based on the Elementor version (>= 4.5.0).
+if ( window.wpseoScriptData?.isAtomicPanelSupported ) {
+	initializePanelV4();
+}
 
 jQuery( window ).on( "elementor:init", () => {
 	window.elementor.on( "panel:init", () => {
