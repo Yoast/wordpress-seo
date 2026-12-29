@@ -490,6 +490,41 @@ final class Post_Type_Sitemap_Provider_Test extends TestCase {
 	}
 
 	/**
+	 * Tests that every post is on the right sitemap page, in order of modification, and that all posts are sorted
+	 * only once per page, also when a page has more posts than are loaded in one step.
+	 *
+	 * @covers ::get_sitemap_links
+	 * @covers ::get_post_ids
+	 * @covers ::get_posts
+	 *
+	 * @return void
+	 */
+	public function test_get_sitemap_links_with_more_posts_than_one_step() {
+		$expected = [];
+		for ( $i = 0; $i < 102; $i++ ) {
+			// The modified date of a new post is its post date.
+			$post_id = $this->factory->post->create( [ 'post_date' => \gmdate( 'Y-m-d H:i:s', ( \DAY_IN_SECONDS * ( 1000 - $i ) ) ) ] );
+			\array_unshift( $expected, \get_permalink( $post_id ) );
+		}
+
+		$sorts       = 0;
+		$count_sorts = static function ( $query ) use ( &$sorts ) {
+			$sorts += \substr_count( $query, 'post_modified ASC LIMIT' );
+			return $query;
+		};
+
+		\add_filter( 'query', $count_sorts );
+		$first_page  = self::$class_instance->get_sitemap_links( 'post', 101, 1 );
+		$second_page = self::$class_instance->get_sitemap_links( 'post', 101, 2 );
+		\remove_filter( 'query', $count_sorts );
+
+		// The first link is the home page.
+		$this->assertSame( \array_slice( $expected, 0, 101 ), \array_slice( \array_column( $first_page, 'loc' ), 1 ) );
+		$this->assertSame( [ $expected[101] ], \array_column( $second_page, 'loc' ) );
+		$this->assertSame( 2, $sorts, 'All posts should be sorted only once per sitemap page' );
+	}
+
+	/**
 	 * Creates posts that each have their own featured image.
 	 *
 	 * @param int $count The number of posts to create.
