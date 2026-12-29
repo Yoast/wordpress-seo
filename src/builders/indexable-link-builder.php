@@ -605,11 +605,40 @@ class Indexable_Link_Builder {
 		$first_content_image_url = \key( $images );
 		$first_content_image_id  = \current( $images );
 
-		if ( $indexable->open_graph_image_source === 'first-content-image' && $current_open_graph_image === $first_content_image_url && ! empty( $first_content_image_id ) ) {
+		if ( empty( $first_content_image_id ) ) {
+			return;
+		}
+
+		if ( $indexable->open_graph_image_source === 'first-content-image' && $this->is_first_content_image( $current_open_graph_image, $first_content_image_url, $first_content_image_id ) ) {
 			$indexable->open_graph_image_id = $first_content_image_id;
 		}
-		if ( $indexable->twitter_image_source === 'first-content-image' && $current_twitter_image === $first_content_image_url && ! empty( $first_content_image_id ) ) {
+		if ( $indexable->twitter_image_source === 'first-content-image' && $this->is_first_content_image( $current_twitter_image, $first_content_image_url, $first_content_image_id ) ) {
 			$indexable->twitter_image_id = $first_content_image_id;
 		}
+	}
+
+	/**
+	 * Checks whether the stored image URL refers to the first image found in the filtered content.
+	 *
+	 * The stored URL comes from the unfiltered post content, while the first content image comes from the content
+	 * after `the_content` filters ran. Plugins that rewrite media URLs on output (e.g. offload or CDN plugins) make
+	 * these URLs differ, so when they don't match, the attachment IDs are compared instead.
+	 *
+	 * @param string|null $stored_image_url        The image URL stored on the indexable.
+	 * @param string      $first_content_image_url The URL of the first image in the filtered content.
+	 * @param int         $first_content_image_id  The attachment ID of the first image in the filtered content.
+	 *
+	 * @return bool Whether the stored image URL refers to the first content image.
+	 */
+	private function is_first_content_image( $stored_image_url, $first_content_image_url, $first_content_image_id ): bool {
+		if ( $stored_image_url === $first_content_image_url ) {
+			return true;
+		}
+
+		if ( empty( $stored_image_url ) ) {
+			return false;
+		}
+
+		return $this->image_helper->get_attachment_by_url( $stored_image_url, false ) === (int) $first_content_image_id;
 	}
 }
