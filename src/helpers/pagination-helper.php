@@ -83,6 +83,9 @@ class Pagination_Helper {
 					$url .= \trailingslashit( $wp_rewrite->pagination_base );
 				}
 
+				// Values parsed from the query are decoded, while add_query_arg() does not encode newly supplied array values.
+				$query_parts = \urlencode_deep( $query_parts );
+
 				// We can now re-add the query params, after appending the last pagination parts.
 				return \add_query_arg( $query_parts, \user_trailingslashit( $url . $page ) );
 			}

@@ -178,6 +178,66 @@ final class Pagination_Helper_Test extends TestCase {
 	}
 
 	/**
+	 * Data provider for query values that contain characters with a reserved meaning in URLs.
+	 *
+	 * @return array
+	 */
+	public static function data_provider_get_paginated_url_preserves_query_encoding() {
+		return [
+			'ampersand'  => [ 'R&D', 'R%26D' ],
+			'plus sign'  => [ 'A+B', 'A%2BB' ],
+			'fragment'   => [ 'A#B', 'A%23B' ],
+		];
+	}
+
+	/**
+	 * Tests that existing query values remain encoded when pagination is inserted.
+	 *
+	 * @covers ::get_paginated_url
+	 *
+	 * @dataProvider data_provider_get_paginated_url_preserves_query_encoding
+	 *
+	 * @param string $decoded_value The decoded query value.
+	 * @param string $encoded_value The expected encoded query value.
+	 *
+	 * @return void
+	 */
+	public function test_get_paginated_url_preserves_query_encoding( $decoded_value, $encoded_value ) {
+		$this->using_permalinks( true );
+
+		$url = 'https://example.org/topics/?topic=' . $encoded_value;
+
+		Monkey\Functions\expect( 'wp_parse_url' )
+			->once()
+			->with( $url )
+			->andReturn( [ 'query' => 'topic=' . $encoded_value ] );
+		Monkey\Functions\expect( 'wp_parse_str' )
+			->once()
+			->andReturnUsing(
+				static function ( $query, &$query_parts ) use ( $decoded_value ) {
+					$query_parts = [ 'topic' => $decoded_value ];
+				},
+			);
+		Monkey\Functions\expect( 'remove_query_arg' )
+			->once()
+			->with( [ 'topic' ], $url )
+			->andReturn( 'https://example.org/topics/' );
+		Monkey\Functions\expect( 'urlencode_deep' )
+			->once()
+			->with( [ 'topic' => $decoded_value ] )
+			->andReturn( [ 'topic' => $encoded_value ] );
+		Monkey\Functions\expect( 'add_query_arg' )
+			->once()
+			->with( [ 'topic' => $encoded_value ], Mockery::type( 'string' ) )
+			->andReturn( 'https://example.org/topics/page/2/?topic=' . $encoded_value );
+
+		$this->assertSame(
+			'https://example.org/topics/page/2/?topic=' . $encoded_value,
+			$this->instance->get_paginated_url( $url, 2 ),
+		);
+	}
+
+	/**
 	 * Data provider for the test_get_paginated_url test not using permalinks.
 	 *
 	 * @return array
