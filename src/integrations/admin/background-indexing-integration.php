@@ -291,6 +291,23 @@ class Background_Indexing_Integration implements Integration_Interface {
 			return false;
 		}
 
+		/**
+		 * Filter: 'Yoast\WP\SEO\enable_shutdown_indexing' - Filters whether indexables are indexed on shutdown of admin requests.
+		 *
+		 * Shutdown indexing is the fallback for sites without WP-Cron, so it only runs when DISABLE_WP_CRON is set.
+		 * Sites that set DISABLE_WP_CRON because a system cron runs the scheduled events can return false to opt out,
+		 * which also skips the unindexed count that would otherwise run during admin requests. Background indexing
+		 * through WP-Cron is not affected.
+		 *
+		 * This filter can only disable shutdown indexing. Returning true does not enable it when WP-Cron is enabled,
+		 * and any value other than true disables it.
+		 *
+		 * @param bool $enable_shutdown_indexing Whether indexing on shutdown is enabled. Default true.
+		 */
+		if ( \apply_filters( 'Yoast\WP\SEO\enable_shutdown_indexing', true ) !== true ) {
+			return false;
+		}
+
 		$total_unindexed = $this->indexing_helper->get_limited_filtered_unindexed_count_background( $shutdown_limit );
 		if ( $total_unindexed === 0 || $total_unindexed > $shutdown_limit ) {
 			return false;
