@@ -280,8 +280,8 @@ class First_Time_Configuration_Action {
 			];
 		}
 
-		// If all the five steps of the configuration have been completed, set first_time_install option to false.
-		if ( \count( $params['finishedSteps'] ) === 3 ) {
+		// The wizard can also save a fourth step after the initial setup is complete.
+		if ( \count( $finished_steps ) >= 3 ) {
 			$this->options_helper->set( 'first_time_install', false );
 		}
 

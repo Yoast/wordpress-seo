@@ -124,6 +124,15 @@ final class First_Time_Configuration_Notice_Helper_Test extends TestCase {
 				'expected'                        => false,
 				'title'                           => 'First-time SEO configuration',
 			],
+			'All four steps completed before reactivation' => [
+				'user'                            => 'administrator',
+				'steps_complete'                  => [ 1, 2, 3, 4 ],
+				'first_time_install'              => true,
+				'is_initial_indexing'             => true,
+				'is_finished_indexables_indexing' => false,
+				'expected'                        => false,
+				'title'                           => 'First-time SEO configuration',
+			],
 			'Check user has permission and first time configuration not finished and is first time install' => [
 				'user'                            => 'administrator',
 				'steps_complete'                  => [],

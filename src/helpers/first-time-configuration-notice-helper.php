@@ -149,7 +149,7 @@ class First_Time_Configuration_Notice_Helper {
 		$configuration_finished_steps     = $this->options_helper->get( 'configuration_finished_steps', [] );
 		$number_of_steps_of_completed_ftc = ( $for_task_list ) ? 4 : 3;
 
-		return \count( $configuration_finished_steps ) === $number_of_steps_of_completed_ftc;
+		return \count( $configuration_finished_steps ) >= $number_of_steps_of_completed_ftc;
 	}
 
 	/**

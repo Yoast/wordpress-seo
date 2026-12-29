@@ -524,11 +524,15 @@ final class First_Time_Configuration_Action_Test extends TestCase {
 			],
 		];
 
+		$four_steps                              = $finish_configuration;
+		$four_steps['params']['finishedSteps'][] = 'step4';
+
 		return [
 			'Successful saved configuration state'          => $success_save,
 			'Failed saved configuration state with parameters not set' => $failed_save_without_params,
 			'Failed saved configuration state option in db' => $failed_save_option,
 			'Checked finished configuration'                => $finish_configuration,
+			'Saving all four steps after reactivation'      => $four_steps,
 		];
 	}
 
