@@ -603,4 +603,41 @@ final class Post_Type_Sitemap_Provider_Test extends TestCase {
 
 		$this->assertEquals( $expected, $sitemap_provider->get_first_links( 'page' ) );
 	}
+
+	/**
+	 * Posts that share post_modified must not be repeated or skipped across offsets.
+	 *
+	 * MySQL only showed the unstable order with many tied rows, hence the 1000 posts.
+	 *
+	 * @covers ::get_posts
+	 *
+	 * @return void
+	 */
+	public function test_get_posts_pages_are_stable_when_post_modified_ties() {
+		global $wpdb;
+
+		$post_type = 'yoast_tie_test';
+		$tied      = '2020-01-01 00:00:00';
+
+		for ( $i = 0; $i < 1000; $i++ ) {
+			$wpdb->insert(
+				$wpdb->posts,
+				[
+					'post_type'     => $post_type,
+					'post_status'   => 'publish',
+					'post_date'     => $tied,
+					'post_modified' => $tied,
+				],
+			);
+		}
+
+		$provider = new Post_Type_Sitemap_Provider_Double();
+		$seen     = [];
+
+		for ( $offset = 0; $offset < 1000; $offset += 100 ) {
+			$seen = \array_merge( $seen, \wp_list_pluck( $provider->get_posts( $post_type, 100, $offset ), 'ID' ) );
+		}
+
+		$this->assertCount( 1000, \array_unique( $seen ) );
+	}
 }
