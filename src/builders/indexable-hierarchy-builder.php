@@ -141,6 +141,19 @@ class Indexable_Hierarchy_Builder {
 	}
 
 	/**
+	 * Invalidates the request-local hierarchy cache for an indexable.
+	 *
+	 * @param Indexable $indexable The indexable whose ancestors have changed.
+	 * @return void
+	 */
+	public function invalidate_hierarchy_cache( Indexable $indexable ) {
+		$key = \array_search( $indexable->id, $this->saved_ancestors, true );
+		if ( $key !== false ) {
+			unset( $this->saved_ancestors[ $key ] );
+		}
+	}
+
+	/**
 	 * Checks if a hierarchy is built already for the given indexable.
 	 *
 	 * @param Indexable $indexable The indexable to check.
