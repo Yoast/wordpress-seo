@@ -209,6 +209,64 @@ final class Renderer_Test extends TestCase {
 	}
 
 	/**
+	 * Helper function to move the site URL to a subdirectory of the home URL.
+	 *
+	 * @param string $url The site URL.
+	 *
+	 * @return string
+	 */
+	public function change_site_url( $url ) {
+		return \str_replace( 'http://example.org', 'http://example.org/wp', $url );
+	}
+
+	/**
+	 * Helper function to change the public URL of the sitemap stylesheet.
+	 *
+	 * @return string
+	 */
+	public function change_sitemap_public_url() {
+		return 'http://example.org/custom-sitemap.css';
+	}
+
+	/**
+	 * Tests that the stylesheet in the plugin directory is used when the site URL differs from the home URL,
+	 * but the plugins are served from the home URL.
+	 *
+	 * @covers WPSEO_Sitemaps_Renderer::get_stylesheet_url
+	 *
+	 * @return void
+	 */
+	public function test_plugin_stylesheet_url_returned_when_site_url_differs() {
+		$class_instance = new Sitemaps_Renderer_Double();
+
+		\add_filter( 'site_url', [ $this, 'change_site_url' ] );
+		$this->assertSame( 'http://example.org/wp-content/plugins/wordpress-seo/css/main-sitemap.css', $class_instance->get_stylesheet_url() );
+		\remove_filter( 'site_url', [ $this, 'change_site_url' ] );
+	}
+
+	/**
+	 * Tests that the filtered home URL is used when the site URL differs from the home URL
+	 * and the plugins are loaded from a different domain.
+	 *
+	 * @covers WPSEO_Sitemaps_Renderer::get_stylesheet_url
+	 *
+	 * @return void
+	 */
+	public function test_filtered_home_url_returned_when_site_url_and_plugin_url_differ() {
+		$class_instance = new Sitemaps_Renderer_Double();
+
+		\add_filter( 'site_url', [ $this, 'change_site_url' ] );
+		\add_filter( 'plugins_url', [ $this, 'change_plugin_url' ] );
+		$this->assertSame( 'http://example.org/main-sitemap.css', $class_instance->get_stylesheet_url() );
+
+		\add_filter( 'wpseo_sitemap_public_url', [ $this, 'change_sitemap_public_url' ] );
+		$this->assertSame( 'http://example.org/custom-sitemap.css', $class_instance->get_stylesheet_url() );
+		\remove_filter( 'wpseo_sitemap_public_url', [ $this, 'change_sitemap_public_url' ] );
+		\remove_filter( 'plugins_url', [ $this, 'change_plugin_url' ] );
+		\remove_filter( 'site_url', [ $this, 'change_site_url' ] );
+	}
+
+	/**
 	 * Tests that the output links the CSS stylesheet instead of an XSLT one.
 	 *
 	 * @covers WPSEO_Sitemaps_Renderer::get_output
