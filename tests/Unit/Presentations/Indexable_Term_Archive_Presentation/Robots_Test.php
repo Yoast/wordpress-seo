@@ -196,6 +196,37 @@ final class Robots_Test extends TestCase {
 	}
 
 	/**
+	 * Tests whether generate_robots sets noindex, without errors, when the source is null.
+	 *
+	 * @covers ::generate_robots
+	 *
+	 * @return void
+	 */
+	public function test_generate_robots_source_null() {
+		$this->instance
+			->expects( 'generate_source' )
+			->once()
+			->andReturn( null );
+
+		$this->current_page
+			->expects( 'is_multiple_terms_page' )
+			->once()
+			->andReturn( false );
+
+		$this->taxonomy
+			->expects( 'is_indexable' )
+			->never();
+
+		$actual   = $this->instance->generate_robots();
+		$expected = [
+			'index'  => 'noindex',
+			'follow' => 'follow',
+		];
+
+		$this->assertEquals( $expected, $actual );
+	}
+
+	/**
 	 * Setup default WP_Query_Wrapper.
 	 *
 	 * @return void
