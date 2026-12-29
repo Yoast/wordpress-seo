@@ -106,6 +106,24 @@ final class Redirects_Page_Integration_Test extends TestCase {
 			),
 			'Does not have expected wpseo_submenu_pages filter',
 		);
+		$this->assertNotFalse(
+			Monkey\Filters\has( 'removable_query_args', [ $this->instance, 'add_removable_query_args' ] ),
+			'Does not have expected removable_query_args filter',
+		);
+	}
+
+	/**
+	 * Tests the `from_tools` flag is added to the removable query args.
+	 *
+	 * @covers ::add_removable_query_args
+	 *
+	 * @return void
+	 */
+	public function test_add_removable_query_args() {
+		$this->assertSame(
+			[ 'updated', 'from_tools' ],
+			$this->instance->add_removable_query_args( [ 'updated' ] ),
+		);
 	}
 
 	/**

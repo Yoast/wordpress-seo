@@ -61,6 +61,7 @@ class Setup_Flow_Interceptor implements Integration_Interface {
 	 */
 	public function register_hooks() {
 		\add_action( 'admin_init', [ $this, 'intercept_site_kit_setup_flow' ], 999 );
+		\add_filter( 'removable_query_args', [ $this, 'add_removable_query_args' ] );
 	}
 
 	/**
@@ -70,6 +71,20 @@ class Setup_Flow_Interceptor implements Integration_Interface {
 	 */
 	public static function get_conditionals() {
 		return [ Admin_Conditional::class ];
+	}
+
+	/**
+	 * Strips the one-time redirect flag from the dashboard URL, so a refresh or bookmark doesn't show the "back from Site Kit" alert again.
+	 *
+	 * @param array<string> $query_args The query args WordPress removes from the admin URL after load.
+	 *
+	 * @return array<string> The filtered query args.
+	 */
+	public function add_removable_query_args( $query_args ): array {
+		$query_args   = (array) $query_args;
+		$query_args[] = 'redirected_from_site_kit';
+
+		return $query_args;
 	}
 
 	/**

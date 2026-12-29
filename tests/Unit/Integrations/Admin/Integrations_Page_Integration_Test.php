@@ -155,11 +155,45 @@ final class Integrations_Page_Integration_Test extends TestCase {
 
 		Monkey\Filters\expectAdded( 'wpseo_submenu_pages' );
 		Monkey\Actions\expectAdded( 'admin_enqueue_scripts' );
+		Monkey\Filters\expectAdded( 'removable_query_args' );
 
 		$this->instance->register_hooks();
 
 		$this->assertNotFalse( Monkey\Filters\has( 'wpseo_submenu_pages', [ $this->instance, 'add_submenu_page' ] ) );
 		$this->assertNotFalse( Monkey\Actions\has( 'admin_enqueue_scripts', [ $this->instance, 'enqueue_assets' ] ) );
+		$this->assertNotFalse( Monkey\Filters\has( 'removable_query_args', [ $this->instance, 'add_removable_query_args' ] ) );
+	}
+
+	/**
+	 * Tests the MyYoast auto-connect trigger and its nonce are added to the removable query args.
+	 *
+	 * @covers ::add_removable_query_args
+	 *
+	 * @return void
+	 */
+	public function test_add_removable_query_args_with_myyoast_connection_trigger() {
+		$_GET['start-myyoast-connection'] = '1';
+
+		$this->assertSame(
+			[ 'updated', 'start-myyoast-connection', '_wpnonce' ],
+			$this->instance->add_removable_query_args( [ 'updated' ] ),
+		);
+
+		unset( $_GET['start-myyoast-connection'] );
+	}
+
+	/**
+	 * Tests the generic nonce is left alone when the MyYoast auto-connect trigger is absent.
+	 *
+	 * @covers ::add_removable_query_args
+	 *
+	 * @return void
+	 */
+	public function test_add_removable_query_args_without_myyoast_connection_trigger() {
+		$this->assertSame(
+			[ 'updated' ],
+			$this->instance->add_removable_query_args( [ 'updated' ] ),
+		);
 	}
 
 	/**

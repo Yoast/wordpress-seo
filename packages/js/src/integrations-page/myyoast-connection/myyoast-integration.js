@@ -10,7 +10,6 @@ import { Alert, Button, Link, Notifications, TooltipContainer, TooltipTrigger, T
 import { get } from "lodash";
 import { ReactComponent as MyYoastLogo } from "../../../images/myyoast-logo.svg";
 import { safeCreateInterpolateElement } from "../../helpers/i18n";
-import { addHistoryState, removeSearchParam } from "../../helpers/urlHelpers";
 import { MyyoastConnectionDisconnectModal } from "./myyoast-disconnect-modal";
 import { MYYOAST_STORE_NAME } from "./constants";
 import { Card } from "../tailwind-components/card";
@@ -409,8 +408,8 @@ export const MyyoastIntegration = () => {
 	// Auto-start the connection flow when the page was opened from the editor's
 	// "Connect to MyYoast" nudge. The `startConnection` flag is set server-side
 	// only after the one-time nonce and the connect capability are verified, so
-	// it's safe to act on. We strip the query args first so a refresh or back
-	// navigation doesn't re-trigger, and skip when the site is already registered.
+	// it's safe to act on. The trigger query args are stripped from the URL by
+	// WordPress (`removable_query_args`). Skip when the site is already registered.
 	const autoStartFired = useRef( false );
 	useEffect( () => {
 		const shouldStart = get( window, "wpseoIntegrationsData.myyoast_connection.startConnection", false ) === true;
@@ -418,7 +417,6 @@ export const MyyoastIntegration = () => {
 			return;
 		}
 		autoStartFired.current = true;
-		addHistoryState( null, document.title, removeSearchParam( removeSearchParam( window.location.href, "start-myyoast-connection" ), "_wpnonce" ) );
 		handleConnect();
 	}, [ handleConnect, status.isRegistered ] );
 
