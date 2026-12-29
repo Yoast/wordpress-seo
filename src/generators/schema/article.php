@@ -141,7 +141,8 @@ class Article extends Abstract_Schema_Piece {
 			return $data;
 		}
 
-		$data[ $key ] = \wp_list_pluck( $terms, 'name' );
+		// Filtering can leave gaps in the keys, which would turn the list into an object in the JSON output.
+		$data[ $key ] = \wp_list_pluck( \array_values( $terms ), 'name' );
 
 		return $data;
 	}
