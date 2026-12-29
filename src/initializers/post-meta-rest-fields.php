@@ -97,6 +97,10 @@ class Post_Meta_Rest_Fields implements Initializer_Interface {
 	 */
 	public function register_rest_hooks() {
 		\add_filter( 'get_post_metadata', [ $this, 'normalize_primary_term_meta' ], \PHP_INT_MAX, 3 );
+
+		// Autosave responses fire rest_prepare_autosave instead of rest_prepare_{post_type}, so the restricted fields
+		// have to be stripped from them here too. Otherwise they reach the editor and come back in the next save.
+		\add_filter( 'rest_prepare_autosave', [ $this, 'hide_meta_from_unauthorized_rest_response' ], 10, 2 );
 	}
 
 	/**
