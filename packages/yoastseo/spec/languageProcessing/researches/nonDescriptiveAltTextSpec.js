@@ -7,6 +7,7 @@ import HebrewResearcher from "../../../src/languageProcessing/languages/he/Resea
 import FarsiResearcher from "../../../src/languageProcessing/languages/fa/Researcher";
 import JapaneseResearcher from "../../../src/languageProcessing/languages/ja/Researcher";
 import GermanResearcher from "../../../src/languageProcessing/languages/de/Researcher";
+import IndonesianResearcher from "../../../src/languageProcessing/languages/id/Researcher";
 import Paper from "../../../src/values/Paper";
 import buildTree from "../../specHelpers/parse/buildTree";
 
@@ -232,6 +233,11 @@ describe( "the non-descriptive alt text phrases for English", () => {
 		[ "Image (1)" ],
 		[ "Image(2)" ],
 		[ "Image 1." ],
+		[ "Image 2.1" ],
+		[ "Image Ⅱ" ],
+		[ "Image ½" ],
+		[ "Image（Ⅱ）" ],
+		[ "Image 1-3" ],
 		[ "An image" ],
 		[ "The picture" ],
 		[ "Product image" ],
@@ -343,6 +349,17 @@ describe( "the research on very long input", () => {
 		[ "hyphens", "a" + "-".repeat( LENGTH ) + "b" ],
 		[ "spaces and hyphens", "a" + " -".repeat( LENGTH / 2 ) + "b" ],
 	] )( "checks an alt text of %s ending in a letter quickly, and does not count it", ( name, altText ) => {
+		const start = Date.now();
+		const result = researchProvidedImage( "https://example.com/photo.jpg", altText );
+
+		expect( Date.now() - start ).toBeLessThan( 1000 );
+		expect( result.count ).toBe( 0 );
+	} );
+
+	it.each( [
+		[ "digits joined by dots", "a" + "1.".repeat( LENGTH / 2 ) + "1" ],
+		[ "digits joined by hyphens", "a" + "1-".repeat( LENGTH / 2 ) + "1" ],
+	] )( "checks an alt text of %s ending in a number quickly", ( name, altText ) => {
 		const start = Date.now();
 		const result = researchProvidedImage( "https://example.com/photo.jpg", altText );
 
@@ -511,5 +528,69 @@ describe( "the English phrases in other languages", () => {
 
 	it( "does not use the English phrases in a language without a researcher of its own", () => {
 		expect( researchProvidedImage( "https://example.com/photo.jpg", "Untitled", DefaultResearcher ).count ).toBe( 0 );
+	} );
+} );
+
+describe( "the non-descriptive alt text phrases for Indonesian", () => {
+	it.each( [
+		[ "Gambar" ], [ "Gambar produk" ], [ "Foto produk 2" ], [ "Produk" ], [ "Gambar galeri (3)" ], [ "Gambar andalan" ],
+		[ "Gambar utama" ], [ "Latar belakang" ], [ "Gambar latar belakang" ], [ "Ilustrasi" ], [ "Foto ilustrasi 1" ],
+		[ "Tangkapan layar" ], [ "Tanpa judul" ], [ "Unduhan" ], [ "Teks alternatif" ], [ "Atribut alt" ],
+		[ "Keterangan gambar" ], [ "Keterangan  foto" ], [ "Gbr." ], [ "Gbr. 3" ], [ "Berkas" ], [ "File" ], [ "Alt" ],
+		[ "Gambar 2.1" ], [ "Gbr. 3.2" ], [ "Gambar 1-3" ],
+	] )( "counts %j", ( altText ) => {
+		expect( researchProvidedImage( "https://example.com/photo.jpg", altText, IndonesianResearcher ).count ).toBe( 1 );
+	} );
+
+	it.each( [
+		[ "Utama" ], [ "Citra" ], [ "Gambar sepeda merah di pantai" ], [ "Foto produk sepatu lari" ], [ "Gbrx" ], [ "Latar belakang laut biru" ],
+	] )( "does not count %j", ( altText ) => {
+		expect( researchProvidedImage( "https://example.com/photo.jpg", altText, IndonesianResearcher ).count ).toBe( 0 );
+	} );
+
+	it.each( [ [ "Featured image" ], [ "Untitled" ], [ "Thumbnail 2" ] ] )( "also counts the English phrase %j", ( altText ) => {
+		expect( researchProvidedImage( "https://example.com/photo.jpg", altText, IndonesianResearcher ).count ).toBe( 1 );
+	} );
+} );
+
+describe( "the non-descriptive alt text phrases for Japanese", () => {
+	it.each( [
+		[ "画像" ], [ "画像1" ], [ "画像 (2)" ], [ "商品画像" ], [ "商品" ], [ "アイキャッチ画像" ], [ "サムネ" ],
+		[ "メインビジュアル" ], [ "背景" ], [ "ヘッダ画像" ], [ "図3" ], [ "スクショ" ], [ "名称未設定 1" ],
+		[ "タイトルなし" ], [ "代替テキスト" ], [ "ALT属性" ], [ "説明文" ], [ "ファイル" ],
+		[ "スクリーンショット 2026-03-14 10.32.45" ], [ "スクリーンショット 2026-03-14 103245" ], [ "スクリーンショット (12)" ],
+		[ "図1-1" ], [ "図2.1" ], [ "画像Ⅲ" ], [ "画像（Ⅱ）" ],
+	] )( "counts %j", ( altText ) => {
+		expect( researchProvidedImage( "https://example.com/photo.jpg", altText, JapaneseResearcher ).count ).toBe( 1 );
+	} );
+
+	it.each( [
+		[ "ｲﾒｰｼﾞ", "half-width katakana" ],
+		[ "ｻﾑﾈｲﾙ", "half-width katakana with a long vowel mark" ],
+		[ "ａｌｔテキスト", "full-width Latin letters" ],
+		[ "画像（１）", "full-width brackets and digits" ],
+	] )( "counts %j, written in %s", ( altText ) => {
+		expect( researchProvidedImage( "https://example.com/photo.jpg", altText, JapaneseResearcher ).count ).toBe( 1 );
+	} );
+
+	it.each( [
+		[ "メイン" ], [ "赤い自転車の画像" ], [ "商品画像：赤いスニーカー" ], [ "海辺の写真" ], [ "図書館" ],
+		[ "スクリーンショット 2 設定画面" ],
+	] )( "does not count %j", ( altText ) => {
+		expect( researchProvidedImage( "https://example.com/photo.jpg", altText, JapaneseResearcher ).count ).toBe( 0 );
+	} );
+
+	it.each( [ [ "Featured image" ], [ "Untitled" ], [ "Thumbnail 2" ] ] )( "also counts the English phrase %j", ( altText ) => {
+		expect( researchProvidedImage( "https://example.com/photo.jpg", altText, JapaneseResearcher ).count ).toBe( 1 );
+	} );
+
+	it( "does not count a Japanese screenshot name on an English site", () => {
+		expect( researchProvidedImage( "https://example.com/photo.jpg", "スクリーンショット 2026-03-14 10.32.45" ).count ).toBe( 0 );
+	} );
+} );
+
+describe( "full-width Latin letters in other languages", () => {
+	it( "counts a full-width English phrase on an English site", () => {
+		expect( researchProvidedImage( "https://example.com/photo.jpg", "Ｐｒｏｄｕｃｔ ｉｍａｇｅ" ).count ).toBe( 1 );
 	} );
 } );

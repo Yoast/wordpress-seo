@@ -38,6 +38,10 @@ const DIRECTION_MARKS = /[\u200E\u200F\u061C\u202A-\u202E\u2066-\u2069]/g;
 // Single characters for `removeTrailingNumber`.
 const SPACE_OR_PUNCTUATION = /[\s\p{P}]/u;
 const DIGIT = /\p{N}/u;
+const NUMBER_SEPARATOR = /[.-]/;
+// An opening bracket, half-width or full-width ("画像（Ⅱ）"). NFKC turns "（" into "(", but some numbers are only
+// removed before NFKC (see `getPhraseCandidates`), so both forms are accepted.
+const OPENING_BRACKET = /[(（]/;
 const SPACE_UNDERSCORE_OR_HYPHEN = /[\s_-]/;
 
 // The suffixes of a scaled, edited or resized copy at the end of a file name: "-scaled", "-edited", "-edited-1" or an
@@ -48,8 +52,26 @@ const SIZE_SUFFIX = /(?:-(?:scaled|edited(?:-\d+)?|e\d{10,}))*(?:[-_](?:\d+x\d*|
 const SIZE_SUFFIX_SEARCH_LENGTH = 64;
 
 /**
+ * Walks back from `end` over a number: digits, and a dot or hyphen between two digits, as in "2.1" or "1-3".
+ *
+ * @param {string} text The text.
+ * @param {number} end  The position right after the last character of the number.
+ *
+ * @returns {number} The position of the first character of the number, or `end` when there is no number.
+ */
+const findNumberStart = ( text, end ) => {
+	let start = end;
+	while ( start > 0 && ( DIGIT.test( text[ start - 1 ] ) ||
+		( start > 1 && NUMBER_SEPARATOR.test( text[ start - 1 ] ) && DIGIT.test( text[ start - 2 ] ) ) ) ) {
+		start--;
+	}
+	return start;
+};
+
+/**
  * Removes a trailing number with optional brackets and the surrounding punctuation, e.g. " 1", "1", " (1)" or "-1.",
- * so "Image (1)." becomes "Image".
+ * so "Image (1)." becomes "Image". A number may have parts joined by a dot or a hyphen, as in the chapter-based figure
+ * numbers "Gambar 2.1" (Indonesian) and "図1-1" (Japanese), which become "Gambar" and "図".
  *
  * This walks back from the end once instead of using a regex. The equivalent regex,
  * `/(?:[\s_-]*\(?\p{N}+\)?)?[\s\p{P}]*$/u`, cannot be anchored at the start, so it is retried at every position, and its
@@ -67,15 +89,12 @@ const removeTrailingNumber = ( text ) => {
 		end--;
 	}
 
-	let start = end;
-	while ( start > 0 && DIGIT.test( text[ start - 1 ] ) ) {
-		start--;
-	}
+	let start = findNumberStart( text, end );
 	if ( start === end ) {
 		return text.slice( 0, end );
 	}
 
-	if ( text[ start - 1 ] === "(" ) {
+	if ( OPENING_BRACKET.test( text[ start - 1 ] ) ) {
 		start--;
 	}
 	while ( start > 0 && SPACE_UNDERSCORE_OR_HYPHEN.test( text[ start - 1 ] ) ) {
@@ -167,6 +186,21 @@ const prepareAltText = ( altText ) => altText.replace( DIRECTION_MARKS, "" ).rep
 const matchesPhrase = ( text, patterns ) => patterns.some( ( pattern ) => !! pattern && pattern.test( text ) );
 
 /**
+ * Returns the two forms of an alt text that the phrase patterns are tested against: normalized to NFKC and then
+ * without a trailing number, and the other way round. Each form catches numbers the other misses: full-width brackets
+ * ("画像（１）") can only be removed after NFKC, and NFKC turns some number characters into letters ("Ⅱ" into "II"),
+ * so those can only be removed before it.
+ *
+ * @param {string} altText The prepared alt text.
+ *
+ * @returns {string[]} The two forms.
+ */
+const getPhraseCandidates = ( altText ) => [
+	removeTrailingNumber( altText.normalize( "NFKC" ) ),
+	removeTrailingNumber( altText ).normalize( "NFKC" ),
+];
+
+/**
  * Counts how many of the images in scope have alt text that consists only of a meaningless phrase: a placeholder,
  * a file name, or a generic default such as "Product image" that says nothing about the image.
  *
@@ -185,7 +219,9 @@ const matchesPhrase = ( text, patterns ) => patterns.some( ( pattern ) => !! pat
  *   has no `language` config: its language is unknown;
  * - language-specific phrases. A language supplies them as a regex through the `nonDescriptiveAltText` config.
  *   The regex is tested against the alt text without a trailing number, so a phrase such as "image" also matches
- *   "image 1", "image1" and "image (1)". The regex has to match the whole text, so it needs `^` and `$`.
+ *   "image 1", "image1" and "image (1)". The regex has to match the whole text, so it needs `^` and `$`. The text
+ *   is also normalized to NFKC, so half-width katakana ("ｶﾞｿﾞｳ"), full-width Latin letters ("ａｌｔ") and
+ *   full-width brackets and digits ("画像（１）") match the forms in the phrase lists (see `getPhraseCandidates`).
  *
  * Images without alt text are not counted: that case is covered by the _image alt attributes_ assessment.
  *
@@ -222,7 +258,7 @@ export default function nonDescriptiveAltText( paper, researcher ) {
 		// Empty after preparing means the alt text is only direction marks, which is as meaningless as "-".
 		const altText = prepareAltText( rawAltText );
 		const isNonDescriptive = altText === "" || isNonDescriptiveInAnyLanguage( altText, image.attributes?.src || "" ) ||
-			matchesPhrase( removeTrailingNumber( altText ), [ phrasePattern, englishPhrasePattern ] );
+			getPhraseCandidates( altText ).some( ( text ) => matchesPhrase( text, [ phrasePattern, englishPhrasePattern ] ) );
 
 		if ( ! isNonDescriptive ) {
 			return;
