@@ -4,6 +4,8 @@
 namespace Yoast\WP\SEO\Tests\Unit\Abilities\User_Interface\Abilities;
 
 use Mockery;
+use stdClass;
+use WP_Error;
 use Yoast\WP\SEO\Abilities\Application\Term_SEO_Data_Collector;
 use Yoast\WP\SEO\Abilities\User_Interface\Abilities\Get_Term_SEO_Data_Ability;
 use Yoast\WP\SEO\Abilities\User_Interface\SEO_Data_Output_Schema;
@@ -144,7 +146,8 @@ final class Get_Term_SEO_Data_Ability_Test extends TestCase {
 
 		$this->output_schema->expects( 'get_term_output_schema' )->once()->andReturn( $output_schema );
 
-		$this->assertSame(
+		// The default input is a new object, so it can only be compared by value.
+		$this->assertEquals(
 			[
 				'label'               => 'Get Term SEO Data',
 				'description'         => 'Get the SEO data for a single taxonomy term, such as a category or a tag. Identify the term by term_id or by permalink (URL). Only terms the current user is allowed to edit are returned.',
@@ -152,6 +155,7 @@ final class Get_Term_SEO_Data_Ability_Test extends TestCase {
 				'input_schema'        => [
 					'type'                 => 'object',
 					'additionalProperties' => false,
+					'default'              => new stdClass(),
 					'properties'           => [
 						'term_id'   => [
 							'type'        => 'integer',
@@ -166,7 +170,7 @@ final class Get_Term_SEO_Data_Ability_Test extends TestCase {
 				],
 				'output_schema'       => $output_schema,
 				'permission_callback' => [ $this->instance, 'can_edit_advanced_metadata' ],
-				'execute_callback'    => [ $this->term_seo_data_collector, 'get_term_seo_data' ],
+				'execute_callback'    => [ $this->instance, 'execute' ],
 				'meta'                => [
 					'show_in_rest' => true,
 					'annotations'  => [
@@ -181,5 +185,37 @@ final class Get_Term_SEO_Data_Ability_Test extends TestCase {
 			],
 			$this->instance->get_args(),
 		);
+	}
+
+	/**
+	 * Tests that execute passes the input on to the collector and returns its result.
+	 *
+	 * @covers ::execute
+	 *
+	 * @return void
+	 */
+	public function test_execute() {
+		$input    = [ 'term_id' => 7 ];
+		$seo_data = [ 'seo_title' => 'Title' ];
+
+		$this->term_seo_data_collector->expects( 'get_term_seo_data' )->once()->with( $input )->andReturn( $seo_data );
+
+		$this->assertSame( $seo_data, $this->instance->execute( $input ) );
+	}
+
+	/**
+	 * Tests that the schema default object, passed when the ability is called without input, reaches the collector
+	 * as an empty array.
+	 *
+	 * @covers ::execute
+	 *
+	 * @return void
+	 */
+	public function test_execute_without_input() {
+		$error = Mockery::mock( WP_Error::class );
+
+		$this->term_seo_data_collector->expects( 'get_term_seo_data' )->once()->with( [] )->andReturn( $error );
+
+		$this->assertSame( $error, $this->instance->execute( new stdClass() ) );
 	}
 }

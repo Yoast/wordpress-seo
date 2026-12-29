@@ -3,7 +3,10 @@
 // phpcs:disable Yoast.NamingConventions.NamespaceName.TooLong -- Needed in the folder structure.
 namespace Yoast\WP\SEO\Abilities\User_Interface\Abilities;
 
+use stdClass;
+use WP_Error;
 use Yoast\WP\SEO\Abilities\Application\Author_SEO_Data_Collector;
+use Yoast\WP\SEO\Abilities\User_Interface\Optional_Input_Schema_Trait;
 use Yoast\WP\SEO\Abilities\User_Interface\SEO_Data_Output_Schema;
 use Yoast\WP\SEO\Conditionals\Should_Index_Indexables_Conditional;
 use Yoast\WP\SEO\Helpers\Capability_Helper;
@@ -12,6 +15,8 @@ use Yoast\WP\SEO\Helpers\Capability_Helper;
  * The ability that returns the SEO data of a single author archive.
  */
 class Get_Author_SEO_Data_Ability extends Abstract_Author_SEO_Data_Ability {
+
+	use Optional_Input_Schema_Trait;
 
 	/**
 	 * The author SEO data collector.
@@ -72,10 +77,30 @@ class Get_Author_SEO_Data_Ability extends Abstract_Author_SEO_Data_Ability {
 	 * @return array<int, object|string> The execute callback.
 	 */
 	protected function get_execute_callback(): array {
-		return [ $this->author_seo_data_collector, 'get_author_seo_data' ];
+		return [ $this, 'execute' ];
+	}
+
+	/**
+	 * Returns the SEO data of the author matching the input.
+	 *
+	 * @param array<string, int|string|bool|null>|stdClass $input The input containing a 'user_id' or 'permalink'; the schema default object when none was given.
+	 *
+	 * @return array<string, int|string|bool|null>|WP_Error The SEO data of the author, or an error.
+	 */
+	public function execute( $input ) {
+		return $this->author_seo_data_collector->get_author_seo_data( $this->to_input_array( $input ) );
 	}
 
 	// phpcs:disable SlevomatCodingStandard.TypeHints.DisallowMixedTypeHint.DisallowedMixedTypeHint -- The JSON schema arrays are heterogeneous by nature.
+
+	/**
+	 * Returns the input schema of the ability, which accepts a call without input so it can report the missing identifier.
+	 *
+	 * @return array<string, mixed> The input schema.
+	 */
+	protected function get_input_schema(): array {
+		return $this->get_optional_input_schema( $this->get_input_properties() );
+	}
 
 	/**
 	 * Returns the input schema properties that identify the author.
