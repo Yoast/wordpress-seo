@@ -162,6 +162,24 @@ final class Indexables_Head_Route_Test extends TestCase {
 	}
 
 	/**
+	 * Tests the url is not a valid url when it is not a string, as with `?url[]=x`.
+	 *
+	 * @covers ::is_valid_url
+	 *
+	 * @return void
+	 */
+	public function test_is_valid_url_with_array_given() {
+		// Behaves like core's utf8_uri_encode() on PHP 8, whose strlen() call throws a TypeError for an array.
+		Monkey\Functions\when( 'utf8_uri_encode' )->alias(
+			static function ( string $utf8_string ) {
+				return $utf8_string;
+			},
+		);
+
+		$this->assertFalse( $this->instance->is_valid_url( [ 'https://example.org' ] ) );
+	}
+
+	/**
 	 * Tests the url is a valid url, with valid url given as input.
 	 *
 	 * @covers ::is_valid_url

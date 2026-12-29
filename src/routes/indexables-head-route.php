@@ -90,11 +90,15 @@ class Indexables_Head_Route implements Route_Interface {
 	/**
 	 * Checks if a url is a valid url.
 	 *
-	 * @param string $url The url to check.
+	 * @param string|string[] $url The url to check. An array when sent in array form, as with `url[]=`.
 	 *
 	 * @return bool Whether or not the url is valid.
 	 */
 	public function is_valid_url( $url ) {
+		if ( ! \is_string( $url ) ) {
+			return false;
+		}
+
 		$url = WPSEO_Utils::sanitize_url( \utf8_uri_encode( $url ) );
 		if ( \filter_var( $url, \FILTER_VALIDATE_URL ) === false ) {
 			return false;
