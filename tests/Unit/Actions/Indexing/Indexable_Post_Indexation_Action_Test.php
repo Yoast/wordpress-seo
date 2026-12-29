@@ -112,6 +112,15 @@ final class Indexable_Post_Indexation_Action_Test extends TestCase {
 			FROM wp_posts AS P
 			WHERE P.post_type IN (%s)
 			AND P.post_status NOT IN (%s)
+			AND NOT (
+				P.post_type = 'attachment'
+				AND P.post_status = 'inherit'
+				AND EXISTS (
+					SELECT 1 FROM %i AS PP
+					WHERE PP.ID = P.post_parent
+					AND PP.post_status IN (%s)
+				)
+			)
 			AND NOT EXISTS (
 				SELECT 1 FROM wp_yoast_indexable AS I
 				WHERE I.object_id = P.ID
@@ -123,7 +132,7 @@ final class Indexable_Post_Indexation_Action_Test extends TestCase {
 
 		$this->wpdb->expects( 'prepare' )
 			->once()
-			->with( $expected_query, [ 'public_post_type', 'auto-draft', 2 ] )
+			->with( $expected_query, [ 'public_post_type', 'auto-draft', 'wp_posts', 'auto-draft', 2 ] )
 			->andReturn( 'query' );
 		$this->wpdb->expects( 'get_var' )->once()->with( 'query' )->andReturn( '10' );
 
@@ -148,6 +157,15 @@ final class Indexable_Post_Indexation_Action_Test extends TestCase {
 			FROM wp_posts AS P
 			WHERE P.post_type IN (%s)
 			AND P.post_status NOT IN (%s)
+			AND NOT (
+				P.post_type = 'attachment'
+				AND P.post_status = 'inherit'
+				AND EXISTS (
+					SELECT 1 FROM %i AS PP
+					WHERE PP.ID = P.post_parent
+					AND PP.post_status IN (%s)
+				)
+			)
 			AND NOT EXISTS (
 				SELECT 1 FROM wp_yoast_indexable AS I
 				WHERE I.object_id = P.ID
@@ -166,7 +184,7 @@ final class Indexable_Post_Indexation_Action_Test extends TestCase {
 
 		$this->wpdb->expects( 'prepare' )
 			->once()
-			->with( $expected_query, [ 'public_post_type', 'auto-draft', 2, $limit ] )
+			->with( $expected_query, [ 'public_post_type', 'auto-draft', 'wp_posts', 'auto-draft', 2, $limit ] )
 			->andReturn( 'query' );
 		$this->wpdb->expects( 'get_col' )->once()->with( 'query' )->andReturn( $query_result );
 
@@ -225,13 +243,22 @@ final class Indexable_Post_Indexation_Action_Test extends TestCase {
 	 */
 	public function test_get_total_unindexed_with_excluded_post_types() {
 		$public_post_types = [ 'public_post_type' ];
-		$query_params      = [ 'public_post_type', 'auto-draft', 2 ];
+		$query_params      = [ 'public_post_type', 'auto-draft', 'wp_posts', 'auto-draft', 2 ];
 
 		$expected_query = "
 			SELECT COUNT(P.ID)
 			FROM wp_posts AS P
 			WHERE P.post_type IN (%s)
 			AND P.post_status NOT IN (%s)
+			AND NOT (
+				P.post_type = 'attachment'
+				AND P.post_status = 'inherit'
+				AND EXISTS (
+					SELECT 1 FROM %i AS PP
+					WHERE PP.ID = P.post_parent
+					AND PP.post_status IN (%s)
+				)
+			)
 			AND NOT EXISTS (
 				SELECT 1 FROM wp_yoast_indexable AS I
 				WHERE I.object_id = P.ID
@@ -268,6 +295,15 @@ final class Indexable_Post_Indexation_Action_Test extends TestCase {
 			FROM wp_posts AS P
 			WHERE P.post_type IN (%s)
 			AND P.post_status NOT IN (%s)
+			AND NOT (
+				P.post_type = 'attachment'
+				AND P.post_status = 'inherit'
+				AND EXISTS (
+					SELECT 1 FROM %i AS PP
+					WHERE PP.ID = P.post_parent
+					AND PP.post_status IN (%s)
+				)
+			)
 			AND NOT EXISTS (
 				SELECT 1 FROM wp_yoast_indexable AS I
 				WHERE I.object_id = P.ID
@@ -291,7 +327,7 @@ final class Indexable_Post_Indexation_Action_Test extends TestCase {
 			->once()
 			->with(
 				$expected_query,
-				[ 'public_post_type', 'auto-draft', 2, 25 ],
+				[ 'public_post_type', 'auto-draft', 'wp_posts', 'auto-draft', 2, 25 ],
 			)
 			->andReturn( 'query' );
 		$this->wpdb
@@ -358,6 +394,15 @@ final class Indexable_Post_Indexation_Action_Test extends TestCase {
 			FROM wp_posts AS P
 			WHERE P.post_type IN (%s)
 			AND P.post_status NOT IN (%s)
+			AND NOT (
+				P.post_type = 'attachment'
+				AND P.post_status = 'inherit'
+				AND EXISTS (
+					SELECT 1 FROM %i AS PP
+					WHERE PP.ID = P.post_parent
+					AND PP.post_status IN (%s)
+				)
+			)
 			AND NOT EXISTS (
 				SELECT 1 FROM wp_yoast_indexable AS I
 				WHERE I.object_id = P.ID
@@ -380,7 +425,7 @@ final class Indexable_Post_Indexation_Action_Test extends TestCase {
 			->once()
 			->with(
 				$expected_query,
-				[ 'public_post_type', 'auto-draft', 2, 25 ],
+				[ 'public_post_type', 'auto-draft', 'wp_posts', 'auto-draft', 2, 25 ],
 			)
 			->andReturn( 'query' );
 		$this->wpdb
@@ -416,6 +461,15 @@ final class Indexable_Post_Indexation_Action_Test extends TestCase {
 			FROM wp_posts AS P
 			WHERE P.post_type IN (%s)
 			AND P.post_status NOT IN (%s)
+			AND NOT (
+				P.post_type = 'attachment'
+				AND P.post_status = 'inherit'
+				AND EXISTS (
+					SELECT 1 FROM %i AS PP
+					WHERE PP.ID = P.post_parent
+					AND PP.post_status IN (%s)
+				)
+			)
 			AND NOT EXISTS (
 				SELECT 1 FROM wp_yoast_indexable AS I
 				WHERE I.object_id = P.ID
@@ -439,7 +493,7 @@ final class Indexable_Post_Indexation_Action_Test extends TestCase {
 			->once()
 			->with(
 				$expected_query,
-				[ 'public_post_type', 'auto-draft', 2, 25 ],
+				[ 'public_post_type', 'auto-draft', 'wp_posts', 'auto-draft', 2, 25 ],
 			)
 			->andReturn( 'query' );
 		$this->wpdb

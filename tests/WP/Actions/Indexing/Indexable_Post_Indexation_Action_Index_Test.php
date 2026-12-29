@@ -51,6 +51,7 @@ final class Indexable_Post_Indexation_Action_Index_Test extends TestCase {
 	 * @return void
 	 */
 	public function tear_down(): void {
+		\remove_filter( 'wpseo_indexable_excluded_post_types', [ $this, 'remove_attachment_from_excluded_post_types' ], \PHP_INT_MAX );
 		$this->clear_transients();
 
 		parent::tear_down();
@@ -150,6 +151,37 @@ final class Indexable_Post_Indexation_Action_Index_Test extends TestCase {
 	}
 
 	/**
+	 * Tests that indexing finishes when an attachment's parent is an auto-draft,
+	 * instead of selecting that attachment again on every run.
+	 *
+	 * @covers ::index
+	 *
+	 * @return void
+	 */
+	public function test_index_finishes_with_attachment_of_auto_draft() {
+		\add_filter( 'wpseo_indexable_excluded_post_types', [ $this, 'remove_attachment_from_excluded_post_types' ], \PHP_INT_MAX );
+
+		$auto_draft_id = $this->factory()->post->create( [ 'post_status' => 'auto-draft' ] );
+		$this->factory()->attachment->create_object(
+			'image.jpg',
+			$auto_draft_id,
+			[
+				'post_mime_type' => 'image/jpeg',
+				'post_type'      => 'attachment',
+			],
+		);
+		$this->factory()->post->create();
+
+		$this->delete_all_indexables();
+
+		$this->assertCount( 1, $this->instance->index() );
+
+		$this->clear_transients();
+
+		$this->assertSame( 0, $this->instance->get_total_unindexed() );
+	}
+
+	/**
 	 * Tests that posts of multiple post types (post, page) are all processed.
 	 *
 	 * @covers ::index
@@ -231,6 +263,17 @@ final class Indexable_Post_Indexation_Action_Index_Test extends TestCase {
 
 		$this->assertSame( 7, \get_transient( Indexable_Post_Indexation_Action::UNINDEXED_COUNT_TRANSIENT ) );
 		$this->assertSame( 7, \get_transient( Indexable_Post_Indexation_Action::UNINDEXED_LIMITED_COUNT_TRANSIENT ) );
+	}
+
+	/**
+	 * Removes the attachment post type from the excluded post types, as when the media pages are enabled.
+	 *
+	 * @param string[] $excluded_post_types The excluded post types.
+	 *
+	 * @return string[] The excluded post types without the attachment post type.
+	 */
+	public function remove_attachment_from_excluded_post_types( $excluded_post_types ) {
+		return \array_values( \array_diff( $excluded_post_types, [ 'attachment' ] ) );
 	}
 
 	/**
