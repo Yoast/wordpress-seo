@@ -195,18 +195,22 @@ class WPSEO_Sitemaps_Cache {
 	 *
 	 * @since 3.2
 	 *
-	 * @param int    $unused Unused term ID value.
-	 * @param string $type   Taxonomy to invalidate.
+	 * @param int              $unused Unused term ID value.
+	 * @param string|string[]  $type   Taxonomy to invalidate. The
+	 *                                 `clean_object_term_cache` action passes an
+	 *                                 array of taxonomy names.
 	 *
 	 * @return void
 	 */
 	public static function invalidate_helper( $unused, $type ) {
 
-		if (
-			WPSEO_Options::get( 'noindex-' . $type ) === false
-			|| WPSEO_Options::get( 'noindex-tax-' . $type ) === false
-		) {
-			self::invalidate( $type );
+		foreach ( (array) $type as $taxonomy ) {
+			if (
+				WPSEO_Options::get( 'noindex-' . $taxonomy ) === false
+				|| WPSEO_Options::get( 'noindex-tax-' . $taxonomy ) === false
+			) {
+				self::invalidate( $taxonomy );
+			}
 		}
 	}
 
