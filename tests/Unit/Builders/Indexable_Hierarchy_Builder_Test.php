@@ -104,6 +104,44 @@ final class Indexable_Hierarchy_Builder_Test extends TestCase {
 	}
 
 	/**
+	 * Tests that invalidating a hierarchy allows it to be built again in the same request.
+	 *
+	 * @covers ::invalidate_hierarchy_cache
+	 * @covers ::build
+	 * @covers ::hierarchy_is_built
+	 * @return void
+	 */
+	public function test_invalidate_hierarchy_cache() {
+		$indexable                = new Indexable_Mock();
+		$indexable->id            = 1;
+		$indexable->object_type   = 'post';
+		$indexable->object_id     = 1;
+		$indexable->has_ancestors = true;
+
+		$this->indexable_helper->expects( 'should_index_indexable' )->with( $indexable )->twice()->andReturnTrue();
+		$this->indexable_hierarchy_repository->expects( 'clear_ancestors' )->with( 1 )->twice()->andReturnTrue();
+		$this->options->expects( 'get' )->with( 'post_types-post-maintax' )->twice()->andReturn( '0' );
+		$this->post->expects( 'get_post' )
+			->with( 1 )
+			->twice()
+			->andReturn(
+				(object) [
+					'post_parent' => 0,
+					'post_type'   => 'post',
+				],
+			);
+		$this->indexable_hierarchy_repository->expects( 'add_ancestor' )->with( 1, 0, 0 )->twice();
+
+		$this->instance->build( $indexable );
+		$this->instance->build( $indexable );
+
+		$this->instance->invalidate_hierarchy_cache( $indexable );
+		$actual = $this->instance->build( $indexable );
+
+		$this->assertEmpty( $actual->ancestors );
+	}
+
+	/**
 	 * Tests building the hierarchy of a post where the post parent is set to 0.
 	 *
 	 * @covers ::__construct

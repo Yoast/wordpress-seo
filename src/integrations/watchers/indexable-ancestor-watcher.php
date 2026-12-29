@@ -62,6 +62,13 @@ class Indexable_Ancestor_Watcher implements Integration_Interface {
 	protected $post_type_helper;
 
 	/**
+	 * Descendant indexable IDs collected when a hierarchical post is deleted.
+	 *
+	 * @var array<int, array<int>>
+	 */
+	private $deleted_post_children = [];
+
+	/**
 	 * Sets the needed dependencies.
 	 *
 	 * @param Indexable_Repository           $indexable_repository           The indexable repository.
@@ -94,6 +101,8 @@ class Indexable_Ancestor_Watcher implements Integration_Interface {
 	 */
 	public function register_hooks() {
 		\add_action( 'wpseo_save_indexable', [ $this, 'reset_children' ], \PHP_INT_MAX, 2 );
+		\add_action( 'wpseo_indexable_deleted', [ $this, 'remember_deleted_post_children' ] );
+		\add_action( 'after_delete_post', [ $this, 'reset_deleted_post_children' ], \PHP_INT_MAX );
 	}
 
 	/**
@@ -134,6 +143,50 @@ class Indexable_Ancestor_Watcher implements Integration_Interface {
 		}
 
 		return true;
+	}
+
+	/**
+	 * Remembers the descendants of a deleted hierarchical post's indexable.
+	 *
+	 * @param Indexable $indexable The deleted indexable.
+	 * @return void
+	 */
+	public function remember_deleted_post_children( $indexable ) {
+		if ( $indexable->object_type !== 'post' || ! \is_post_type_hierarchical( $indexable->object_sub_type ) ) {
+			return;
+		}
+
+		$this->deleted_post_children[ $indexable->object_id ] = $this->indexable_hierarchy_repository->find_children( $indexable );
+	}
+
+	/**
+	 * Refreshes descendants after WordPress has reparented them and cleared their post caches.
+	 *
+	 * @param int $post_id The deleted post ID.
+	 * @return void
+	 */
+	public function reset_deleted_post_children( $post_id ) {
+		if ( empty( $this->deleted_post_children[ $post_id ] ) ) {
+			unset( $this->deleted_post_children[ $post_id ] );
+
+			return;
+		}
+
+		$child_indexable_ids = $this->deleted_post_children[ $post_id ];
+		unset( $this->deleted_post_children[ $post_id ] );
+
+		// The delete_post hook runs before WordPress clears the reparented children's caches.
+		$child_indexables = $this->indexable_repository->find_by_ids( $child_indexable_ids );
+
+		foreach ( $child_indexables as $child_indexable ) {
+			if ( ! \is_a( $child_indexable, Indexable::class ) ) {
+				continue;
+			}
+
+			// A descendant may already have been built earlier in the same request.
+			$this->indexable_hierarchy_builder->invalidate_hierarchy_cache( $child_indexable );
+			$this->update_hierarchy_and_permalink( $child_indexable );
+		}
 	}
 
 	/**

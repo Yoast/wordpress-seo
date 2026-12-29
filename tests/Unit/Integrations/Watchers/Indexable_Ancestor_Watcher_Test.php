@@ -182,6 +182,111 @@ final class Indexable_Ancestor_Watcher_Test extends TestCase {
 		$this->instance->register_hooks();
 
 		self::assertNotFalse( \has_action( 'wpseo_save_indexable', [ $this->instance, 'reset_children' ] ) );
+		self::assertNotFalse( \has_action( 'wpseo_indexable_deleted', [ $this->instance, 'remember_deleted_post_children' ] ) );
+		self::assertNotFalse( \has_action( 'after_delete_post', [ $this->instance, 'reset_deleted_post_children' ] ) );
+	}
+
+	/**
+	 * Tests that hierarchical descendants are refreshed once, after post deletion.
+	 *
+	 * @covers ::remember_deleted_post_children
+	 * @covers ::reset_deleted_post_children
+	 * @covers ::update_hierarchy_and_permalink
+	 * @return void
+	 */
+	public function test_reset_deleted_post_children() {
+		$indexable                  = Mockery::mock( Indexable_Mock::class );
+		$indexable->object_type     = 'post';
+		$indexable->object_sub_type = 'page';
+		$indexable->object_id       = 42;
+
+		$child_indexable                 = Mockery::mock( Indexable_Mock::class );
+		$child_indexable->permalink      = 'https://example.org/old-parent/child/';
+		$grandchild_indexable            = Mockery::mock( Indexable_Mock::class );
+		$grandchild_indexable->permalink = 'https://example.org/old-parent/child/grandchild/';
+
+		Functions\expect( 'is_post_type_hierarchical' )
+			->once()
+			->with( 'page' )
+			->andReturn( true );
+
+		$this->indexable_hierarchy_repository
+			->expects( 'find_children' )
+			->once()
+			->with( $indexable )
+			->andReturn( [ 101, 102 ] );
+
+		$this->indexable_repository
+			->expects( 'find_by_ids' )
+			->once()
+			->with( [ 101, 102 ] )
+			->andReturn( [ $child_indexable, $grandchild_indexable ] );
+
+		$this->indexable_hierarchy_builder->expects( 'invalidate_hierarchy_cache' )->with( $child_indexable );
+		$this->indexable_hierarchy_builder->expects( 'invalidate_hierarchy_cache' )->with( $grandchild_indexable );
+		$this->indexable_hierarchy_builder->expects( 'build' )->with( $child_indexable );
+		$this->indexable_hierarchy_builder->expects( 'build' )->with( $grandchild_indexable );
+
+		$this->permalink_helper
+			->expects( 'get_permalink_for_indexable' )
+			->once()
+			->with( $child_indexable )
+			->andReturn( 'https://example.org/child/' );
+
+		$this->permalink_helper
+			->expects( 'get_permalink_for_indexable' )
+			->once()
+			->with( $grandchild_indexable )
+			->andReturn( 'https://example.org/child/grandchild/' );
+
+		$this->indexable_helper->expects( 'save_indexable' )->with( $child_indexable );
+		$this->indexable_helper->expects( 'save_indexable' )->with( $grandchild_indexable );
+
+		$this->instance->remember_deleted_post_children( $indexable );
+		$this->assertSame( 'https://example.org/old-parent/child/', $child_indexable->permalink );
+		$this->assertSame( 'https://example.org/old-parent/child/grandchild/', $grandchild_indexable->permalink );
+
+		$this->instance->reset_deleted_post_children( 99 );
+		$this->assertSame( 'https://example.org/old-parent/child/', $child_indexable->permalink );
+
+		$this->instance->reset_deleted_post_children( 42 );
+		$this->instance->reset_deleted_post_children( 42 );
+
+		$this->assertSame( 'https://example.org/child/', $child_indexable->permalink );
+		$this->assertSame( 'https://example.org/child/grandchild/', $grandchild_indexable->permalink );
+	}
+
+	/**
+	 * Tests that deletion of a non-hierarchical post or a non-post is ignored.
+	 *
+	 * @covers ::remember_deleted_post_children
+	 * @covers ::reset_deleted_post_children
+	 * @return void
+	 */
+	public function test_remember_deleted_post_children_ignores_non_hierarchical_posts_and_terms() {
+		$post                  = Mockery::mock( Indexable_Mock::class );
+		$post->object_type     = 'post';
+		$post->object_sub_type = 'post';
+		$post->object_id       = 42;
+
+		$term              = Mockery::mock( Indexable_Mock::class );
+		$term->object_type = 'term';
+		$term->object_id   = 43;
+
+		Functions\expect( 'is_post_type_hierarchical' )
+			->once()
+			->with( 'post' )
+			->andReturn( false );
+
+		$this->indexable_hierarchy_repository->shouldNotReceive( 'find_children' );
+		$this->indexable_repository->shouldNotReceive( 'find_by_ids' );
+
+		$this->instance->remember_deleted_post_children( $post );
+		$this->instance->remember_deleted_post_children( $term );
+		$this->instance->reset_deleted_post_children( 42 );
+		$this->instance->reset_deleted_post_children( 43 );
+
+		$this->assertSame( [], $this->getPropertyValue( $this->instance, 'deleted_post_children' ) );
 	}
 
 	/**
