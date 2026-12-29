@@ -227,3 +227,67 @@ describe( "Tests a string for anchors and its attributes", function() {
 	} );
 } );
 
+describe( "Tests getting link statistics with server-rendered content", function() {
+	const paperAttributes = {
+		keyword: "link",
+		permalink: "http://yoast.com",
+	};
+
+	it( "should detect internal links rendered by dynamic blocks", function() {
+		const mockPaper = new Paper( "<!-- wp:custom/dynamic /-->", {
+			...paperAttributes,
+			renderedContent: "<p>Read the <a href='http://yoast.com/about'>about page</a>.</p>",
+		} );
+		const researcher = new EnglishResearcher( mockPaper );
+		foundLinks = linkCount( mockPaper, researcher );
+		expect( foundLinks.total ).toBe( 1 );
+		expect( foundLinks.internalTotal ).toBe( 1 );
+		expect( foundLinks.internalDofollow ).toBe( 1 );
+		expect( foundLinks.externalTotal ).toBe( 0 );
+	} );
+
+	it( "should detect external and nofollow links rendered by dynamic blocks", function() {
+		const mockPaper = new Paper( "<!-- wp:custom/dynamic /-->", {
+			...paperAttributes,
+			renderedContent: "<a href='http://example.com'>dofollow</a><a href='http://example.com/other' rel='nofollow'>nofollow</a>",
+		} );
+		const researcher = new EnglishResearcher( mockPaper );
+		foundLinks = linkCount( mockPaper, researcher );
+		expect( foundLinks.total ).toBe( 2 );
+		expect( foundLinks.externalTotal ).toBe( 2 );
+		expect( foundLinks.externalDofollow ).toBe( 1 );
+		expect( foundLinks.externalNofollow ).toBe( 1 );
+	} );
+
+	it( "should not count a link twice when it is present in both the raw text and the rendered content", function() {
+		const mockPaper = new Paper( "<a href='http://yoast.com/about'>about</a><!-- wp:custom/dynamic /-->", {
+			...paperAttributes,
+			renderedContent: "<a href='http://yoast.com/about'>about</a>",
+		} );
+		const researcher = new EnglishResearcher( mockPaper );
+		foundLinks = linkCount( mockPaper, researcher );
+		expect( foundLinks.total ).toBe( 1 );
+		expect( foundLinks.internalTotal ).toBe( 1 );
+	} );
+
+	it( "should fall back to the raw text when no rendered content is available", function() {
+		const mockPaper = new Paper( "<a href='http://yoast.com/about'>about</a>", paperAttributes );
+		const researcher = new EnglishResearcher( mockPaper );
+		foundLinks = linkCount( mockPaper, researcher );
+		expect( foundLinks.total ).toBe( 1 );
+		expect( foundLinks.internalTotal ).toBe( 1 );
+	} );
+
+	it( "should ignore links inside ignored HTML blocks in the rendered content", function() {
+		const mockPaper = new Paper( "<!-- wp:custom/dynamic /-->", {
+			...paperAttributes,
+			renderedContent: "<div class='yoast-ai-summarize'><a href='http://yoast.com'>link</a></div> <a href='http://example.com'>link</a>",
+		} );
+		const researcher = new EnglishResearcher( mockPaper );
+		foundLinks = linkCount( mockPaper, researcher );
+		expect( foundLinks.total ).toBe( 1 );
+		expect( foundLinks.internalTotal ).toBe( 0 );
+		expect( foundLinks.externalTotal ).toBe( 1 );
+	} );
+} );
+

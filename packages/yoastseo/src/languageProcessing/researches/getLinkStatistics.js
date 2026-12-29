@@ -30,8 +30,14 @@ import removeHtmlBlocks from "../../languageProcessing/helpers/html/htmlParser.j
  * @returns {LinkStatistics} The object containing all link types.
  */
 export default function( paper ) {
+	/*
+	 * Prefer the server-rendered content when it is available: links produced by dynamic blocks are
+	 * only present in that output, never in the serialized block markup. Fall back to the raw text
+	 * for content that cannot be rendered yet, for example while the editor has unsaved changes.
+	 */
+	const text = paper.getRenderedContent() || paper.getText();
 	// We remove HTML blocks that should be ignored.
-	const filteredText = removeHtmlBlocks( paper.getText() );
+	const filteredText = removeHtmlBlocks( text );
 	const anchors = getAnchors( filteredText );
 	/*
 	 * We get the site's URL (e.g., https://yoast.com) or domain (e.g., yoast.com) from the paper.

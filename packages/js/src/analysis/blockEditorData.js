@@ -212,10 +212,44 @@ export default class BlockEditorData {
 	}
 
 	/**
+	 * Gets the saved, server-rendered content of the post being edited.
+	 *
+	 * The rendered content contains the HTML produced by dynamic blocks, which is absent from the
+	 * serialized block comment markup returned by `getEditedPostContent`. It is only trustworthy
+	 * when the editor has no unsaved changes, so for new or dirty posts an empty string is returned
+	 * and consumers keep using the raw editor content.
+	 *
+	 * @returns {string} The rendered content, or an empty string when it is not available.
+	 */
+	getRenderedPostContent() {
+		const editor = select( "core/editor" );
+
+		if ( editor.isEditedPostNew() || editor.isEditedPostDirty() ) {
+			return "";
+		}
+
+		const postId = editor.getCurrentPostId();
+		const postType = editor.getCurrentPostType();
+
+		// Templates and other non-post entities have string identifiers and no rendered post content.
+		if ( ! Number.isInteger( postId ) || ! postType ) {
+			return "";
+		}
+
+		if ( ! this._coreDataSelect ) {
+			this._coreDataSelect = select( "core" );
+		}
+
+		const record = this._coreDataSelect.getEntityRecord( "postType", postType, postId );
+
+		return record?.content?.rendered || "";
+	}
+
+	/**
 	 * Collects the data of a post from Gutenberg.
 	 *
-	 * @returns {{content: string, title: string, slug: string, excerpt: string, excerpt_only: string,
-	 * 			snippetPreviewImageURL: string, contentImage: string, baseUrl: string}} The collected data.
+	 * @returns {{content: string, renderedContent: string, title: string, slug: string, excerpt: string,
+	 * 			excerpt_only: string, snippetPreviewImageURL: string, contentImage: string, baseUrl: string}} The collected data.
 	 */
 	collectGutenbergData() {
 		let content = select( "core/editor" ).getEditedPostContent();
@@ -233,6 +267,7 @@ export default class BlockEditorData {
 
 		return {
 			content,
+			renderedContent: this.getRenderedPostContent(),
 			title: this.getPostAttribute( "title" ) || "",
 			slug: this.getSlug(),
 			excerpt: excerpt || excerptFromContent( content, getContentLocale() === "ja" ? 80 : 156 ),

@@ -39,6 +39,7 @@ export const paperDtoSchema = z.object( {
 	textTitle: z.string().optional().describe( "The title of the text or article itself." ),
 	date: z.string().optional().describe( "Publication date." ),
 	writingDirection: z.enum( [ "LTR", "RTL" ] ).optional().describe( "Writing direction of the content." ),
+	renderedContent: z.string().optional().describe( "Server-rendered content, including dynamic block output. Used for link counting when supplied." ),
 	// Opaque data bag for consumers that register their own custom analysis, e.g., assessments. Validated as an object only —
 	// its contents are intentionally unchecked because typing the inner keys would couple the contract to
 	// consumer-specific shapes.
@@ -91,6 +92,7 @@ export function toPaper( dto ) {
 		textTitle: data.textTitle,
 		date: data.date,
 		writingDirection: data.writingDirection,
+		renderedContent: data.renderedContent,
 		customData: data.customData,
 		productData: data.productData,
 		providedImages: data.providedImages,

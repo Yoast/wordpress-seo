@@ -9,7 +9,8 @@ import { defaults, isEmpty, isEqual, isNil } from "lodash";
  * Default attributes to be used by the Paper if they are left undefined.
  * @type {{keyword: string, synonyms: string, description: string, title: string, titleWidth: number,
  * 		   slug: string, locale: string, permalink: string, date: string, customData: object, productData: object,
- * 		   providedImages: ?ProvidedImage[], textTitle: string, writingDirection: "LTR", isFrontPage: boolean, wpBlocks: [], shortcodes: []}}
+ * 		   providedImages: ?ProvidedImage[], textTitle: string, writingDirection: "LTR", isFrontPage: boolean,
+ * 		   wpBlocks: [], shortcodes: [], renderedContent: string}}
  */
 const defaultAttributes = {
 	keyword: "",
@@ -30,6 +31,7 @@ const defaultAttributes = {
 	wpBlocks: [],
 	isFrontPage: false,
 	shortcodes: [],
+	renderedContent: "",
 };
 
 /**
@@ -58,6 +60,9 @@ export default class Paper {
 	 * @param {string}  [attributes.writingDirection=LTR]   The writing direction of the paper. Defaults to left to right (LTR).
 	 * @param {boolean} [attributes.isFrontPage=false]  Whether the current page is the front page of the site. Defaults to false.
 	 * @param {string[]} [attributes.shortcodes=[]]     The array of shortcodes present in the text.
+	 * @param {string}  [attributes.renderedContent=""] The server-rendered version of the content, including the output of
+	 *                                                  dynamic blocks. Only used where the raw text falls short, such as
+	 *                                                  when counting links. Defaults to an empty string.
 	 */
 	constructor( text, attributes ) {
 		this._text = text || "";
@@ -133,6 +138,19 @@ export default class Paper {
 	 */
 	getText() {
 		return this._text;
+	}
+
+	/**
+	 * Returns the server-rendered content, or an empty string when it is not available.
+	 *
+	 * This is the content as a visitor receives it, so it includes the output of dynamic blocks. It
+	 * supplements the raw text and does not replace it: only analyses that need the rendered output,
+	 * such as link counting, should read it.
+	 *
+	 * @returns {string} Returns the rendered content.
+	 */
+	getRenderedContent() {
+		return this._attributes.renderedContent;
 	}
 
 	/**
@@ -402,8 +420,9 @@ export default class Paper {
 	 *
 	 * Two papers share the same tree inputs when their text, shortcodes, block markup, and locale
 	 * all match. Attributes that do not feed the tree builder (keyword, synonyms, description,
-	 * title, slug, permalink, etc.) are intentionally ignored — they may differ without invalidating
-	 * the tree, so callers can reuse a previously built tree when this returns true.
+	 * title, slug, permalink, renderedContent, etc.) are intentionally ignored — they may differ
+	 * without invalidating the tree, so callers can reuse the previously built tree when this
+	 * returns true.
 	 *
 	 * @param {Paper} paper The paper to compare against.
 	 *
