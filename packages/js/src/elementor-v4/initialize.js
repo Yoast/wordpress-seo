@@ -10,6 +10,7 @@ import { registerElementorUIHookAfter, registerElementorUIHookBefore } from "../
 import { isFormId, isFormIdEqualToDocumentId } from "../elementor/helpers/is-form-id";
 import { handleEditorChange, debouncedHandleEditorChange } from "./change-handler";
 import { resetMarks, getWidgetMap } from "./marks";
+import { initializePanelV4 } from "./panel";
 
 // Expose V4 utilities so premium's mark applicator can locate widgets by ID
 // without re-implementing the content-walker tree traversal.
@@ -86,6 +87,15 @@ function initializeElementorV4() {
 	);
 
 	handleEditorChange();
+}
+
+// Inject the Yoast SEO tab into the V4 atomic elements panel only on Elementor
+// versions that honour the panel:'atomic' filter in injectTab(). Earlier versions
+// (e.g. 4.4.x) ignore the filter and inject into the legacy panel too, producing
+// a duplicate tab alongside the existing initializePanel() injection.
+// The flag is set by PHP based on the Elementor version (>= 4.5.0).
+if ( window.wpseoScriptData?.isAtomicPanelSupported ) {
+	initializePanelV4();
 }
 
 jQuery( window ).on( "elementor:init", () => {

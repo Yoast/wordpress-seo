@@ -357,6 +357,55 @@ final class Asset_Manager_Test extends TestCase {
 	}
 
 	/**
+	 * Tests that elementor-v4 includes elementor-v2-editor-elements-panel as a dependency
+	 * when that handle is already registered (i.e. Elementor V2 is active).
+	 *
+	 * @covers WPSEO_Admin_Asset_Manager::scripts_to_be_registered
+	 *
+	 * @return void
+	 */
+	public function test_elementor_v4_includes_v2_elements_panel_when_registered() {
+		// Deregister first: a previous test may have registered elementor-v4 without this dep,
+		// and wp_register_script() silently skips already-registered handles.
+		\wp_deregister_script( WPSEO_Admin_Asset_Manager::PREFIX . 'elementor-v4' );
+		\wp_register_script( 'elementor-v2-editor-elements-panel', 'https://example.com/panel.js', [], '1.0.0', true );
+
+		$asset_manager = new WPSEO_Admin_Asset_Manager();
+		$asset_manager->register_assets();
+
+		global $wp_scripts;
+		$deps = ( $wp_scripts->registered[ WPSEO_Admin_Asset_Manager::PREFIX . 'elementor-v4' ]->deps ?? [] );
+
+		$this->assertContains( 'elementor-v2-editor-elements-panel', $deps );
+
+		\wp_deregister_script( 'elementor-v2-editor-elements-panel' );
+		\wp_deregister_script( WPSEO_Admin_Asset_Manager::PREFIX . 'elementor-v4' );
+	}
+
+	/**
+	 * Tests that elementor-v4 omits elementor-v2-editor-elements-panel as a dependency
+	 * when that handle is not registered (i.e. Elementor V2 is not active).
+	 *
+	 * @covers WPSEO_Admin_Asset_Manager::scripts_to_be_registered
+	 *
+	 * @return void
+	 */
+	public function test_elementor_v4_omits_v2_elements_panel_when_not_registered() {
+		\wp_deregister_script( WPSEO_Admin_Asset_Manager::PREFIX . 'elementor-v4' );
+		\wp_deregister_script( 'elementor-v2-editor-elements-panel' );
+
+		$asset_manager = new WPSEO_Admin_Asset_Manager();
+		$asset_manager->register_assets();
+
+		global $wp_scripts;
+		$deps = ( $wp_scripts->registered[ WPSEO_Admin_Asset_Manager::PREFIX . 'elementor-v4' ]->deps ?? [] );
+
+		$this->assertNotContains( 'elementor-v2-editor-elements-panel', $deps );
+
+		\wp_deregister_script( WPSEO_Admin_Asset_Manager::PREFIX . 'elementor-v4' );
+	}
+
+	/**
 	 * Tests the flatten_version function.
 	 *
 	 * @covers       WPSEO_Admin_Asset_Manager::flatten_version
