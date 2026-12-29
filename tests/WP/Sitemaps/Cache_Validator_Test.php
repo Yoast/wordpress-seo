@@ -135,4 +135,55 @@ final class Cache_Validator_Test extends TestCase {
 
 		WPSEO_Sitemaps_Cache_Validator::convert_base10_to_base61( 'ab' );
 	}
+
+	/**
+	 * Tests that cleaning up the database for a type deletes that type's transients and timeouts only.
+	 *
+	 * @covers ::cleanup_database
+	 *
+	 * @return void
+	 */
+	public function test_cleanup_database_for_type() {
+		$this->add_cache_options();
+
+		WPSEO_Sitemaps_Cache_Validator::cleanup_database( 'post' );
+
+		$this->assertFalse( \get_option( '_transient_yst_sm_post_1_abc' ) );
+		$this->assertFalse( \get_option( '_transient_timeout_yst_sm_post_1_abc' ) );
+		$this->assertSame( 'page', \get_option( '_transient_yst_sm_page_1_abc' ) );
+		$this->assertSame( 'page', \get_option( '_transient_timeout_yst_sm_page_1_abc' ) );
+		$this->assertSame( 'other', \get_option( '_transient_other_transient' ) );
+	}
+
+	/**
+	 * Tests that cleaning up the database without a type deletes all sitemap transients and timeouts only.
+	 *
+	 * @covers ::cleanup_database
+	 *
+	 * @return void
+	 */
+	public function test_cleanup_database_for_all_types() {
+		$this->add_cache_options();
+
+		WPSEO_Sitemaps_Cache_Validator::cleanup_database();
+
+		$this->assertFalse( \get_option( '_transient_yst_sm_post_1_abc' ) );
+		$this->assertFalse( \get_option( '_transient_timeout_yst_sm_post_1_abc' ) );
+		$this->assertFalse( \get_option( '_transient_yst_sm_page_1_abc' ) );
+		$this->assertFalse( \get_option( '_transient_timeout_yst_sm_page_1_abc' ) );
+		$this->assertSame( 'other', \get_option( '_transient_other_transient' ) );
+	}
+
+	/**
+	 * Adds sitemap cache rows and an unrelated transient row to the options table.
+	 *
+	 * @return void
+	 */
+	private function add_cache_options() {
+		\update_option( '_transient_yst_sm_post_1_abc', 'post', false );
+		\update_option( '_transient_timeout_yst_sm_post_1_abc', 'post', false );
+		\update_option( '_transient_yst_sm_page_1_abc', 'page', false );
+		\update_option( '_transient_timeout_yst_sm_page_1_abc', 'page', false );
+		\update_option( '_transient_other_transient', 'other', false );
+	}
 }
