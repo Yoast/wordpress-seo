@@ -305,14 +305,50 @@ final class General_Page_Integration_Test extends TestCase {
 	}
 
 	/**
+	 * Provider for test_enqueue_assets.
+	 *
+	 * @return array<string, array<string, bool|array<string, string>>>
+	 */
+	public static function enqueue_assets_provider() {
+		return [
+			'Only Yoast SEO is active'       => [
+				'is_premium'               => false,
+				'are_addons_active'        => false,
+				'expected_plugin_versions' => [
+					'wordpress-seo' => \WPSEO_VERSION,
+				],
+			],
+			'Premium and add-ons are active' => [
+				'is_premium'               => true,
+				'are_addons_active'        => true,
+				'expected_plugin_versions' => [
+					'wordpress-seo'         => \WPSEO_VERSION,
+					'wordpress-seo-premium' => '29.7',
+					'wpseo-woocommerce'     => '17.1',
+					'wpseo-local'           => '15.9',
+					'wpseo-video'           => '15.4',
+					'wpseo-news'            => '13.4',
+				],
+			],
+		];
+	}
+
+	/**
 	 * Test enqueue_assets
 	 *
 	 * @covers ::enqueue_assets
 	 * @covers ::get_script_data
+	 * @covers ::get_active_plugin_versions
+	 *
+	 * @dataProvider enqueue_assets_provider
+	 *
+	 * @param bool                  $is_premium               Whether Premium is active.
+	 * @param bool                  $are_addons_active        Whether the add-ons are active.
+	 * @param array<string, string> $expected_plugin_versions The expected versions of the active plugins.
 	 *
 	 * @return void
 	 */
-	public function test_enqueue_assets() {
+	public function test_enqueue_assets( $is_premium, $are_addons_active, $expected_plugin_versions ) {
 		Monkey\Functions\expect( 'remove_action' )
 			->with( 'admin_print_scripts', 'print_emoji_detection_script' )
 			->once();
@@ -335,6 +371,15 @@ final class General_Page_Integration_Test extends TestCase {
 
 		$this->asset_manager
 			->expects( 'localize_script' )
+			->with(
+				'general-page',
+				'wpseoScriptData',
+				Mockery::on(
+					static function ( $script_data ) use ( $expected_plugin_versions ) {
+						return $script_data['preferences']['activePluginVersions'] === $expected_plugin_versions;
+					},
+				),
+			)
 			->once();
 
 		$this->promotion_manager
@@ -379,7 +424,7 @@ final class General_Page_Integration_Test extends TestCase {
 				],
 			);
 
-		$this->expect_get_script_data();
+		$this->expect_get_script_data( $is_premium, $are_addons_active );
 
 		$this->instance->enqueue_assets();
 	}
@@ -387,9 +432,12 @@ final class General_Page_Integration_Test extends TestCase {
 	/**
 	 * Expectations for get_script_data.
 	 *
+	 * @param bool $is_premium        Whether Premium is active.
+	 * @param bool $are_addons_active Whether the add-ons are active.
+	 *
 	 * @return array<string, string> The expected data.
 	 */
-	public function expect_get_script_data() {
+	public function expect_get_script_data( $is_premium, $are_addons_active ) {
 		$link_params = [
 			'php_version'      => '8.1',
 			'platform'         => 'wordpress',
@@ -403,7 +451,12 @@ final class General_Page_Integration_Test extends TestCase {
 		$this->product_helper
 			->expects( 'is_premium' )
 			->once()
-			->andReturn( false );
+			->andReturn( $is_premium );
+
+		$this->product_helper
+			->expects( 'get_premium_version' )
+			->times( ( $is_premium ) ? 1 : 0 )
+			->andReturn( '29.7' );
 
 		Monkey\Functions\expect( 'is_rtl' )->once()->andReturn( false );
 		Monkey\Functions\expect( 'add_query_arg' )->once();
@@ -463,7 +516,19 @@ final class General_Page_Integration_Test extends TestCase {
 
 		Monkey\Functions\expect( 'is_plugin_active' )
 			->times( 4 )
-			->andReturn( false );
+			->andReturn( $are_addons_active );
+
+		$this->addon_manager
+			->expects( 'get_installed_addons_versions' )
+			->once()
+			->andReturn(
+				[
+					WPSEO_Addon_Manager::WOOCOMMERCE_SLUG => '17.1',
+					WPSEO_Addon_Manager::LOCAL_SLUG       => '15.9',
+					WPSEO_Addon_Manager::VIDEO_SLUG       => '15.4',
+					WPSEO_Addon_Manager::NEWS_SLUG        => '13.4',
+				],
+			);
 
 		return $link_params;
 	}

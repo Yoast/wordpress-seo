@@ -253,9 +253,18 @@ class General_Page_Integration implements Integration_Interface {
 	 * @return array<string, string|array<string, string|bool|array<string, string|bool>>> The script data.
 	 */
 	private function get_script_data() {
+		$is_premium    = $this->product_helper->is_premium();
+		$addons_status = [
+			'isWooSeoActive'        => \is_plugin_active( $this->addon_manager->get_plugin_file( WPSEO_Addon_Manager::WOOCOMMERCE_SLUG ) ),
+			'isLocalSEOActive'      => \is_plugin_active( $this->addon_manager->get_plugin_file( WPSEO_Addon_Manager::LOCAL_SLUG ) ),
+			'isNewsSEOActive'       => \is_plugin_active( $this->addon_manager->get_plugin_file( WPSEO_Addon_Manager::NEWS_SLUG ) ),
+			'isVideoSEOActive'      => \is_plugin_active( $this->addon_manager->get_plugin_file( WPSEO_Addon_Manager::VIDEO_SLUG ) ),
+			'isDuplicatePostActive' => \defined( 'DUPLICATE_POST_FILE' ),
+		];
+
 		return [
 			'preferences'           => [
-				'isPremium'              => $this->product_helper->is_premium(),
+				'isPremium'              => $is_premium,
 				'isRtl'                  => \is_rtl(),
 				'userLocale'             => \get_user_locale(),
 				'pluginUrl'              => \plugins_url( '', \WPSEO_FILE ),
@@ -265,13 +274,8 @@ class General_Page_Integration implements Integration_Interface {
 				],
 				'llmTxtEnabled'          => $this->options_helper->get( 'enable_llms_txt', true ),
 				'isWooCommerceActive'    => $this->woocommerce_conditional->is_met(),
-				'addonsStatus'           => [
-					'isWooSeoActive'         => \is_plugin_active( $this->addon_manager->get_plugin_file( WPSEO_Addon_Manager::WOOCOMMERCE_SLUG ) ),
-					'isLocalSEOActive'       => \is_plugin_active( $this->addon_manager->get_plugin_file( WPSEO_Addon_Manager::LOCAL_SLUG ) ),
-					'isNewsSEOActive'        => \is_plugin_active( $this->addon_manager->get_plugin_file( WPSEO_Addon_Manager::NEWS_SLUG ) ),
-					'isVideoSEOActive'       => \is_plugin_active( $this->addon_manager->get_plugin_file( WPSEO_Addon_Manager::VIDEO_SLUG ) ),
-					'isDuplicatePostActive'  => \defined( 'DUPLICATE_POST_FILE' ),
-				],
+				'addonsStatus'           => $addons_status,
+				'activePluginVersions'   => $this->get_active_plugin_versions( $is_premium, $addons_status ),
 			],
 			'adminUrl'              => \admin_url( 'admin.php' ),
 			'linkParams'            => $this->shortlink_helper->get_query_params(),
@@ -285,6 +289,42 @@ class General_Page_Integration implements Integration_Interface {
 				'bulk_editor_tour' => $this->is_bulk_editor_tour_seen(),
 			],
 		];
+	}
+
+	/**
+	 * Gets the version of each active Yoast plugin, keyed by the name the newsletter sign-up uses for that plugin.
+	 *
+	 * @param bool                $is_premium    Whether Premium is active.
+	 * @param array<string, bool> $addons_status Whether each add-on is active.
+	 *
+	 * @return array<string, string> The versions of the active Yoast plugins.
+	 */
+	private function get_active_plugin_versions( bool $is_premium, array $addons_status ): array {
+		$versions = [ 'wordpress-seo' => \WPSEO_VERSION ];
+
+		$premium_version = ( $is_premium ) ? $this->product_helper->get_premium_version() : null;
+		if ( $premium_version !== null ) {
+			$versions['wordpress-seo-premium'] = $premium_version;
+		}
+
+		$addon_versions = $this->addon_manager->get_installed_addons_versions();
+		$addons         = [
+			'wpseo-woocommerce' => [ 'isWooSeoActive', WPSEO_Addon_Manager::WOOCOMMERCE_SLUG ],
+			'wpseo-local'       => [ 'isLocalSEOActive', WPSEO_Addon_Manager::LOCAL_SLUG ],
+			'wpseo-video'       => [ 'isVideoSEOActive', WPSEO_Addon_Manager::VIDEO_SLUG ],
+			'wpseo-news'        => [ 'isNewsSEOActive', WPSEO_Addon_Manager::NEWS_SLUG ],
+		];
+		foreach ( $addons as $name => [ $status_key, $slug ] ) {
+			if ( $addons_status[ $status_key ] && isset( $addon_versions[ $slug ] ) ) {
+				$versions[ $name ] = $addon_versions[ $slug ];
+			}
+		}
+
+		if ( $addons_status['isDuplicatePostActive'] && \defined( 'DUPLICATE_POST_CURRENT_VERSION' ) ) {
+			$versions['duplicate-post'] = \DUPLICATE_POST_CURRENT_VERSION;
+		}
+
+		return $versions;
 	}
 
 	/**

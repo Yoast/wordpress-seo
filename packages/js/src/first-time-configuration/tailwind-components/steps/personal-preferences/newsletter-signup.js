@@ -14,10 +14,11 @@ import { useSelectGeneralPage } from "../../../../general/hooks";
  * @param {string} email The email to signup to the newsletter.
  * @param {boolean} isPremium Whether Premium is active.
  * @param {Array} addonsStatus A list of add-ons and whether they are active.
+ * @param {Object<string, string>} activePluginVersions The version of each active Yoast plugin.
  *
  * @returns {Object} The request's response.
  */
-async function postSignUp( email, isPremium, addonsStatus ) {
+async function postSignUp( email, isPremium, addonsStatus, activePluginVersions ) {
 	const source = buildNewsletterSource( "ftc", isPremium, addonsStatus );
 	const response = await fetch( "https://my.yoast.com/api/Mailing-list/subscribe", {
 		method: "POST",
@@ -37,6 +38,7 @@ async function postSignUp( email, isPremium, addonsStatus ) {
 				},
 				list: "Yoast newsletter",
 				source: source,
+				activePlugins: activePluginVersions,
 			}
 		),
 	} );
@@ -59,6 +61,7 @@ export function NewsletterSignup( { gdprLink = "" } ) {
 	const [ emailFeedback, setEmailFeedback ] = useState( "" );
 	const isPremium = useSelectGeneralPage( "selectPreference", [], "isPremium" );
 	const addonsStatus = useSelectGeneralPage( "selectPreference", [], "addonsStatus" );
+	const activePluginVersions = useSelectGeneralPage( "selectPreference", [], "activePluginVersions" );
 
 	const onSignUpClick = useCallback(
 		async function() {
@@ -68,7 +71,7 @@ export function NewsletterSignup( { gdprLink = "" } ) {
 				return;
 			}
 			setSignUpState( "loading" );
-			const response = await postSignUp( newsletterEmail, isPremium, addonsStatus );
+			const response = await postSignUp( newsletterEmail, isPremium, addonsStatus, activePluginVersions );
 			if ( response.error ) {
 				setSignUpState( "error" );
 				setEmailFeedback( genericErrorFeedback );
