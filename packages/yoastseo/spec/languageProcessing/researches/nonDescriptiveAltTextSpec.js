@@ -7,6 +7,9 @@ import HebrewResearcher from "../../../src/languageProcessing/languages/he/Resea
 import FarsiResearcher from "../../../src/languageProcessing/languages/fa/Researcher";
 import JapaneseResearcher from "../../../src/languageProcessing/languages/ja/Researcher";
 import GermanResearcher from "../../../src/languageProcessing/languages/de/Researcher";
+import SwedishResearcher from "../../../src/languageProcessing/languages/sv/Researcher";
+import NorwegianResearcher from "../../../src/languageProcessing/languages/nb/Researcher";
+import FrenchResearcher from "../../../src/languageProcessing/languages/fr/Researcher";
 import Paper from "../../../src/values/Paper";
 import buildTree from "../../specHelpers/parse/buildTree";
 
@@ -392,6 +395,54 @@ describe( "the screenshot names that operating systems generate", () => {
 	} );
 } );
 
+describe( "the screenshot names that macOS generates in German, Dutch, Swedish and Norwegian", () => {
+	it.each( [
+		[ "Bildschirmfoto 2026-03-14 um 10.32.45", GermanResearcher ],
+		[ "Bildschirmfoto_2026-03-14", GermanResearcher ],
+		[ "Schermafbeelding 2026-03-14 om 10.32.45", DutchResearcher ],
+		[ "Skärmavbild 2026-03-14 kl. 10.32.45", SwedishResearcher ],
+		[ "Skärmavbild 2026-03-14 kl 10.32.45", SwedishResearcher ],
+		[ "Skjermbilde 2026-03-14 kl. 10.32.45", NorwegianResearcher ],
+		[ "Skjermbilde (3)", NorwegianResearcher ],
+	] )( "counts %j in its own language", ( altText, ResearcherType ) => {
+		expect( researchProvidedImage( "https://example.com/photo.jpg", altText, ResearcherType ).count ).toBe( 1 );
+	} );
+
+	it.each( [
+		[ "Bildschirmfoto 2026-03-14 um 10.32.45" ],
+		[ "Schermafbeelding 2026-03-14 om 10.32.45" ],
+		[ "Skärmavbild 2026-03-14 kl. 10.32.45" ],
+		[ "Skjermbilde 2026-03-14 kl. 10.32.45" ],
+	] )( "does not count %j on an English site or in a language without a researcher of its own", ( altText ) => {
+		expect( researchProvidedImage( "https://example.com/photo.jpg", altText ).count ).toBe( 0 );
+		expect( researchProvidedImage( "https://example.com/photo.jpg", altText, DefaultResearcher ).count ).toBe( 0 );
+	} );
+
+	it.each( [
+		[ "Bildschirmfoto 2 Kasse", GermanResearcher ],
+		[ "Bildschirmfoto 2026-03-14 um 10.32.45 Kasse", GermanResearcher ],
+		[ "Schermafbeelding 3 kassa", DutchResearcher ],
+		[ "Skärmavbild 1 kassa", SwedishResearcher ],
+		[ "Skjermbilde 1 kasse", NorwegianResearcher ],
+	] )( "does not count %j: a description follows the number", ( altText, ResearcherType ) => {
+		expect( researchProvidedImage( "https://example.com/photo.jpg", altText, ResearcherType ).count ).toBe( 0 );
+	} );
+} );
+
+describe( "alt text in decomposed Unicode form (NFD)", () => {
+	it( "counts a Swedish phrase whose \"ä\" is written as \"a\" plus a combining mark", () => {
+		expect( researchProvidedImage( "https://example.com/photo.jpg", "Skärmavbild 2".normalize( "NFD" ), SwedishResearcher ).count ).toBe( 1 );
+	} );
+
+	it.each( [
+		[ "NFD", "NFC" ],
+		[ "NFC", "NFD" ],
+	] )( "matches the image's file name when the file name is in %s and the alt text in %s", ( fileNameForm, altTextForm ) => {
+		const src = `https://example.com/uploads/${ "rött-äpple".normalize( fileNameForm ) }.jpg`;
+		expect( researchProvidedImage( src, "rött-äpple".normalize( altTextForm ), DefaultResearcher ).count ).toBe( 1 );
+	} );
+} );
+
 describe( "the WhatsApp names in other scripts", () => {
 	it( "counts a translated name whose word contains combining marks, such as the Hindi \"छवि\" (image)", () => {
 		expect( researchProvidedImage( "https://example.com/photo.jpg", "WhatsApp छवि 2026-03-14 at 10.32.45", DefaultResearcher ).count )
@@ -496,7 +547,7 @@ describe( "the English phrases in other languages", () => {
 	it.each( [
 		[ "File", "\"traffic jam\" in Dutch", DutchResearcher ],
 		[ "Pic", "\"peak\" in French", GermanResearcher ],
-		[ "Alt", "\"old\" in German", GermanResearcher ],
+		[ "Alt", "\"old\" in German, Dutch, Norwegian and Swedish", FrenchResearcher ],
 		[ "Null", "\"zero\" in German", GermanResearcher ],
 		[ "Todo", "\"everything\" in Spanish", DutchResearcher ],
 		[ "Na", "\"on\" in Polish", DutchResearcher ],
@@ -511,5 +562,37 @@ describe( "the English phrases in other languages", () => {
 
 	it( "does not use the English phrases in a language without a researcher of its own", () => {
 		expect( researchProvidedImage( "https://example.com/photo.jpg", "Untitled", DefaultResearcher ).count ).toBe( 0 );
+	} );
+} );
+
+describe.each( [
+	[ "Dutch", DutchResearcher, [
+		"Productafbeelding", "Product afbeelding 2", "De productfoto", "Het product", "Een afbeelding", "Plaatje (3)",
+		"De achtergrond", "Uitgelichte afbeelding", "Hero-afbeelding", "Zonder titel", "Schermafbeelding 4", "Afb.", "Afb. 3",
+		"Alt-tekst", "Alt", "Beschrijving", "Bestand",
+	], [ "Productafbeelding van een rode fiets", "Een plaatje van de zee", "Afbakening" ] ],
+	[ "German", GermanResearcher, [
+		"Produktbild", "Das Produktbild", "Ein Bild", "Hero-Bild (1)", "Header Bild", "Beitragsbild", "Bildschirmfoto 2",
+		"Ohne Titel", "Unbenannt", "Abb.", "Abb. 3", "Alt-Attribut", "Alt", "Datei", "Hintergrundgrafik",
+	], [ "Produktbild eines roten Fahrrads", "Das Bild zeigt einen Hund", "Abbau" ] ],
+	[ "Swedish", SwedishResearcher, [
+		"Produktbild", "Produktbilden", "En bild", "Ett foto", "Den utvalda bilden", "Skärmbild 3", "SKÄRMDUMP",
+		"Namnlös", "Ingen rubrik", "Bildtext", "Alt", "Filen",
+	], [ "En bild på en röd cykel", "Bildspel" ] ],
+	[ "Norwegian", NorwegianResearcher, [
+		"Produktbilde", "Produktbildet", "Et bilde", "Ei fil", "Det fremhevede bildet", "Skjermdumpen", "Navnløs (2)",
+		"Ingen tittel", "Bildetekst", "Alt", "Fila",
+	], [ "Et bilde av en rød sykkel", "Bildeserie" ] ],
+] )( "the non-descriptive alt text phrases for %s", ( language, ResearcherType, nonDescriptive, descriptive ) => {
+	it.each( nonDescriptive )( "counts %j", ( altText ) => {
+		expect( researchProvidedImage( "https://example.com/photo.jpg", altText, ResearcherType ).count ).toBe( 1 );
+	} );
+
+	it.each( descriptive )( "does not count %j", ( altText ) => {
+		expect( researchProvidedImage( "https://example.com/photo.jpg", altText, ResearcherType ).count ).toBe( 0 );
+	} );
+
+	it.each( [ [ "Featured image" ], [ "Untitled" ], [ "Thumbnail 2" ] ] )( "also counts the English phrase %j", ( altText ) => {
+		expect( researchProvidedImage( "https://example.com/photo.jpg", altText, ResearcherType ).count ).toBe( 1 );
 	} );
 } );

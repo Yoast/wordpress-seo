@@ -27,7 +27,8 @@ const WHATSAPP_FILE_NAME = new RegExp( `^whatsapp\\s+[\\p{L}\\p{M}]+(?=\\s+\\p{N
 // "Screen Shot 2026-03-14 at 10.32.45 AM" (older macOS), "Screenshot (12)" (Windows), "Screenshot_20260314_103245"
 // (Android) and "Screenshot from 2026-03-14 10-32-45" (GNOME). The number has to follow the name directly, so
 // "Screenshot of iOS 17.5" is not matched. These count in every language, because the language of the computer that
-// took the screenshot is often not the language of the site.
+// took the screenshot is often not the language of the site. Screenshot names in other languages are checked in that
+// language's own config.
 const SCREENSHOT_FILE_NAME = new RegExp( `^(?:screenshot|screen\\s+shot)(?:\\s+from)?[\\s_(-]*(?=\\p{N})${ atMostFiveLetters }$`, "iu" );
 
 // Invisible characters that only set the text direction: the left-to-right and right-to-left marks, the Arabic letter
@@ -122,7 +123,7 @@ const getFileNames = ( src ) => {
 		return [];
 	}
 
-	fileName = fileName.toLowerCase();
+	fileName = fileName.normalize( "NFC" ).toLowerCase();
 	const withoutExtension = fileName.replace( /\.[^.]+$/, "" );
 	return [ fileName, withoutExtension, removeSizeSuffix( withoutExtension ) ];
 };
@@ -144,8 +145,10 @@ const isNonDescriptiveInAnyLanguage = ( altText, src ) => ONLY_NUMBERS_AND_PUNCT
 	getFileNames( src ).includes( altText.toLowerCase() );
 
 /**
- * Returns the alt text of an image, prepared for matching: with the direction marks removed, the whitespace collapsed,
- * and trimmed. `getAltAttribute` already turns the HTML entities of a text image back into their characters.
+ * Returns the alt text of an image, prepared for matching: in composed Unicode form (NFC), with the direction marks
+ * removed, the whitespace collapsed, and trimmed. NFC makes an "ä" written as "a" plus a combining mark, as in macOS
+ * file names, match the "ä" in the phrase lists; `getFileNames` normalizes the file name the same way.
+ * `getAltAttribute` already turns the HTML entities of a text image back into their characters.
  *
  * Direction marks are removed from every alt text. Typing or pasting Latin text in a right-to-left field often adds
  * one, invisibly, and a single mark is enough to stop "IMG_1234" from matching.
@@ -154,7 +157,7 @@ const isNonDescriptiveInAnyLanguage = ( altText, src ) => ONLY_NUMBERS_AND_PUNCT
  *
  * @returns {string} The prepared alt text.
  */
-const prepareAltText = ( altText ) => altText.replace( DIRECTION_MARKS, "" ).replace( /\s+/g, " " ).trim();
+const prepareAltText = ( altText ) => altText.normalize( "NFC" ).replace( DIRECTION_MARKS, "" ).replace( /\s+/g, " " ).trim();
 
 /**
  * Checks whether a text matches one of the phrase patterns.

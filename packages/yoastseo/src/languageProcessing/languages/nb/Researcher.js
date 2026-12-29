@@ -4,6 +4,7 @@ const { AbstractResearcher } = languageProcessing;
 // All config
 import firstWordExceptions from "./config/firstWordExceptions.js";
 import functionWords from "./config/functionWords.js";
+import nonDescriptiveAltText from "./config/nonDescriptiveAltText.js";
 import redundantPhraseInAltText from "./config/redundantPhraseInAltText.js";
 import stopWords from "./config/stopWords.js";
 import transitionWords from "./config/transitionWords.js";
@@ -33,6 +34,7 @@ export default class Researcher extends AbstractResearcher {
 			passiveConstructionType: "periphrastic",
 			functionWords,
 			firstWordExceptions,
+			nonDescriptiveAltText,
 			redundantPhraseInAltText,
 			transitionWords,
 			twoPartTransitionWords,
