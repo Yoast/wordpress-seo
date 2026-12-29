@@ -319,6 +319,9 @@ class WPSEO_Admin_Asset_Manager {
 				self::PREFIX . 'externals-contexts',
 				self::PREFIX . 'externals-redux',
 			],
+			'site-editor'              => [
+				self::PREFIX . 'externals-redux',
+			],
 			'reindex-links'            => [
 				'jquery-ui-core',
 				'jquery-ui-progressbar',
