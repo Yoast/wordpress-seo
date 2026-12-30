@@ -11,6 +11,7 @@ import AnalysisFields from "../helpers/fields/AnalysisFields";
 import { isRestMetaActive } from "../helpers/fields/rest-meta";
 import { createAnalysisWorker, getAnalysisConfiguration } from "../analysis/worker";
 import refreshAnalysis, { initializationDone } from "../analysis/refreshAnalysis";
+import { doAction } from "@wordpress/hooks";
 import collectAnalysisData from "../analysis/collectAnalysisData";
 import getApplyMarks from "../analysis/getApplyMarks";
 import handleWorkerError from "../analysis/handleWorkerError";
@@ -149,13 +150,13 @@ function resolveResearcher() {
  *
  * @returns {Object} The appArgs object for the App constructor.
  */
-function buildAppArgs( store, dataCollector ) {
+function buildAppArgs( store, dataCollector, analysisLocale ) {
 	const PremiumResearcher = resolveResearcher();
 
 	const appArgs = {
 		targets: retrieveTargets(),
 		callbacks: { getData: dataCollector.getData.bind( dataCollector ) },
-		locale: wpseoScriptData.metabox.contentLocale,
+		locale: analysisLocale,
 		marker: getApplyMarks( store ),
 		contentAnalysisActive: isContentAnalysisActive(),
 		keywordAnalysisActive: isKeywordAnalysisActive(),
@@ -337,11 +338,16 @@ export default function initSiteEditorScraper( store, editorData ) {
 		return;
 	}
 
+	// The site editor PHP sets contentLocale in BCP 47 format (e.g. "en-US") while
+	// YoastSEO.js and the Premium Researcher expect POSIX format (e.g. "en_US").
+	// Normalize here so language detection inside the analysis worker works correctly.
+	const analysisLocale = wpseoScriptData.metabox.contentLocale.replace( /-/g, "_" );
+
 	const customAnalysisData   = new CustomAnalysisData();
 	const dataCollector        = new SiteEditorDataCollector( { data: editorData, store } );
 	let snippetEditorTemplates = getTemplatesFromL10n( wpseoScriptData.metabox );
 
-	const app = new App( buildAppArgs( store, dataCollector ) );
+	const app = new App( buildAppArgs( store, dataCollector, analysisLocale ) );
 
 	setupYoastSEOGlobal( app, store, editorData, dataCollector, customAnalysisData );
 
@@ -423,9 +429,19 @@ export default function initSiteEditorScraper( store, editorData ) {
 	initSiteEditorUsedKeywords( store );
 
 	// Initialize the analysis worker and kick off the first analysis run.
-	window.YoastSEO.analysis.worker.initialize( getAnalysisConfiguration() )
+	// Pass the POSIX-normalised locale so the Premium Researcher's language lookup
+	// (which splits on "_") correctly identifies the language from "en_US" vs "en-US".
+	window.YoastSEO.analysis.worker.initialize( getAnalysisConfiguration( { locale: analysisLocale } ) )
 		.then( () => {
 			initializationDone();
+			/**
+			 * Action: 'yoast.siteEditor.analysisWorkerReady' - Fires once the
+			 * analysis worker has been initialized and is ready to accept custom
+			 * assessments. Add-ons (e.g. Premium) hook here to load their worker
+			 * scripts instead of relying on 'YoastSEO:ready', which is not
+			 * guaranteed to fire in the site editor context.
+			 */
+			doAction( "yoast.siteEditor.analysisWorkerReady" );
 			window.YoastSEO.app.refresh();
 		} )
 		.catch( handleWorkerError );
