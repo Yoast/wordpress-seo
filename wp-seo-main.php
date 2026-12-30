@@ -15,7 +15,7 @@ if ( ! function_exists( 'add_filter' ) ) {
  * {@internal Nobody should be able to overrule the real version number as this can cause
  *            serious issues with the options, so no if ( ! defined() ).}}
  */
-define( 'WPSEO_VERSION', '29.1-RC3' );
+define( 'WPSEO_VERSION', '29.2-RC5' );
 
 
 if ( ! defined( 'WPSEO_PATH' ) ) {
@@ -421,9 +421,6 @@ if ( ! wp_installing() && ( $spl_autoload_exists ) ) {
 
 		if ( wp_doing_ajax() ) {
 			require_once WPSEO_PATH . 'admin/ajax.php';
-
-			// Plugin conflict ajax hooks.
-			new Yoast_Plugin_Conflict_Ajax();
 
 			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Reason: We are not processing form information but only loading the admin init class.
 			if ( isset( $_POST['action'] ) && is_string( $_POST['action'] ) ) {

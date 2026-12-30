@@ -8,8 +8,6 @@ import { createShortlink } from "../../src/helpers/shortlinker";
 import Assessment from "../../src/scoring/assessments/assessment.js";
 import SEOAssessor from "../../src/scoring/assessors/seoAssessor.js";
 import ContentAssessor from "../../src/scoring/assessors/contentAssessor.js";
-import { SEOScoreAggregator } from "../../src/scoring/scoreAggregators";
-import { TreeResearcher } from "../../src/parsedPaper/research";
 import AssessmentResult from "../../src/values/AssessmentResult.js";
 import Paper from "../../src/values/Paper.js";
 
@@ -17,12 +15,10 @@ import Paper from "../../src/values/Paper.js";
 import testTexts from "../fullTextTests/testTexts";
 
 // Test helpers
-import TestResearch from "../specHelpers/tree/TestResearch.js";
 import getMorphologyData from "../specHelpers/getMorphologyData.js";
-import TestAssessment from "../specHelpers/tree/TestAssessment.js";
 
 import EnglishResearcher from "../../src/languageProcessing/languages/en/Researcher.js";
-let researcher = new EnglishResearcher();
+const researcher = new EnglishResearcher();
 const morphologyData = getMorphologyData( "en" );
 
 /**
@@ -1879,53 +1875,6 @@ describe( "AnalysisWebWorker", () => {
 			const assessor = worker.createSEOTreeAssessor( {} );
 
 			expect( assessor.getAssessments() ).toEqual( [] );
-		} );
-	} );
-
-	describe( "assess", () => {
-		let assessor;
-		let treeAssessor;
-		let scoreAggregator;
-
-		beforeEach( () => {
-			scope = createScope();
-			worker = new AnalysisWebWorker( scope, researcher );
-
-			// Build the different kinds of assessors and aggregator to use.
-			assessor = new SEOAssessor( { marker: {} } );
-			treeAssessor = worker.createSEOTreeAssessor( {} );
-			scoreAggregator = new SEOScoreAggregator();
-
-			// Create a test research to do.
-			const testResearch = new TestResearch();
-
-			// Create a researcher and add the test research to it.
-			researcher = new TreeResearcher();
-			researcher.addResearch( "test research", testResearch );
-		} );
-
-		it.skip( "still runs the assessments that use the old assessor when building the tree fails", done => {
-			const paper = new Paper( "This is some content." );
-
-			// Add tree assessment.
-			treeAssessor.registerAssessment( "test assessment", new TestAssessment( true, 5, "test assessment", researcher ) );
-
-			// Analysis combination to use.
-			const analysisCombination = {
-				oldAssessor: assessor,
-				treeAssessor: treeAssessor,
-				scoreAggregator: scoreAggregator,
-			};
-
-			// Assess the paper, simulate an error in building the tree by setting it to `null`.
-			worker.assess( paper, null, analysisCombination ).then(
-				result => {
-					// Result should contain the "test assessment" result error, since building of the tree failed (= null).
-					const erroredResults = result.results.filter( res => res.getScore() === -1 );
-					expect( erroredResults ).toHaveLength( 1 );
-					done();
-				}
-			);
 		} );
 	} );
 

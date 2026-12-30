@@ -55,4 +55,22 @@ describe( "a test for getting words from the tree", () => {
 		expect( getWordsFromTokens( tokens, true ) ).toEqual( [ "this", "is", "a", "test", "text" ] );
 		expect( getWordsFromTokens( tokens, false ) ).toEqual( [ "this", "is", "a", "test-text" ] );
 	} );
+	it( "should chain merges and handle separators next to each other", () => {
+		const toTokens = texts => texts.map( text => new Token( text ) );
+		expect( getWordsFromTokens( toTokens( [ "a", "-", "b", "-", "c" ] ), false ) ).toEqual( [ "a-b-c" ] );
+		expect( getWordsFromTokens( toTokens( [ "a", "-", "-", "b" ] ), false ) ).toEqual( [ "a", "b" ] );
+		expect( getWordsFromTokens( toTokens( [ "-", "-", "a", "-", "-" ] ), false ) ).toEqual( [ "a" ] );
+		expect( getWordsFromTokens( toTokens( [ "-", "-" ] ), false ) ).toEqual( [] );
+	} );
+	it( "should stay fast when one sentence has many hyphens", () => {
+		const tokens = [];
+		for ( let i = 0; i < 40000; i++ ) {
+			tokens.push( new Token( "well" ), new Token( "-" ), new Token( "known" ), new Token( " " ) );
+		}
+		const start = Date.now();
+		const words = getWordsFromTokens( tokens, false );
+		expect( Date.now() - start ).toBeLessThan( 500 );
+		expect( words.length ).toEqual( 40000 );
+		expect( words[ 0 ] ).toEqual( "well-known" );
+	} );
 } );

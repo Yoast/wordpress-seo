@@ -1,6 +1,6 @@
 import { registerElementorDataHookAfter } from "../helpers/hooks";
 import { isFormId } from "../helpers/is-form-id";
-import { YoastPanelView } from "../components/YoastPanelView";
+import { YoastPanelView, REACT_PANEL_ELEMENT_ID } from "../components/YoastPanelView";
 
 const TAB = {
 	id: "yoast-seo-tab",
@@ -8,7 +8,6 @@ const TAB = {
 };
 
 const ELEMENTS_PANEL = "panel/elements";
-export const REACT_PANEL_ELEMENT_ID = "yoast-elementor-react-panel";
 const ELEMENTOR_ELEMENTS_NAVIGATION_ID = "elementor-panel-elements-navigation";
 const ELEMENTOR_ELEMENTS_CONTENT_ID = "elementor-panel-elements-search-area";
 const YOAST_PANEL_CONTENT_CLASS = "yoast yoast-elementor-panel__content";

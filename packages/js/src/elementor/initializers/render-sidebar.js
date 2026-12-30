@@ -3,9 +3,10 @@ import { renderReactRoot } from "../../helpers/reactRoot";
 import { RenderInPortalIfElementExists } from "../components/render-in-portal-if-element-exists";
 import ElementorSlot from "../components/slots/ElementorSlot";
 import ElementorFill from "../containers/ElementorFill";
-import { REACT_PANEL_ELEMENT_ID } from "./panel";
+import { REACT_PANEL_ELEMENT_ID } from "../components/YoastPanelView";
 
 const REACT_ELEMENT_ID = "yoast-elementor-react-tab";
+const REACT_V4_PANEL_ELEMENT_ID = "yoast-elementor-v4-react-panel";
 
 /**
  * Renders the Yoast tab React content.
@@ -60,6 +61,12 @@ export const renderYoastReactRoot = () => {
 			</RenderInPortalIfElementExists>
 			{ /* Portal for the Elements panel */ }
 			<RenderInPortalIfElementExists id={ REACT_PANEL_ELEMENT_ID }>
+				<ElementorSlot />
+				<ElementorFill />
+			</RenderInPortalIfElementExists>
+			{ /* Portal for the V4 atomic elements panel — uses a distinct ID to avoid colliding
+			     with the legacy panel div that stays in the DOM when switching editors. */ }
+			<RenderInPortalIfElementExists id={ REACT_V4_PANEL_ELEMENT_ID }>
 				<ElementorSlot />
 				<ElementorFill />
 			</RenderInPortalIfElementExists>

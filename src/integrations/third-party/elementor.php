@@ -471,20 +471,21 @@ class Elementor implements Integration_Interface {
 		$is_front_page    = $homepage_is_page && $page_on_front === $post_id;
 
 		$script_data = [
-			'metabox'                   => $this->get_metabox_script_data( $permalink ),
-			'isPost'                    => true,
-			'isBlockEditor'             => $this->current_page_helper->is_block_editor(),
-			'isElementorEditor'         => true,
-			'isAlwaysIntroductionV2'    => $this->is_elementor_version_compatible_with_introduction_v2(),
-			'isElementorV4Atomic'       => $is_v4_atomic,
-			'postStatus'                => \get_post_status( $post_id ),
-			'postType'                  => \get_post_type( $post_id ),
-			'analysis'                  => [
+			'metabox'                    => $this->get_metabox_script_data( $permalink ),
+			'isPost'                     => true,
+			'isBlockEditor'              => $this->current_page_helper->is_block_editor(),
+			'isElementorEditor'          => true,
+			'isAlwaysIntroductionV2'     => $this->is_elementor_version_compatible_with_introduction_v2(),
+			'isElementorV4Atomic'        => $is_v4_atomic,
+			'isAtomicPanelSupported'     => $is_v4_atomic && $this->is_elementor_atomic_panel_supported(),
+			'postStatus'                 => \get_post_status( $post_id ),
+			'postType'                   => \get_post_type( $post_id ),
+			'analysis'                   => [
 				'plugins' => $plugins_script_data,
 				'worker'  => $worker_script_data,
 			],
-			'usedKeywordsNonce'         => \wp_create_nonce( 'wpseo-keyword-usage-and-post-types' ),
-			'isFrontPage'               => $is_front_page,
+			'usedKeywordsNonce'          => \wp_create_nonce( 'wpseo-keyword-usage-and-post-types' ),
+			'isFrontPage'                => $is_front_page,
 		];
 
 		/**
@@ -519,6 +520,42 @@ class Elementor implements Integration_Interface {
 
 		// Check if the version is 3.30.0 or higher. This is where the editor v2 was taken out of the experimental into the default state.
 		return \version_compare( $version, '3.30.0', '>=' );
+	}
+
+	/**
+	 * Returns the raw ELEMENTOR_VERSION string, or null when Elementor is not loaded.
+	 *
+	 * Extracted so unit tests can stub it without defining a PHP constant.
+	 *
+	 * @return string|null The version string, or null.
+	 */
+	protected function get_elementor_version(): ?string {
+		if ( ! \defined( 'ELEMENTOR_VERSION' ) ) {
+			return null;
+		}
+		return \ELEMENTOR_VERSION;
+	}
+
+	/**
+	 * Checks whether the current Elementor version supports the panel:'atomic' filter in injectTab().
+	 *
+	 * Elementor 4.4.x has the editorElementsPanel.injectTab() API but ignores the panel
+	 * parameter, injecting into both the legacy and atomic panels. This causes a duplicate
+	 * Yoast SEO tab in the legacy Elements panel alongside the existing initializePanel()
+	 * injection. The filter was introduced in Elementor 4.5.0.
+	 *
+	 * @return bool Whether the atomic panel injection should be used.
+	 */
+	private function is_elementor_atomic_panel_supported(): bool {
+		$version_string = $this->get_elementor_version();
+		if ( $version_string === null ) {
+			return false;
+		}
+
+		$matches = [];
+		$version = ( \preg_match( '/^([0-9]+.[0-9]+.[0-9]+)/', $version_string, $matches ) > 0 ) ? $matches[1] : $version_string;
+
+		return \version_compare( $version, '4.5.0', '>=' );
 	}
 
 	/**

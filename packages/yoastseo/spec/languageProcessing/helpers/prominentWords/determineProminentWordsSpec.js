@@ -6,15 +6,21 @@ import {
 	collapseProminentWordsOnStem,
 	sortProminentWords,
 	retrieveAbbreviations,
+	getWordsFromTree,
 } from "../../../../src/languageProcessing/helpers/prominentWords/determineProminentWords";
+import Paper from "../../../../src/values/Paper";
+import EnglishResearcher from "../../../../src/languageProcessing/languages/en/Researcher";
+import IndonesianResearcher from "../../../../src/languageProcessing/languages/id/Researcher";
+import buildTree from "../../../specHelpers/parse/buildTree";
+import getWords from "../../../../src/languageProcessing/helpers/word/getWords";
 import baseStemmer from "../../../../src/languageProcessing/helpers/morphology/baseStemmer";
 import getWordsCustomHelper from "../../../../src/languageProcessing/languages/ja/helpers/getWords";
 import JapaneseResearcher from "../../../../src/languageProcessing/languages/ja/Researcher";
 import getMorphologyData from "../../../specHelpers/getMorphologyData";
 
 describe( "retrieveAbbreviations", function() {
-	it( "makes a list of all abbreviations from the input text", function() {
-		const input = "A CTA lowercase CTR WWF SEO US YOAST camelCase PascalCase";
+	it( "makes a list of all abbreviations from the input words", function() {
+		const input = [ "A", "CTA", "lowercase", "CTR", "WWF", "SEO", "US", "YOAST", "camelCase", "PascalCase", "CTA" ];
 		const expected = [
 			"cta",
 			"ctr",
@@ -395,7 +401,7 @@ describe( "getProminentWords", function() {
 			new ProminentWord( "words", "words", 1 ),
 		];
 
-		const words = getProminentWords( input, [], baseStemmer, [], false );
+		const words = getProminentWords( getWords( input ), [], baseStemmer, [] );
 
 		expect( words ).toEqual( expected );
 	} );
@@ -403,7 +409,7 @@ describe( "getProminentWords", function() {
 	it( "does not break if the input is empty", function() {
 		const input = "";
 
-		const words = getProminentWords( input, [], baseStemmer, [], false );
+		const words = getProminentWords( getWords( input ), [], baseStemmer, [] );
 
 		expect( words ).toEqual( [] );
 	} );
@@ -412,7 +418,7 @@ describe( "getProminentWords", function() {
 		const input = "! - ?.... ";
 		const expected = [];
 		const functionWords = [];
-		const words = getProminentWords( input, [], baseStemmer, functionWords, false );
+		const words = getProminentWords( getWords( input ), [], baseStemmer, functionWords );
 
 		expect( words ).toEqual( expected );
 	} );
@@ -424,7 +430,7 @@ describe( "getProminentWords", function() {
 			new ProminentWord( "words", "words", 1 ),
 		];
 
-		const words = getProminentWords( input, [], baseStemmer, [ "a", "of", "contains", "this", "is" ], false );
+		const words = getProminentWords( getWords( input ), [], baseStemmer, [ "a", "of", "contains", "this", "is" ] );
 
 		expect( words ).toEqual( expected );
 	} );
@@ -442,7 +448,7 @@ describe( "getProminentWords", function() {
 			new ProminentWord( "words", "words", 11 ),
 		];
 
-		const words = getProminentWords( input, [], baseStemmer, [ "more", "a", "new", "with", "here" ], false );
+		const words = getProminentWords( getWords( input ), [], baseStemmer, [ "more", "a", "new", "with", "here" ] );
 
 		expect( words ).toEqual( expected );
 	} );
@@ -473,7 +479,7 @@ describe( "getProminentWords", function() {
 			"is", "when", "it", "to", "comes", "them", "on", "it's", "so", "different", "just", "then", "tiny", "almost",
 			"no", "at", "all", "that", "and", "again" ];
 
-		const words = getProminentWords( input, [ "cta" ], baseStemmer, functionWords, false );
+		const words = getProminentWords( getWords( input ), [ "cta" ], baseStemmer, functionWords );
 
 		expect( words ).toEqual( expected );
 	} );
@@ -489,7 +495,7 @@ describe( "getProminentWords", function() {
 			new ProminentWord( "ton", "ton", 2 ),
 		];
 
-		const words = getProminentWords( input, [], baseStemmer, [], false );
+		const words = getProminentWords( getWords( input ), [], baseStemmer, [] );
 
 		expect( words ).toEqual( expected );
 	} );
@@ -520,7 +526,7 @@ describe( "getProminentWords", function() {
 		const researcher = new JapaneseResearcher( input );
 		researcher.addResearchData( getMorphologyData( "ja" ), "morphology" );
 		const japaneseStemmer = researcher.getHelper( "customGetStemmer" )( researcher );
-		const words = getProminentWords( input, [], japaneseStemmer, [ "て", "わ", "5" ], getWordsCustomHelper );
+		const words = getProminentWords( getWordsCustomHelper( input ), [], japaneseStemmer, [ "て", "わ", "5" ] );
 		expect( words ).toEqual( expected );
 	} );
 } );
@@ -540,18 +546,19 @@ describe( "getRelevantWordsFromPaperAttributes", function() {
 			new ProminentWord( "title", "title", 1 ),
 		];
 
+		const attributes = [
+			"This is a NICE keyphrase",
+			"This is a synonym one, a synonym two and an o-my synonym",
+			"This is a pretty long title!",
+			"This is an interesting metadescription of the paper that we are analysing and have interest in.",
+			"subheading one subheading two",
+		];
+
 		const words = getProminentWordsFromPaperAttributes(
-			[
-				"This is a NICE keyphrase",
-				"This is a synonym one, a synonym two and an o-my synonym",
-				"This is a pretty long title!",
-				"This is an interesting metadescription of the paper that we are analysing and have interest in.",
-				[ "subheading one", "subheading two" ].join( " " ),
-			],
+			getWords( attributes.join( " " ) ),
 			[ "nice" ],
 			baseStemmer,
-			[ "interesting", "this", "is", "a", "an", "one", "two", "and", "long", "of", "the", "that", "we", "are", "have", "in", "nice" ],
-			false
+			[ "interesting", "this", "is", "a", "an", "one", "two", "and", "long", "of", "the", "that", "we", "are", "have", "in", "nice" ]
 		);
 
 		expect( words ).toEqual( expected );
@@ -578,8 +585,96 @@ describe( "getRelevantWordsFromPaperAttributes", function() {
 		const researcher = new JapaneseResearcher( "" );
 		researcher.addResearchData( getMorphologyData( "ja" ), "morphology" );
 		const japaneseStemmer = researcher.getHelper( "customGetStemmer" )( researcher );
-		const words = getProminentWordsFromPaperAttributes( [
-			"これはいいキーフレーズです", "これは同義語1と同義語2です", "これはかなり長いタイトルです！", "これは、私たちが分析していて興味を持っている論文の興味深いメタディスクリプションです。", [ "最初の小見出し", "2番目の小見出し" ].join( " " ) ], [], japaneseStemmer, [ "2", "1", "い", "いい", "いる", "が", "かなり", "これ", "し", "たち", "て", "です", "と", "の", "は", "を", "私" ], getWordsCustomHelper );
+		const attributes = [ "これはいいキーフレーズです", "これは同義語1と同義語2です", "これはかなり長いタイトルです！",
+			"これは、私たちが分析していて興味を持っている論文の興味深いメタディスクリプションです。", "最初の小見出し 2番目の小見出し" ];
+		const words = getProminentWordsFromPaperAttributes( getWordsCustomHelper( attributes.join( " " ) ), [], japaneseStemmer,
+			[ "2", "1", "い", "いい", "いる", "が", "かなり", "これ", "し", "たち", "て", "です", "と", "の", "は", "を", "私" ] );
 		expect( words ).toEqual( expected );
+	} );
+} );
+
+describe( "getWordsFromTree", function() {
+	/**
+	 * Builds a paper with a tree from the given HTML.
+	 *
+	 * @param {string} html The HTML of the paper.
+	 *
+	 * @returns {Paper} The paper with a tree.
+	 */
+	const buildPaper = html => {
+		const paper = new Paper( html );
+		buildTree( paper, new EnglishResearcher( paper ) );
+		return paper;
+	};
+
+	it( "returns the words of all sentences, without HTML, attributes or filtered elements", function() {
+		const paper = buildPaper( "<h2>A heading</h2><p>First <strong>sentence</strong> &amp; more. Second sentence.</p>" +
+			"<p><img src=\"data:image/png;base64,iVBORw0KGgo\" alt=\"An image\"></p><pre><code>Some code</code></pre>" );
+
+		expect( getWordsFromTree( paper.getTree() ) ).toEqual( [ "A", "heading", "First", "sentence", "more", "Second", "sentence" ] );
+	} );
+
+	it( "returns only the words of the nodes that match the condition", function() {
+		const paper = buildPaper( "<h2>A heading</h2><p>First sentence.</p>" );
+
+		expect( getWordsFromTree( paper.getTree(), node => node.name === "h2" ) ).toEqual( [ "A", "heading" ] );
+	} );
+
+	it( "does not lose the words between decoded < and > characters", function() {
+		const paper = buildPaper( "<p>Prices are &lt; 50 euros.</p><h2>Step one -&gt; step two</h2>" );
+
+		expect( getWordsFromTree( paper.getTree() ) ).toEqual( [ "Prices", "are", "50", "euros", "Step", "one", "step", "two" ] );
+	} );
+
+	it( "removes zero-width spaces, and keeps the zero-width non-joiner inside words", function() {
+		const paper = buildPaper( "<p>The Beatles&#8203; with &#8203; John. Persian: \u0645\u06cc\u200c\u0634\u0648\u062f.</p>" );
+
+		expect( getWordsFromTree( paper.getTree() ) ).toEqual( [ "The", "Beatles", "with", "John", "Persian", "\u0645\u06cc\u200c\u0634\u0648\u062f" ] );
+	} );
+
+	it( "removes URLs and email addresses, and keeps words with a hyphen together", function() {
+		const paper = buildPaper( "<p>Visit https://www.example.com/coffee-beans?ref=blog or www.yoast.com, " +
+			"or mail info@example.com about pre-ground coffee.</p>" );
+
+		expect( getWordsFromTree( paper.getTree() ) ).toEqual( [ "Visit", "or", "or", "mail", "about", "pre-ground", "coffee" ] );
+	} );
+
+	it( "removes a URL that inline tags split into several parts", function() {
+		const paper = buildPaper( "<p>Read <a href=\"#\">https://example.<b>com</b>/bread</a> now.</p>" );
+
+		expect( getWordsFromTree( paper.getTree() ) ).toEqual( [ "Read", "now" ] );
+	} );
+
+	it( "does not join words with a hyphen across paragraphs or headings", function() {
+		const paper = buildPaper( "<p>cats</p><p>-dogs</p><p>pre-</p><p>ground</p><h2>Beans -</h2><p>coffee</p>" );
+
+		expect( getWordsFromTree( paper.getTree() ) ).toEqual( [ "cats", "dogs", "pre", "ground", "Beans", "coffee" ] );
+	} );
+
+	it( "removes the dash of paragraphs that start with a dash", function() {
+		const paper = buildPaper( "<p>Ingredients</p><p>- flour</p><p>- water</p>" );
+
+		expect( getWordsFromTree( paper.getTree() ) ).toEqual( [ "Ingredients", "flour", "water" ] );
+	} );
+
+	it( "removes a hyphen that is next to a space inside a paragraph", function() {
+		const paper = buildPaper( "<p>I like cats. -Dogs are fine, coffee - tea and pre-ground beans.</p>" );
+
+		expect( getWordsFromTree( paper.getTree() ) ).toEqual( [ "I", "like", "cats", "Dogs", "are", "fine", "coffee", "tea", "and", "pre-ground", "beans" ] );
+	} );
+
+	it( "keeps Indonesian reduplicated words together, also when an inline tag splits them", function() {
+		const paper = new Paper( "<p>Saya membaca buku-buku, <b>buku</b>-buku lama dan buku-<em>buku</em> baru.</p>" +
+			"<p>Anak-anaknya berlari-lari.</p>", { locale: "id_ID" } );
+		buildTree( paper, new IndonesianResearcher( paper ) );
+
+		expect( getWordsFromTree( paper.getTree() ) ).toEqual(
+			[ "Saya", "membaca", "buku-buku", "buku-buku", "lama", "dan", "buku-buku", "baru", "Anak-anaknya", "berlari-lari" ] );
+	} );
+
+	it( "keeps the word after a URL that is followed by a non-breaking space", function() {
+		const paper = buildPaper( "<p>See&nbsp;https://example.com/bread&nbsp;now.</p>" );
+
+		expect( getWordsFromTree( paper.getTree() ) ).toEqual( [ "See", "now" ] );
 	} );
 } );

@@ -16,7 +16,7 @@ export class DataTracker {
 
 	/**
 	 * @param {trackingRoute} trackingRoute The data to track.
-	 * @param {import("./remote-data-provider").RemoteDataProvider} remoteDataProvider The remote data provider.
+	 * @param {import("@yoast/dashboard-frontend").RemoteDataProvider} remoteDataProvider The remote data provider.
 	 */
 	constructor( trackingRoute, remoteDataProvider ) {
 		this.#data = trackingRoute.data;

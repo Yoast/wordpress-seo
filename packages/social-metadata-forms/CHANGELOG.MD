@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file. Releases wi
 We follow [Semantic Versioning](http://semver.org/).
 
 ## Future Release
+### Other
+* Deprecates the unused `actions`, `selectorsFactory` and `socialReducer` exports.
+* Logs a one-time console warning when a deprecated export is used.
+* Removes the unused `@yoast/components` dependency.
+
 ### Non user facing
 * Bumps `@yoast/ui-library` to version `4.8.0` from `4.6.0`. [#23795](https://github.com/Yoast/wordpress-seo/pull/23795) [#23882](https://github.com/Yoast/wordpress-seo/pull/23882)
 

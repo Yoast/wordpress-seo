@@ -3,6 +3,16 @@
 All notable changes to this project will be documented in this file.
 We follow [Semantic Versioning](http://semver.org/).
 
+## Future Release
+### Breaking changes
+* Removes the deprecated `TWITTER_IMAGE_SIZES`, `FACEBOOK_IMAGE_SIZES` and `determineFacebookImageMode` exports. Import them from `@yoast/social-metadata-forms` instead.
+
+### Other
+* Removes the unused `redux` dependency.
+
+### Non user facing
+* Removes the unused `createFailingImage` test helper.
+
 ## 2.0.0 March 16th, 2026
 ### Enhancements
 * The Facebook and Twitter Preview now uses image instead of a background image.
