@@ -1,4 +1,5 @@
 import apiFetch from "@wordpress/api-fetch";
+import { doAction } from "@wordpress/hooks";
 import { get } from "lodash";
 import { select } from "@wordpress/data";
 import { actions } from "@yoast/externals/redux";
@@ -79,6 +80,17 @@ function applyServerSideData( data, onTemplatesChanged ) {
 			description: get( data, "metadesc_template", "" ),
 		} );
 	}
+
+	/**
+	 * Action: 'yoast.siteEditor.postDataLoaded' - Fires after per-post REST data is applied.
+	 *
+	 * Passes the full endpoint payload so that add-ons (e.g. Premium) can read
+	 * any extra fields they added via the 'Yoast\WP\SEO\site_editor_post_data' filter
+	 * without making a duplicate REST request.
+	 *
+	 * @param {Object} data The endpoint response payload.
+	 */
+	doAction( "yoast.siteEditor.postDataLoaded", data );
 }
 
 /**

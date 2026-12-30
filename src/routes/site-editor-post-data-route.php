@@ -93,17 +93,28 @@ class Site_Editor_Post_Data_Route implements Route_Interface {
 			return new WP_REST_Response( [ 'error' => 'Post not found' ], 404 );
 		}
 
-		return new WP_REST_Response(
-			[
-				'has_taxonomies'    => ! empty( \get_object_taxonomies( $post_type ) ),
-				// Return the raw templates — do not pre-expand via wpseo_replace_vars().
-				// Pre-expanding against saved post data locks live tokens such as %%title%%
-				// to fixed text; the client-side replace-var plugin must resolve them so
-				// that unsaved title or excerpt edits update the preview and analysis.
-				'title_template'    => \YoastSEO()->helpers->options->get( 'title-' . $post_type, '' ),
-				'metadesc_template' => \YoastSEO()->helpers->options->get( 'metadesc-' . $post_type, '' ),
-				'is_front_page'     => (int) \get_option( 'page_on_front' ) === $post_id && \get_option( 'show_on_front' ) === 'page',
-			],
-		);
+		$data = [
+			'has_taxonomies'    => ! empty( \get_object_taxonomies( $post_type ) ),
+			// Return the raw templates — do not pre-expand via wpseo_replace_vars().
+			// Pre-expanding against saved post data locks live tokens such as %%title%%
+			// to fixed text; the client-side replace-var plugin must resolve them so
+			// that unsaved title or excerpt edits update the preview and analysis.
+			'title_template'    => \YoastSEO()->helpers->options->get( 'title-' . $post_type, '' ),
+			'metadesc_template' => \YoastSEO()->helpers->options->get( 'metadesc-' . $post_type, '' ),
+			'is_front_page'     => (int) \get_option( 'page_on_front' ) === $post_id && \get_option( 'show_on_front' ) === 'page',
+		];
+
+		/**
+		 * Filter: 'Yoast\WP\SEO\site_editor_post_data' - Allows adding per-post data to the site editor REST response.
+		 *
+		 * @since 23.6
+		 *
+		 * @param array  $data      The response data.
+		 * @param int    $post_id   The post ID.
+		 * @param string $post_type The post type slug.
+		 */
+		$data = \apply_filters( 'Yoast\WP\SEO\site_editor_post_data', $data, $post_id, $post_type );
+
+		return new WP_REST_Response( $data );
 	}
 }
