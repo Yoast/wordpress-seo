@@ -33,6 +33,32 @@ final class Register_Capabilities_Test extends TestCase {
 	}
 
 	/**
+	 * Tests that privacy capability mapping uses the requested user.
+	 *
+	 * @group ms-excluded
+	 * @covers WPSEO_Register_Capabilities::map_meta_cap_for_seo_manager
+	 *
+	 * @return void
+	 */
+	public function test_map_meta_cap_for_seo_manager_uses_target_user() {
+		$this->skipWithMultisite();
+
+		$register = new WPSEO_Register_Capabilities();
+		$manager  = self::factory()->user->create( [ 'role' => 'wpseo_manager' ] );
+		$editor   = self::factory()->user->create( [ 'role' => 'editor' ] );
+		$caps     = [ 'manage_options' ];
+
+		\wp_set_current_user( $manager );
+		$this->assertSame( $caps, $register->map_meta_cap_for_seo_manager( $caps, 'manage_privacy_options', $editor ) );
+		$this->assertSame( $caps, $register->map_meta_cap_for_seo_manager( $caps, 'manage_privacy_options', 0 ) );
+		$this->assertSame( [], $register->map_meta_cap_for_seo_manager( $caps, 'manage_privacy_options' ) );
+
+		\wp_set_current_user( $editor );
+		$this->assertSame( [], $register->map_meta_cap_for_seo_manager( $caps, 'manage_privacy_options', $manager ) );
+		$this->assertSame( $caps, $register->map_meta_cap_for_seo_manager( $caps, 'manage_options', $manager ) );
+	}
+
+	/**
 	 * Tests that capabilities are correctly unset if only super admins have access.
 	 *
 	 * @group ms-required

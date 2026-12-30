@@ -85,17 +85,21 @@ class WPSEO_Register_Capabilities implements WPSEO_WordPress_Integration {
 	 *
 	 * @param string[] $caps    Primitive capabilities required of the user.
 	 * @param string   $cap     Capability being checked.
-	 * @param int      $user_id The user ID.
+	 * @param int|null $user_id The user ID. Null uses the current user for direct calls.
 	 *
 	 * @return string[] Filtered primitive capabilities required of the user.
 	 */
-	public function map_meta_cap_for_seo_manager( $caps, $cap, $user_id = 0 ) {
+	public function map_meta_cap_for_seo_manager( $caps, $cap, $user_id = null ) {
+		if ( $cap !== 'manage_privacy_options' ) {
+			return $caps;
+		}
+
 		// No multisite support.
 		if ( is_multisite() ) {
 			return $caps;
 		}
 
-		$user = $user_id ? get_userdata( $user_id ) : wp_get_current_user();
+		$user = ( $user_id === null ) ? wp_get_current_user() : get_userdata( $user_id );
 
 		if ( ! $user instanceof WP_User || ! is_array( $user->roles ) ) {
 			return $caps;
@@ -106,11 +110,6 @@ class WPSEO_Register_Capabilities implements WPSEO_WordPress_Integration {
 			return $caps;
 		}
 
-		// Remove manage_options cap requirement if requested cap is manage_privacy_options.
-		if ( $cap === 'manage_privacy_options' ) {
-			return array_diff( $caps, [ 'manage_options' ] );
-		}
-
-		return $caps;
+		return array_diff( $caps, [ 'manage_options' ] );
 	}
 }
