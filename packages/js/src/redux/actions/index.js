@@ -21,6 +21,7 @@ export {
 } from "./contentAnalysis";
 export * from "./cornerstoneContent";
 export * from "./currentPromotions";
+export * from "./editorContext";
 export * from "./editorData";
 export * from "./editorModals";
 export * from "./focusKeyword";

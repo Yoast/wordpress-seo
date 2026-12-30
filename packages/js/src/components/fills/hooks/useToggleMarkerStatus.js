@@ -7,7 +7,12 @@ import { useEffect } from "@wordpress/element";
  */
 const useToggleMarkerStatus = () => {
 	const { editorMode, activeAIButtonId } = useSelect( ( select ) => ( {
-		editorMode: select( "core/edit-post" ).getEditorMode(),
+		// core/edit-post is absent in the site editor; fall back through core/editor
+		// (unified WP 6.8+) then default to "visual" since the site editor has no
+		// TinyMCE text mode and is always block/visual.
+		editorMode: select( "core/edit-post" )?.getEditorMode() ??
+			select( "core/editor" )?.getEditorMode() ??
+			"visual",
 		activeAIButtonId: select( "yoast-seo/editor" ).getActiveAIFixesButton(),
 	} ), [] );
 	const { setMarkerStatus } = useDispatch( "yoast-seo/editor" );
