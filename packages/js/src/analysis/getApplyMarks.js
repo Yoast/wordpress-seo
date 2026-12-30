@@ -15,6 +15,9 @@ import { doAction } from "@wordpress/hooks";
  * @returns {void}
  */
 function applyMarksTinyMCE( paper, marks ) {
+	if ( ! tinyMCEHelper.isTinyMCELoaded() ) {
+		return;
+	}
 	// Get all registered TinyMCE editors on the page.
 	const editors = tinyMCE.editors;
 	// Create decorators for all editors.
