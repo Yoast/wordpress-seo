@@ -674,7 +674,7 @@ class Meta_Tags_Context extends Abstract_Presentation {
 	 * @return bool Whether the current indexable has an image.
 	 */
 	public function generate_has_image() {
-		return $this->main_image_url !== null;
+		return ! empty( $this->main_image_url );
 	}
 
 	/**
@@ -720,7 +720,16 @@ class Meta_Tags_Context extends Abstract_Presentation {
 		}
 
 		if ( \is_singular( 'attachment' ) ) {
-			return \get_query_var( 'attachment_id' );
+			$attachment_id = \get_query_var( 'attachment_id' );
+
+			// Only image attachments can be the main image. Other
+			// attachments (e.g. a text file or video) would otherwise
+			// produce an ImageObject with empty url and contentUrl.
+			if ( $attachment_id && \wp_attachment_is_image( $attachment_id ) ) {
+				return $attachment_id;
+			}
+
+			return null;
 		}
 
 		return null;
