@@ -573,4 +573,61 @@ final class Meta_Tags_Context_Test extends TestCase {
 
 		$this->assertEquals( $expected, $this->instance->__debugInfo() );
 	}
+
+	/**
+	 * Tests that a non-image attachment page has no main image.
+	 *
+	 * @covers ::generate_main_image_id
+	 *
+	 * @return void
+	 */
+	public function test_generate_main_image_id_non_image_attachment() {
+		$this->instance->id = 123;
+
+		Functions\expect( 'wp_is_serving_rest_request' )->once()->andReturnFalse();
+		Functions\expect( 'is_singular' )->once()->withNoArgs()->andReturnTrue();
+		Functions\expect( 'has_post_thumbnail' )->once()->with( 123 )->andReturnFalse();
+		Functions\expect( 'is_singular' )->once()->with( 'attachment' )->andReturnTrue();
+		Functions\expect( 'get_query_var' )->once()->with( 'attachment_id' )->andReturn( 123 );
+		Functions\expect( 'wp_attachment_is_image' )->once()->with( 123 )->andReturnFalse();
+
+		Filters\expectApplied( 'wpseo_schema_main_image_id' )->once()->with( null )->andReturn( null );
+
+		$this->assertNull( $this->instance->generate_main_image_id() );
+	}
+
+	/**
+	 * Tests that an image attachment page keeps its main image.
+	 *
+	 * @covers ::generate_main_image_id
+	 *
+	 * @return void
+	 */
+	public function test_generate_main_image_id_image_attachment() {
+		$this->instance->id = 123;
+
+		Functions\expect( 'wp_is_serving_rest_request' )->once()->andReturnFalse();
+		Functions\expect( 'is_singular' )->once()->withNoArgs()->andReturnTrue();
+		Functions\expect( 'has_post_thumbnail' )->once()->with( 123 )->andReturnFalse();
+		Functions\expect( 'is_singular' )->once()->with( 'attachment' )->andReturnTrue();
+		Functions\expect( 'get_query_var' )->once()->with( 'attachment_id' )->andReturn( 123 );
+		Functions\expect( 'wp_attachment_is_image' )->once()->with( 123 )->andReturnTrue();
+
+		Filters\expectApplied( 'wpseo_schema_main_image_id' )->once()->with( 123 )->andReturn( 123 );
+
+		$this->assertSame( 123, $this->instance->generate_main_image_id() );
+	}
+
+	/**
+	 * Tests that an empty main image URL does not count as having an image.
+	 *
+	 * @covers ::generate_has_image
+	 *
+	 * @return void
+	 */
+	public function test_generate_has_image_empty_url() {
+		$this->instance->main_image_url = '';
+
+		$this->assertFalse( $this->instance->generate_has_image() );
+	}
 }
