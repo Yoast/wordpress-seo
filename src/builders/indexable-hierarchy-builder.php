@@ -231,7 +231,11 @@ class Indexable_Hierarchy_Builder {
 	 * @return void
 	 */
 	private function add_ancestors_for_term( $indexable_id, $term_id, &$parents = [] ) {
-		$term         = \get_term( $term_id );
+		$term = \get_term( $term_id );
+		if ( $term === null || \is_wp_error( $term ) ) {
+			return;
+		}
+
 		$term_parents = $this->get_term_parents( $term );
 
 		foreach ( $term_parents as $parent ) {

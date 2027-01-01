@@ -129,7 +129,7 @@ class Current_Page_Helper {
 
 		if ( $wp_query->is_tax() || $wp_query->is_tag() || $wp_query->is_category() ) {
 			$queried_object = $wp_query->get_queried_object();
-			if ( $queried_object && ! \is_wp_error( $queried_object ) ) {
+			if ( $queried_object instanceof \WP_Term ) {
 				return $queried_object->term_id;
 			}
 		}
