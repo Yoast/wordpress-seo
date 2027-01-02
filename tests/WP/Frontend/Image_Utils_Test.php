@@ -155,6 +155,220 @@ final class Image_Utils_Test extends TestCase {
 	}
 
 	/**
+	 * Tests that get_data prefers an explicit mime-type on the size array over the attachment's post_mime_type.
+	 *
+	 * @covers \WPSEO_Image_Utils::get_data
+	 *
+	 * @return void
+	 */
+	public function test_get_data_prefers_image_mime_type_over_post_mime_type() {
+		$attachment = self::factory()->attachment->create(
+			[
+				'post_mime_type' => 'image/jpeg',
+			],
+		);
+
+		$data = WPSEO_Image_Utils::get_data(
+			[
+				'width'     => 1024,
+				'height'    => 683,
+				'mime-type' => 'image/avif',
+				'url'       => 'https://example.org/wp-content/uploads/hero-1024x683.avif',
+			],
+			$attachment,
+		);
+
+		$this->assertSame( 'image/avif', $data['type'] );
+	}
+
+	/**
+	 * Tests that an AVIF full image resolves to its compatible JPEG fallback from metadata sources.
+	 *
+	 * @covers \WPSEO_Image_Utils::get_image
+	 * @covers \WPSEO_Image_Utils::resolve_compatible_source
+	 * @covers \WPSEO_Image_Utils::detect_image_mime_type
+	 * @covers \WPSEO_Image_Utils::replace_basename
+	 *
+	 * @return void
+	 */
+	public function test_get_image_resolves_full_avif_to_jpeg_from_sources() {
+		$attachment = self::factory()->attachment->create(
+			[
+				'post_mime_type' => 'image/avif',
+			],
+		);
+		$uploads    = \wp_get_upload_dir();
+
+		\update_post_meta( $attachment, '_wp_attached_file', '2026/01/hero-jpg.avif' );
+		\update_post_meta(
+			$attachment,
+			'_wp_attachment_metadata',
+			[
+				'width'   => 1200,
+				'height'  => 630,
+				'file'    => '2026/01/hero-jpg.avif',
+				'sources' => [
+					'image/jpeg' => [
+						'file'     => 'hero.jpg',
+						'filesize' => 54_321,
+					],
+					'image/avif' => [
+						'file'     => 'hero-jpg.avif',
+						'filesize' => 18_000,
+					],
+				],
+			],
+		);
+
+		$result = WPSEO_Image_Utils::get_image( $attachment, 'full' );
+
+		$this->assertIsArray( $result );
+		$this->assertSame( $uploads['baseurl'] . '/2026/01/hero.jpg', $result['url'] );
+		$this->assertSame( $uploads['basedir'] . '/2026/01/hero.jpg', $result['path'] );
+		$this->assertSame( 'image/jpeg', $result['type'] );
+		$this->assertSame( 54_321, $result['filesize'] );
+	}
+
+	/**
+	 * Tests that an AVIF intermediate sub-size resolves to its compatible JPEG fallback from size sources.
+	 *
+	 * @covers \WPSEO_Image_Utils::get_image
+	 * @covers \WPSEO_Image_Utils::resolve_compatible_source
+	 * @covers \WPSEO_Image_Utils::detect_image_mime_type
+	 * @covers \WPSEO_Image_Utils::replace_basename
+	 *
+	 * @return void
+	 */
+	public function test_get_image_resolves_subsize_avif_to_jpeg_from_size_sources() {
+		$attachment = self::factory()->attachment->create(
+			[
+				'post_mime_type' => 'image/jpeg',
+			],
+		);
+		$uploads    = \wp_get_upload_dir();
+
+		\update_post_meta( $attachment, '_wp_attached_file', '2026/01/hero.jpg' );
+		\update_post_meta(
+			$attachment,
+			'_wp_attachment_metadata',
+			[
+				'width'  => 1600,
+				'height' => 900,
+				'file'   => '2026/01/hero.jpg',
+				'sizes'  => [
+					'large' => [
+						'file'      => 'hero-1024x576-jpg.avif',
+						'width'     => 1024,
+						'height'    => 576,
+						'mime-type' => 'image/avif',
+						'sources'   => [
+							'image/jpeg' => [
+								'file'     => 'hero-1024x576.jpg',
+								'filesize' => 31_000,
+							],
+							'image/avif' => [
+								'file'     => 'hero-1024x576-jpg.avif',
+								'filesize' => 11_000,
+							],
+						],
+					],
+				],
+			],
+		);
+
+		$result = WPSEO_Image_Utils::get_image( $attachment, 'large' );
+
+		$this->assertIsArray( $result );
+		$this->assertSame( $uploads['baseurl'] . '/2026/01/hero-1024x576.jpg', $result['url'] );
+		$this->assertSame( '2026/01/hero-1024x576.jpg', $result['path'] );
+		$this->assertSame( 'image/jpeg', $result['type'] );
+		$this->assertSame( 31_000, $result['filesize'] );
+	}
+
+	/**
+	 * Tests that an AVIF full image falls back to original_image when sources are not generated.
+	 *
+	 * @covers \WPSEO_Image_Utils::get_image
+	 * @covers \WPSEO_Image_Utils::resolve_compatible_source
+	 * @covers \WPSEO_Image_Utils::detect_image_mime_type
+	 *
+	 * @return void
+	 */
+	public function test_get_image_resolves_full_avif_to_original_image_when_sources_absent() {
+		$attachment = self::factory()->attachment->create(
+			[
+				'post_mime_type' => 'image/avif',
+			],
+		);
+		$uploads    = \wp_get_upload_dir();
+
+		\update_post_meta( $attachment, '_wp_attached_file', '2026/01/hero-jpg.avif' );
+		\update_post_meta(
+			$attachment,
+			'_wp_attachment_metadata',
+			[
+				'width'          => 1200,
+				'height'         => 630,
+				'file'           => '2026/01/hero-jpg.avif',
+				'filesize'       => 15_000,
+				'original_image' => 'hero.jpg',
+			],
+		);
+
+		$result = WPSEO_Image_Utils::get_image( $attachment, 'full' );
+
+		$this->assertIsArray( $result );
+		$this->assertSame( $uploads['baseurl'] . '/2026/01/hero.jpg', $result['url'] );
+		$this->assertSame( $uploads['basedir'] . '/2026/01/hero.jpg', $result['path'] );
+		$this->assertSame( 'image/jpeg', $result['type'] );
+		$this->assertArrayNotHasKey( 'filesize', $result );
+	}
+
+	/**
+	 * Tests that get_variations skips unresolved AVIF sub-sizes instead of leaking them into Open Graph.
+	 *
+	 * @covers \WPSEO_Image_Utils::get_variations
+	 * @covers \WPSEO_Image_Utils::get_image
+	 * @covers \WPSEO_Image_Utils::resolve_compatible_source
+	 *
+	 * @return void
+	 */
+	public function test_get_variations_skips_unresolved_avif_subsizes() {
+		$attachment = self::factory()->attachment->create(
+			[
+				'post_mime_type' => 'image/avif',
+			],
+		);
+		$uploads    = \wp_get_upload_dir();
+
+		\update_post_meta( $attachment, '_wp_attached_file', '2026/01/hero-jpg.avif' );
+		\update_post_meta(
+			$attachment,
+			'_wp_attachment_metadata',
+			[
+				'width'          => 1200,
+				'height'         => 630,
+				'file'           => '2026/01/hero-jpg.avif',
+				'original_image' => 'hero.jpg',
+				'sizes'          => [
+					'large' => [
+						'file'      => 'hero-1024x538-jpg.avif',
+						'width'     => 1024,
+						'height'    => 538,
+						'mime-type' => 'image/avif',
+					],
+				],
+			],
+		);
+
+		$variations = WPSEO_Image_Utils::get_variations( $attachment );
+
+		$this->assertCount( 1, $variations );
+		$this->assertSame( $uploads['baseurl'] . '/2026/01/hero.jpg', $variations[0]['url'] );
+		$this->assertSame( 'image/jpeg', $variations[0]['type'] );
+	}
+
+	/**
 	 * Tests the usable dimensions method.
 	 *
 	 * @dataProvider data_get_usable_dimensions
@@ -201,7 +415,7 @@ final class Image_Utils_Test extends TestCase {
 	/**
 	 * Provides data for the usable dimensions test.
 	 *
-	 * @return array Data.
+	 * @return array<int, array<int, int|bool>> Data.
 	 */
 	public static function data_get_usable_dimensions() {
 		return [
@@ -241,7 +455,7 @@ final class Image_Utils_Test extends TestCase {
 	/**
 	 * Provides data for the absolute path test.
 	 *
-	 * @return array Data.
+	 * @return array<int, array<int, string>> Data.
 	 */
 	public static function data_get_absolute_path() {
 		$uploads = \wp_get_upload_dir();
@@ -268,7 +482,7 @@ final class Image_Utils_Test extends TestCase {
 	/**
 	 * Provided data for the get data test.
 	 *
-	 * @return array The test data.
+	 * @return array<int, array<string, mixed>> The test data.
 	 */
 	public static function get_data_provider() {
 		$attachment_id = self::factory()->attachment->create();

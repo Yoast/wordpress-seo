@@ -214,6 +214,205 @@ final class Image_Helper_Test extends TestCase {
 	}
 
 	/**
+	 * Tests that an AVIF attachment is valid when full-size metadata contains a compatible source fallback.
+	 *
+	 * @covers ::is_valid_attachment
+	 * @covers ::has_valid_image_source
+	 * @covers ::sources_contain_valid_image_type
+	 *
+	 * @return void
+	 */
+	public function test_is_valid_attachment_with_avif_and_jpeg_source_fallback() {
+		Monkey\Functions\expect( 'wp_attachment_is_image' )
+			->once()
+			->with( 100 )
+			->andReturn( true );
+
+		Monkey\Functions\expect( 'get_post_mime_type' )
+			->once()
+			->with( 100 )
+			->andReturn( 'image/avif' );
+
+		$this->instance
+			->expects( 'get_metadata' )
+			->once()
+			->with( 100 )
+			->andReturn(
+				[
+					'sources' => [
+						'image/jpeg' => [
+							'file'     => 'hero.jpg',
+							'filesize' => 45_000,
+						],
+						'image/avif' => [
+							'file'     => 'hero-jpg.avif',
+							'filesize' => 18_000,
+						],
+					],
+				],
+			);
+
+		$this->assertTrue( $this->instance->is_valid_attachment( 100 ) );
+	}
+
+	/**
+	 * Tests that an AVIF attachment is valid when a sub-size contains a compatible source fallback.
+	 *
+	 * @covers ::is_valid_attachment
+	 * @covers ::has_valid_image_source
+	 * @covers ::sources_contain_valid_image_type
+	 *
+	 * @return void
+	 */
+	public function test_is_valid_attachment_with_avif_and_subsize_source_fallback() {
+		Monkey\Functions\expect( 'wp_attachment_is_image' )
+			->once()
+			->with( 100 )
+			->andReturn( true );
+
+		Monkey\Functions\expect( 'get_post_mime_type' )
+			->once()
+			->with( 100 )
+			->andReturn( 'image/avif' );
+
+		$this->instance
+			->expects( 'get_metadata' )
+			->once()
+			->with( 100 )
+			->andReturn(
+				[
+					'sizes' => [
+						'large' => [
+							'file'      => 'hero-1024x683.avif',
+							'mime-type' => 'image/avif',
+							'sources'   => [
+								'image/webp' => [
+									'file'     => 'hero-1024x683.webp',
+									'filesize' => 25_000,
+								],
+							],
+						],
+					],
+				],
+			);
+
+		$this->assertTrue( $this->instance->is_valid_attachment( 100 ) );
+	}
+
+	/**
+	 * Tests that an AVIF attachment is valid when metadata preserves a compatible original_image.
+	 *
+	 * @covers ::is_valid_attachment
+	 * @covers ::has_valid_image_source
+	 *
+	 * @return void
+	 */
+	public function test_is_valid_attachment_with_avif_and_original_jpeg_fallback() {
+		Monkey\Functions\expect( 'wp_attachment_is_image' )
+			->once()
+			->with( 100 )
+			->andReturn( true );
+
+		Monkey\Functions\expect( 'get_post_mime_type' )
+			->once()
+			->with( 100 )
+			->andReturn( 'image/avif' );
+
+		$this->instance
+			->expects( 'get_metadata' )
+			->once()
+			->with( 100 )
+			->andReturn(
+				[
+					'file'           => '2026/01/hero-jpg.avif',
+					'original_image' => 'hero.jpg',
+				],
+			);
+
+		Monkey\Functions\expect( 'wp_check_filetype' )
+			->once()
+			->with( 'hero.jpg' )
+			->andReturn(
+				[
+					'ext'  => 'jpg',
+					'type' => 'image/jpeg',
+				],
+			);
+
+		$this->assertTrue( $this->instance->is_valid_attachment( 100 ) );
+	}
+
+	/**
+	 * Tests that a standalone AVIF attachment without fallback sources or original_image remains invalid.
+	 *
+	 * @covers ::is_valid_attachment
+	 * @covers ::has_valid_image_source
+	 *
+	 * @return void
+	 */
+	public function test_is_valid_attachment_with_pure_avif_without_fallback() {
+		Monkey\Functions\expect( 'wp_attachment_is_image' )
+			->once()
+			->with( 100 )
+			->andReturn( true );
+
+		Monkey\Functions\expect( 'get_post_mime_type' )
+			->once()
+			->with( 100 )
+			->andReturn( 'image/avif' );
+
+		$this->instance
+			->expects( 'get_metadata' )
+			->once()
+			->with( 100 )
+			->andReturn(
+				[
+					'file' => '2026/01/native.avif',
+				],
+			);
+
+		$this->assertFalse( $this->instance->is_valid_attachment( 100 ) );
+	}
+
+	/**
+	 * Tests that get_attachment_by_url strips resized dimensions from WebP URLs.
+	 *
+	 * @covers ::get_attachment_by_url
+	 *
+	 * @return void
+	 */
+	public function test_get_attachment_by_url_strips_webp_dimensions() {
+		Monkey\Functions\expect( 'wp_parse_url' )
+			->once()
+			->with( 'https://example.com/wp-content/uploads/hero-1024x683.webp' )
+			->andReturn(
+				[
+					'scheme' => 'https',
+					'host'   => 'example.com',
+					'path'   => '/wp-content/uploads/hero-1024x683.webp',
+				],
+			);
+
+		$indexable                  = new Indexable_Mock();
+		$indexable->object_type     = 'post';
+		$indexable->object_sub_type = 'attachment';
+		$indexable->object_id       = 42;
+
+		$this->url_helper->expects( 'get_link_type' )->andReturn( SEO_Links::TYPE_INTERNAL );
+		$this->options_helper->expects( 'get' )->with( 'disable-attachment' )->andReturn( false );
+		$this->indexable_repository
+			->expects( 'find_by_permalink' )
+			->once()
+			->with( 'https://example.com/wp-content/uploads/hero.webp' )
+			->andReturn( $indexable );
+
+		$this->assertSame(
+			42,
+			$this->actual_instance->get_attachment_by_url( 'https://example.com/wp-content/uploads/hero-1024x683.webp' ),
+		);
+	}
+
+	/**
 	 * Test if extension is a valid image extension.
 	 *
 	 * @covers ::is_extension_valid
