@@ -15,14 +15,14 @@ class Image_Helper {
 	/**
 	 * Image types that are supported by Open Graph.
 	 *
-	 * @var array
+	 * @var array<string>
 	 */
 	protected static $valid_image_types = [ 'image/jpeg', 'image/gif', 'image/png', 'image/webp' ];
 
 	/**
 	 * Image extensions that are supported by Open Graph.
 	 *
-	 * @var array
+	 * @var array<string>
 	 */
 	protected static $valid_image_extensions = [ 'jpeg', 'jpg', 'gif', 'png', 'webp' ];
 
@@ -91,7 +91,81 @@ class Image_Helper {
 			return false;
 		}
 
-		return $this->is_valid_image_type( $post_mime_type );
+		if ( $this->is_valid_image_type( $post_mime_type ) ) {
+			return true;
+		}
+
+		return $this->has_valid_image_source( $attachment_id );
+	}
+
+	/**
+	 * Checks whether attachment metadata contains a valid Open Graph fallback image source.
+	 *
+	 * Plugins such as WordPress Performance Lab's Modern Image Formats can store an AVIF primary
+	 * file while retaining compatible JPEG/PNG/GIF/WebP files in `sources` or `original_image`.
+	 *
+	 * @param int $attachment_id The attachment ID.
+	 *
+	 * @return bool True when at least one compatible fallback source exists in metadata.
+	 */
+	protected function has_valid_image_source( $attachment_id ) {
+		$metadata = $this->get_metadata( $attachment_id );
+		if ( empty( $metadata ) ) {
+			return false;
+		}
+
+		if (
+			! empty( $metadata['sources'] )
+			&& \is_array( $metadata['sources'] )
+			&& $this->sources_contain_valid_image_type( $metadata['sources'] )
+		) {
+			return true;
+		}
+
+		if ( ! empty( $metadata['sizes'] ) && \is_array( $metadata['sizes'] ) ) {
+			foreach ( $metadata['sizes'] as $size_data ) {
+				if (
+					\is_array( $size_data )
+					&& ! empty( $size_data['sources'] )
+					&& \is_array( $size_data['sources'] )
+					&& $this->sources_contain_valid_image_type( $size_data['sources'] )
+				) {
+					return true;
+				}
+			}
+		}
+
+		if ( ! empty( $metadata['original_image'] ) && \is_string( $metadata['original_image'] ) ) {
+			$filetype = \wp_check_filetype( $metadata['original_image'] );
+			if ( ! empty( $filetype['type'] ) && $this->is_valid_image_type( $filetype['type'] ) ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * Checks whether a Modern Image Formats `sources` map contains a valid image type.
+	 *
+	 * @param array<string, array<string, mixed>> $sources Map of MIME type to source metadata (`file`, `filesize`).
+	 *
+	 * @return bool True when a compatible source with a non-empty file exists.
+	 */
+	private function sources_contain_valid_image_type( array $sources ) {
+		foreach ( $sources as $mime_type => $source ) {
+			if (
+				\is_string( $mime_type )
+				&& $this->is_valid_image_type( $mime_type )
+				&& \is_array( $source )
+				&& ! empty( $source['file'] )
+				&& \is_string( $source['file'] )
+			) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/**
@@ -230,7 +304,7 @@ class Image_Helper {
 	 *
 	 * @param int $attachment_id Attachment ID.
 	 *
-	 * @return array The metadata, empty array when no metadata is found.
+	 * @return array<string, mixed> The metadata, empty array when no metadata is found.
 	 */
 	public function get_metadata( $attachment_id ) {
 		$metadata = \wp_get_attachment_metadata( $attachment_id );
@@ -266,7 +340,7 @@ class Image_Helper {
 	 * @param int    $attachment_id Attachment ID.
 	 * @param string $size          Size name.
 	 *
-	 * @return array|false Returns an array with image data on success, false on failure.
+	 * @return array<string, mixed>|false Returns an array with image data on success, false on failure.
 	 */
 	public function get_image( $attachment_id, $size ) {
 		return WPSEO_Image_Utils::get_image( $attachment_id, $size );
@@ -312,7 +386,7 @@ class Image_Helper {
 		/** The `wpseo_force_creating_and_using_attachment_indexables` filter is documented in indexable-link-builder.php */
 		if ( ! $this->options_helper->get( 'disable-attachment' ) || \apply_filters( 'wpseo_force_creating_and_using_attachment_indexables', false ) ) {
 			// Strip out the size part of an image URL.
-			$url = \preg_replace( '/(.*)-\d+x\d+\.(jpeg|jpg|png|gif)$/', '$1.$2', $url );
+			$url = \preg_replace( '/(.*)-\d+x\d+\.(jpeg|jpg|png|gif|webp)$/', '$1.$2', $url );
 
 			$indexable = $this->indexable_repository->find_by_permalink( $url );
 
@@ -371,7 +445,7 @@ class Image_Helper {
 	 *
 	 * @param string $setting The setting name. Should be company or person.
 	 *
-	 * @return array|bool Array with image details when the image is found, boolean when it's not found.
+	 * @return array<string, mixed>|bool Array with image details when the image is found, boolean when it's not found.
 	 */
 	public function get_attachment_meta_from_settings( $setting ) {
 		$image_meta = $this->options_helper->get( $setting . '_meta', false );
